@@ -1,0 +1,1 @@
+{"name":"the-math-games","type":"module","private":true,"scripts":{"test":"node tests/check.mjs","start":"node tests/serve.mjs"},"devDependencies":{"playwright":"^1.66.0"}}

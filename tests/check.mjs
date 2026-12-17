@@ -1,0 +1,100 @@
+import './math.mjs'
+import {serve} from './serve.mjs'
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {blank,mark,due,next,count} from '../progress.js'
+import {workshops} from '../workshop.js'
+import {readFile} from 'node:fs/promises'
+const roles=JSON.parse(await readFile(new URL('../studio/ROLES.json',import.meta.url)))
+assert.equal(new Set(roles.map(r=>r.name)).size,200)
+const p=blank()
+mark(p,0,true,0)
+assert.equal(next(p),1)
+assert.deepEqual(due(p,600000),[0])
+mark(p,0,false,600001)
+assert.equal(p.pages[0].rank,1)
+mark(p,0,false,600002)
+assert.equal(p.pages[0].rank,1)
+mark(p,0,false,p.pages[0].due)
+assert.equal(p.pages[0].rank,2)
+assert.equal(count(p,1),1)
+const server=await serve()
+let browser
+try{
+ const url='http://127.0.0.1:'+server.address().port+'/TheMathGames/'
+ browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
+ page.setDefaultTimeout(5000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
+ page.on('request',r=>{if(!r.url().startsWith(url))errors.push('External request '+r.url())})
+ const click=async(id)=>page.evaluate(op=>{
+  const b=document.querySelector('dialog[open] [data-do="'+op+'"]')||document.querySelector('[data-do="'+op+'"]')
+  if(!b||b.disabled)throw Error('Unavailable action '+op+' in '+document.body.dataset.view)
+  b.click()
+ },id)
+ const state=async view=>assert.equal(await page.getAttribute('body','data-view'),view)
+ const fits=async context=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),context+' overflows')
+ await page.goto(url)
+ await page.waitForSelector('[data-do=play]')
+ await page.locator('[data-do=play]').tap()
+ await state('intro')
+ await page.locator('video').evaluate(v=>v.play())
+ await page.waitForFunction(()=>document.querySelector('video').currentTime>0)
+ await page.locator('[data-do=board]').tap()
+ await state('play')
+ await click('check')
+ assert.ok(await page.textContent('#feedback'))
+ await page.locator('input[type=range]').first().press('ArrowRight')
+ await click('check')
+ await state('win')
+ await page.reload()
+ await page.waitForSelector('[data-do=play]')
+ await click('play')
+ assert.match(await page.textContent('h1'),/Blink/i)
+ for(let id=1;id<42;id++){
+  await state('play')
+  await fits('Puzzle '+id)
+  await click('hint');await click('hint');await click('demo')
+  await click('check');await state('win')
+  await click('forward')
+ }
+ await state('end')
+ assert.match(await page.textContent('main'),/14 stations cleared/)
+ await click('map')
+ for(let c=1;c<=14;c++){
+  await click('station'+c);await click('workshop')
+  for(const step of workshops[c-1].steps){
+   await fits('Workshop '+c)
+   await click('opt'+((step.answer+1)%3));await click('opt'+step.answer);await click('advance')
+  }
+  await click('back')
+ }
+ assert.match(await page.textContent('.mapstats'),/14 \/ 14 workshops/)
+ await click('settings');await click('motion');await click('erase');await click('confirm')
+ await state('home')
+ assert.match(await page.textContent('main'),/Start adventure/)
+ await page.evaluate(()=>localStorage.setItem('moonlight-express-v1','{broken'))
+ await page.reload();await page.waitForSelector('[data-do=play]')
+ await page.setViewportSize({width:320,height:690})
+ const problems=await page.evaluate(async()=>{
+  const modules=await Promise.all(['puzzles','sky'].map(n=>import('./'+n+'.js')))
+  const bad=[]
+  const div=document.createElement('div')
+  div.style.width='278px';document.body.append(div)
+  for(let c=1;c<=14;c++)for(let r=0;r<3;r++)for(let s=0;s<12;s++){
+   const x=modules[Number(c>7)].make(c,r,s)
+   const game=x.mount(div)
+   const tag=[c,r,s].join('-')
+   if(game.check().ok)bad.push('Initially solved '+tag)
+   game.solve()
+   if(!game.check().ok||div.innerHTML.match(/NaN|undefined|Infinity/))bad.push('Cannot solve '+tag)
+   if(div.scrollWidth>div.clientWidth+1)bad.push('Overflows '+tag)
+  }
+  div.remove();return bad
+ })
+ assert.deepEqual(problems,[])
+ assert.deepEqual(errors,[])
+ console.log('Passed Chrome walkthrough, 42 puzzles, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
+}finally{await browser?.close();server.close()}

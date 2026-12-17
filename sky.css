@@ -1,0 +1,128 @@
+.sky-stage {
+  color: #fff5d9;
+  background: linear-gradient(175deg, #0a2144, #153962 70%, #0f2a50);
+  border: 1px solid #91ccff41;
+  border-radius: 21px;
+  overflow: hidden;
+  font: inherit;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+  container-type: inline-size;
+}
+.sky-view {
+  width: 100%;
+  max-width: 398px;
+  overflow: visible;
+  aspect-ratio: 2;
+  display: block;
+  margin: 0 auto 4px;
+  touch-action: pan-y;
+}
+.sky-view.sky-drag { touch-action: none; cursor: grab }
+.sky-view [data-sky-index] { cursor: pointer; touch-action: manipulation }
+.sky-view [data-sky-index]:hover { filter: brightness(1.25) }
+.sky-drag:active { cursor: grabbing }
+.sky-view text {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #082040;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.sky-view .sky-sub { font-size: 13px }
+.sky-stage .sky-label {
+  color: #fff5d9;
+  font-size: 16px;
+  font-weight: 900;
+  min-height: 35px;
+  background: #05193280;
+  border-block: 1px solid #87c8ff30;
+  padding: 6px 8px;
+}
+.sky-stage output { font: inherit; font-weight: 900; color: #ffc955; padding-left: 6px }
+.sky-stage .sky-controls {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  max-width: 550px;
+  padding: 0 15px;
+  margin: 8px auto 13px;
+}
+.sky-stage button {
+  font: inherit;
+  font-weight: 900;
+  box-sizing: border-box;
+  color: #fff5d9;
+  padding: 0;
+  border: 1px solid #5485b9;
+  background: #164474;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  line-height: 1;
+  box-shadow: inset 0 -3px #03163144;
+  touch-action: manipulation;
+}
+.sky-controls button { width: 44px; height: 44px; font-size: 25px; color: #ffc955; border-radius: 14px; background: #1d4270 }
+.sky-controls button[aria-disabled=true] { opacity: .45; cursor: default }
+.sky-stage button:active { transform: translateY(2px) }
+@media (hover:hover) {
+  .sky-stage button:hover { border-color: #ffc955; color: #ffc955 }
+}
+.sky-controls input {
+  width: 100%; height: 44px; padding: 0; margin: 0;
+  accent-color: #ffc955; background: transparent;
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+}
+.sky-controls input::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 6px;
+  background: linear-gradient(to right, #ffc955 var(--sky-fill), #52749c var(--sky-fill));
+}
+.sky-controls input::-moz-range-track {
+  height: 6px; border-radius: 6px;
+  background: linear-gradient(to right, #ffc955 var(--sky-fill), #52749c var(--sky-fill));
+}
+.sky-controls input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 26px; height: 26px; border-radius: 50%; margin-top: -10px;
+  background: #ffc955; border: 4px solid #fff5d9;
+  box-shadow: 0 2px 4px #031631;
+}
+.sky-controls input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: #ffc955;
+  border: 4px solid #fff5d9; box-shadow: 0 2px 4px #031631;
+}
+.sky-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: min(calc(100% - 14px), 278px);
+  margin: 9px auto 10px;
+  align-items: center;
+}
+.sky-board strong { font-weight: 900; color: #69edd1 }
+.sky-board .sky-row { color: #ffc955 }
+.sky-board button { border-radius: 7px; height: clamp(29px, 10cqw, 33px); }
+.sky-stage .sky-board button[aria-pressed=true] {
+  color: #082040; background: #ffc955; border-color: #fff5d9; animation: sky-press .18s ease-out;
+}
+.sky-pulse { animation: sky-glow 2s ease-in-out infinite alternate }
+.sky-blink { animation: sky-glow 1.1s ease-in-out infinite alternate }
+.sky-flow { animation: sky-flow 2.5s linear infinite }
+.sky-float { animation: sky-float 2.5s ease-in-out infinite alternate }
+@keyframes sky-press { from { transform: scale(.8) } to { transform: scale(1) } }
+@keyframes sky-glow { from { opacity: .45 } to { opacity: 1 } }
+@keyframes sky-flow { to { stroke-dashoffset: -40 } }
+@keyframes sky-float { to { transform: translateY(-3px) } }
+@media (prefers-reduced-motion:reduce) {
+  .sky-stage *, .sky-stage .sky-board button { animation: none !important }
+}

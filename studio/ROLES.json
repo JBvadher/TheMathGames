@@ -1,0 +1,1370 @@
+[
+  {
+    "name": "Continuing CBSE and NCERT research",
+    "task": "Reconcile academic year, circulars, syllabus and sample papers at each release",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R001"
+  },
+  {
+    "name": "Executive producer",
+    "task": "Prioritize the biggest observed obstacle to a memorable first session",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R002"
+  },
+  {
+    "name": "Narrative continuity",
+    "task": "Check how every lost object and clue pays off on screen",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R003"
+  },
+  {
+    "name": "Character voice",
+    "task": "Revise lines until characters can be identified without their names",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R004"
+  },
+  {
+    "name": "Indian setting",
+    "task": "Check local details, units and idioms for familiarity and respect",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R005"
+  },
+  {
+    "name": "Comedy timing",
+    "task": "Measure setup, reversal and callback beats during control handoffs",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R006"
+  },
+  {
+    "name": "Learner confidence",
+    "task": "Remove punishment and shame from error states",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R007"
+  },
+  {
+    "name": "Working memory",
+    "task": "Reduce simultaneous decisions for a first-time player",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R008"
+  },
+  {
+    "name": "Retrieval practice",
+    "task": "Schedule low-stakes reviews and distinguish independent recall from support",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R009"
+  },
+  {
+    "name": "Interleaving",
+    "task": "Mix confusable procedures in a discrimination challenge",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R010"
+  },
+  {
+    "name": "Metacognition",
+    "task": "Elicit a prediction and compare it to a visible outcome",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R011"
+  },
+  {
+    "name": "Learning evidence",
+    "task": "Check empirical claims against study populations and limitations",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R012"
+  },
+  {
+    "name": "Storyboarding",
+    "task": "Draw the next shot and specify its transition and skip path",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R013"
+  },
+  {
+    "name": "Art direction",
+    "task": "Check palette, silhouette, depth and icon clarity at phone size",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R014"
+  },
+  {
+    "name": "Character animation",
+    "task": "Give Biscuit meaningful reactions to player choices",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R015"
+  },
+  {
+    "name": "Cinematography",
+    "task": "Direct a short original story clip with captions and a still alternative",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R016"
+  },
+  {
+    "name": "Sound design",
+    "task": "Tune opt-in audio feedback and its silent equivalent",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R017"
+  },
+  {
+    "name": "Interaction design",
+    "task": "Make primary actions and recovery discoverable with one thumb",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R018"
+  },
+  {
+    "name": "Keyboard access",
+    "task": "Complete a journey without a pointer and check focus order",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R019"
+  },
+  {
+    "name": "Screen reader access",
+    "task": "Verify usable names, spoken equations and live regions",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R020"
+  },
+  {
+    "name": "Vestibular comfort",
+    "task": "Audit motion, pause controls and reduced-motion fallback",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R021"
+  },
+  {
+    "name": "Performance",
+    "task": "Profile first interaction, image weight and frame pacing",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R022"
+  },
+  {
+    "name": "Local saves",
+    "task": "Test corrupt saves, upgrades, device reset and blocked storage",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R023"
+  },
+  {
+    "name": "Privacy",
+    "task": "Audit outbound traffic and remove identifying data",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R024"
+  },
+  {
+    "name": "Security",
+    "task": "Review dependency provenance, DOM sinks and publication paths",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R025"
+  },
+  {
+    "name": "Media rights",
+    "task": "Track original assets and local font licence files",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R026"
+  },
+  {
+    "name": "Math quality",
+    "task": "Independently recompute generator answers and equivalent forms",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R027"
+  },
+  {
+    "name": "Responsive layout",
+    "task": "Exercise small phones, landscape and enlarged text",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R028"
+  },
+  {
+    "name": "Browser compatibility",
+    "task": "Verify multiple real engines and report gaps",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R029"
+  },
+  {
+    "name": "Release engineering",
+    "task": "Verify public paths, cache freshness and deployed asset hashes",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R030"
+  },
+  {
+    "name": "Playtest design",
+    "task": "Specify consent-aware comprehension and fun measures without tracking children",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R031"
+  },
+  {
+    "name": "Independent editor",
+    "task": "Try to falsify the release summary and record remaining gaps",
+    "output": "evidence and a verified change or grounded decision",
+    "id": "R032"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "scope diff",
+    "id": "R033"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "worked proof or derivation",
+    "id": "R034"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "failing case and diagnostic",
+    "id": "R035"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "scaffolded example",
+    "id": "R036"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "sourced field note",
+    "id": "R037"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "playable mechanic",
+    "id": "R038"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "tested dialogue",
+    "id": "R039"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "responsive visual",
+    "id": "R040"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "delayed variant",
+    "id": "R041"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "guided exam bridge",
+    "id": "R042"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "transfer and rationale",
+    "id": "R043"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "regression test",
+    "id": "R044"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "scope diff",
+    "id": "R045"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "worked proof or derivation",
+    "id": "R046"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "failing case and diagnostic",
+    "id": "R047"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "scaffolded example",
+    "id": "R048"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "sourced field note",
+    "id": "R049"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "playable mechanic",
+    "id": "R050"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "tested dialogue",
+    "id": "R051"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "responsive visual",
+    "id": "R052"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "delayed variant",
+    "id": "R053"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "guided exam bridge",
+    "id": "R054"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "transfer and rationale",
+    "id": "R055"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "regression test",
+    "id": "R056"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "scope diff",
+    "id": "R057"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "worked proof or derivation",
+    "id": "R058"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "failing case and diagnostic",
+    "id": "R059"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "scaffolded example",
+    "id": "R060"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "sourced field note",
+    "id": "R061"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "playable mechanic",
+    "id": "R062"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "tested dialogue",
+    "id": "R063"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "responsive visual",
+    "id": "R064"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "delayed variant",
+    "id": "R065"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "guided exam bridge",
+    "id": "R066"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "transfer and rationale",
+    "id": "R067"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "regression test",
+    "id": "R068"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "scope diff",
+    "id": "R069"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "worked proof or derivation",
+    "id": "R070"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "failing case and diagnostic",
+    "id": "R071"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "scaffolded example",
+    "id": "R072"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "sourced field note",
+    "id": "R073"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "playable mechanic",
+    "id": "R074"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "tested dialogue",
+    "id": "R075"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "responsive visual",
+    "id": "R076"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "delayed variant",
+    "id": "R077"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "guided exam bridge",
+    "id": "R078"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "transfer and rationale",
+    "id": "R079"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "regression test",
+    "id": "R080"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "scope diff",
+    "id": "R081"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "worked proof or derivation",
+    "id": "R082"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "failing case and diagnostic",
+    "id": "R083"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "scaffolded example",
+    "id": "R084"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "sourced field note",
+    "id": "R085"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "playable mechanic",
+    "id": "R086"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "tested dialogue",
+    "id": "R087"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "responsive visual",
+    "id": "R088"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "delayed variant",
+    "id": "R089"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "guided exam bridge",
+    "id": "R090"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "transfer and rationale",
+    "id": "R091"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "regression test",
+    "id": "R092"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "scope diff",
+    "id": "R093"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "worked proof or derivation",
+    "id": "R094"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "failing case and diagnostic",
+    "id": "R095"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "scaffolded example",
+    "id": "R096"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "sourced field note",
+    "id": "R097"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "playable mechanic",
+    "id": "R098"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "tested dialogue",
+    "id": "R099"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "responsive visual",
+    "id": "R100"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "delayed variant",
+    "id": "R101"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "guided exam bridge",
+    "id": "R102"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "transfer and rationale",
+    "id": "R103"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: bridge cables. Check for mismatching corresponding vertices.",
+    "output": "regression test",
+    "id": "R104"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: location of the beacon. Check for reversing section weights.",
+    "output": "scope diff",
+    "id": "R105"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: location of the beacon. Check for reversing section weights.",
+    "output": "worked proof or derivation",
+    "id": "R106"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: location of the beacon. Check for reversing section weights.",
+    "output": "failing case and diagnostic",
+    "id": "R107"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: location of the beacon. Check for reversing section weights.",
+    "output": "scaffolded example",
+    "id": "R108"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: location of the beacon. Check for reversing section weights.",
+    "output": "sourced field note",
+    "id": "R109"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: location of the beacon. Check for reversing section weights.",
+    "output": "playable mechanic",
+    "id": "R110"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: location of the beacon. Check for reversing section weights.",
+    "output": "tested dialogue",
+    "id": "R111"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: location of the beacon. Check for reversing section weights.",
+    "output": "responsive visual",
+    "id": "R112"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: location of the beacon. Check for reversing section weights.",
+    "output": "delayed variant",
+    "id": "R113"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: location of the beacon. Check for reversing section weights.",
+    "output": "guided exam bridge",
+    "id": "R114"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: location of the beacon. Check for reversing section weights.",
+    "output": "transfer and rationale",
+    "id": "R115"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: location of the beacon. Check for reversing section weights.",
+    "output": "regression test",
+    "id": "R116"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "scope diff",
+    "id": "R117"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "worked proof or derivation",
+    "id": "R118"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "failing case and diagnostic",
+    "id": "R119"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "scaffolded example",
+    "id": "R120"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "sourced field note",
+    "id": "R121"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "playable mechanic",
+    "id": "R122"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "tested dialogue",
+    "id": "R123"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "responsive visual",
+    "id": "R124"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "delayed variant",
+    "id": "R125"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "guided exam bridge",
+    "id": "R126"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "transfer and rationale",
+    "id": "R127"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "regression test",
+    "id": "R128"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: height of a tower. Check for forgetting eye height.",
+    "output": "scope diff",
+    "id": "R129"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: height of a tower. Check for forgetting eye height.",
+    "output": "worked proof or derivation",
+    "id": "R130"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: height of a tower. Check for forgetting eye height.",
+    "output": "failing case and diagnostic",
+    "id": "R131"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: height of a tower. Check for forgetting eye height.",
+    "output": "scaffolded example",
+    "id": "R132"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: height of a tower. Check for forgetting eye height.",
+    "output": "sourced field note",
+    "id": "R133"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: height of a tower. Check for forgetting eye height.",
+    "output": "playable mechanic",
+    "id": "R134"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: height of a tower. Check for forgetting eye height.",
+    "output": "tested dialogue",
+    "id": "R135"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: height of a tower. Check for forgetting eye height.",
+    "output": "responsive visual",
+    "id": "R136"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: height of a tower. Check for forgetting eye height.",
+    "output": "delayed variant",
+    "id": "R137"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: height of a tower. Check for forgetting eye height.",
+    "output": "guided exam bridge",
+    "id": "R138"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: height of a tower. Check for forgetting eye height.",
+    "output": "transfer and rationale",
+    "id": "R139"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: height of a tower. Check for forgetting eye height.",
+    "output": "regression test",
+    "id": "R140"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "scope diff",
+    "id": "R141"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "worked proof or derivation",
+    "id": "R142"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "failing case and diagnostic",
+    "id": "R143"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "scaffolded example",
+    "id": "R144"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "sourced field note",
+    "id": "R145"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "playable mechanic",
+    "id": "R146"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "tested dialogue",
+    "id": "R147"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "responsive visual",
+    "id": "R148"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "delayed variant",
+    "id": "R149"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "guided exam bridge",
+    "id": "R150"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "transfer and rationale",
+    "id": "R151"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "regression test",
+    "id": "R152"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "scope diff",
+    "id": "R153"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "worked proof or derivation",
+    "id": "R154"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "failing case and diagnostic",
+    "id": "R155"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "scaffolded example",
+    "id": "R156"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "sourced field note",
+    "id": "R157"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "playable mechanic",
+    "id": "R158"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "tested dialogue",
+    "id": "R159"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "responsive visual",
+    "id": "R160"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "delayed variant",
+    "id": "R161"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "guided exam bridge",
+    "id": "R162"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "transfer and rationale",
+    "id": "R163"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: a brass moon dial. Check for confusing an arc with an area.",
+    "output": "regression test",
+    "id": "R164"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "scope diff",
+    "id": "R165"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "worked proof or derivation",
+    "id": "R166"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "failing case and diagnostic",
+    "id": "R167"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "scaffolded example",
+    "id": "R168"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "sourced field note",
+    "id": "R169"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "playable mechanic",
+    "id": "R170"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "tested dialogue",
+    "id": "R171"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "responsive visual",
+    "id": "R172"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "delayed variant",
+    "id": "R173"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "guided exam bridge",
+    "id": "R174"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "transfer and rationale",
+    "id": "R175"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the water tank. Check for double-counting a hidden joint.",
+    "output": "regression test",
+    "id": "R176"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "scope diff",
+    "id": "R177"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "worked proof or derivation",
+    "id": "R178"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "failing case and diagnostic",
+    "id": "R179"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "scaffolded example",
+    "id": "R180"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "sourced field note",
+    "id": "R181"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "playable mechanic",
+    "id": "R182"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "tested dialogue",
+    "id": "R183"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "responsive visual",
+    "id": "R184"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "delayed variant",
+    "id": "R185"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "guided exam bridge",
+    "id": "R186"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "transfer and rationale",
+    "id": "R187"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "regression test",
+    "id": "R188"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Syllabus editor",
+    "task": "Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "scope diff",
+    "id": "R189"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Proof builder",
+    "task": "Derive a rule from definitions. State assumptions, justify every implication and find a counterexample outside the domain. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "worked proof or derivation",
+    "id": "R190"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Misconception detective",
+    "task": "Trigger the named misconception in a plausible student solution and teach recovery with one purposeful action. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "failing case and diagnostic",
+    "id": "R191"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / First-time tutor",
+    "task": "Find the smallest missing prerequisite. Design a no-jargon guided rehearsal with a progressively faded cue. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "scaffolded example",
+    "id": "R192"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Applications researcher",
+    "task": "Verify a real application, units, physical constraints and limits of the story model. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "sourced field note",
+    "id": "R193"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Game designer",
+    "task": "Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "playable mechanic",
+    "id": "R194"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Comedy writer",
+    "task": "Write three short setups and a callback that rewards discovery, with no insult to the learner. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "tested dialogue",
+    "id": "R195"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Motion director",
+    "task": "Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "responsive visual",
+    "id": "R196"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Memory researcher",
+    "task": "Build a retrieval task in another station using a new surface context and no visible formula. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "delayed variant",
+    "id": "R197"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Basic examiner",
+    "task": "Build an original familiar-context task and a worked marking rationale with intermediate credit. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "guided exam bridge",
+    "id": "R198"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Standard examiner",
+    "task": "Build an unfamiliar multi-step transfer task. Accept equivalent correct methods. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "transfer and rationale",
+    "id": "R199"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Sceptical tester",
+    "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the lottery drum. Check for treating sums as equiprobable.",
+    "output": "regression test",
+    "id": "R200"
+  }
+]

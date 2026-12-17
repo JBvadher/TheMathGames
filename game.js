@@ -1,0 +1,225 @@
+import {make as valley} from './puzzles.js'
+import {make as summit} from './sky.js'
+import {workshops} from './workshop.js'
+import {stops,ending} from './story.js'
+import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
+
+const $=s=>document.querySelector(s)
+const game=$('#game'), pop=$('#pop'), header=$('header')
+const icons={
+ play:'<path fill="currentColor" stroke="none" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/>',
+ map:'<path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3ZM8 2v17m8 3V5"/>',
+ muted:'<path d="M3 9h4l5-5v16l-5-5H3ZM17 10l5 5m0-5-5 5"/>',
+ sound:'<path d="M3 9h4l5-5v16l-5-5H3Zm13-1q4 4 0 8m3-11q7 7 0 14"/>',
+ settings:'<path d="m10 2-.6 2.3-2.3 1.3-2.4-.5-2 3.5 1.6 1.8v3.2l-1.6 1.8 2 3.5 2.4-.5 2.3 1.3L10 22h4l.6-2.3 2.3-1.3 2.4.5 2-3.5-1.6-1.8v-3.2l1.6-1.8-2-3.5-2.4.5-2.3-1.3L14 2Z"/><circle cx="12" cy="12" r="3.5"/>',
+ back:'<path d="m14 5-7 7 7 7"/>', next:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>',
+ hint:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/>',
+ reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
+ book:'<path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1ZM12 5v16"/>',
+ check:'<path d="m4 12 6 6L21 6"/>',
+ star:'<path fill="currentColor" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
+ flag:'<path d="M5 22V4q4-3 8-1t8 0v10q-4 2-8 0t-8 1"/>'
+}
+const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'
+const btn=(action,copy,cls='glass',label='')=>`<button type="button" data-do="${action}" class="${cls}" ${label?`aria-label="${label}" title="${label}"`:''}>${copy}</button>`
+const circle=(id,desc,symbol=id)=>btn(id,icon(symbol),'round',desc)
+const pad=n=>String(n).padStart(2,'0')
+const chapters=()=>stops.filter((_,i)=>count(data,i+1)===3).length
+const portrait='<span class="portrait" aria-hidden="true"></span>'
+const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
+const small=(label)=>`<div class="caps">${label}</div>`
+let data=load(),persist=true,mode='',actions={},audio,activeId
+const reduced=()=>data.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
+const store=()=>{persist=save(data)}
+function tone(notes){
+ if(!data.sound||!window.AudioContext)return
+ try{
+  audio??=new AudioContext()
+  audio.resume().catch(()=>{})
+  notes.forEach((n,i)=>{
+   const at=audio.currentTime+i*.11,osc=audio.createOscillator(),g=audio.createGain()
+   osc.frequency.value=n;osc.type='sine';g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.065,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+.33)
+   osc.connect(g).connect(audio.destination);osc.start(at);osc.stop(at+.36)
+  })
+ }catch{}
+}
+function nav(){
+ document.documentElement.classList.toggle('still',data.motion==='off')
+ header.innerHTML=btn('home','<img src="assets/engine.svg" alt="">The Math Games','brand','The Math Games home')+
+ '<div class="navtools">'+(mode==='home'||mode==='map'?'':circle('map','Station map'))+circle('sound',data.sound?'Mute sound':'Enable sound',data.sound?'sound':'muted')+circle('settings','Settings')+'</div>'
+}
+function view(name,html){
+ if(pop.open)pop.close()
+ mode=name;actions={};document.body.dataset.view=name;nav()
+ game.innerHTML=html
+ game.focus({preventScroll:true});window.scrollTo(0,0)
+}
+function modal(title,html){
+ pop.innerHTML=circle('close','Close')+`<h2 id="popTitle">${title}</h2>${html}`
+ if(!pop.open)pop.showModal()
+ pop.scrollTop=0
+}
+function settings(){
+ modal('Settings',`
+ <div class="rows">
+ ${btn('sound',(data.sound?'Sound on':'Sound off')+icon(data.sound?'sound':'muted'))}
+ ${btn('motion',(data.motion==='off'?'Motion reduced':'Motion follows device')+icon('settings'))}
+ ${btn('about','About this game'+icon('book'))}
+ ${btn('intro','Opening film'+icon('play'))}
+ </div><p>Progress is saved in this browser only. ${persist?'':'Storage is unavailable. Progress will last for this visit only.'}</p>
+ ${btn('erase','Erase progress','textbtn danger')}`)
+}
+function home(){
+ const todo=next(data,data.last),started=Object.keys(data.pages).length>0||data.intro
+ const stars=Array.from({length:26},(_,i)=>`<i style="left:${(i*73+3)%98}%;top:${(i*i*37+9)%95}%;animation-delay:-${i*.37}s"></i>`).join('')
+ view('home',`<div class="sparks" aria-hidden="true">${stars}</div>
+ <section class="logo">
+ <h1 aria-label="Moonlight Express"><span>Moonlight</span><span><i></i>Express<i></i></span></h1>
+ <p>The moon is missing.<br>Your train leaves now.</p>
+ <div class="start">
+ ${btn('play',icon('play')+(todo===undefined?'See ending':started?'Continue':'Start adventure'),'gold jumbo')}
+ ${btn('map',icon('map')+'Station map','glass jumbo')}
+ </div>
+ ${started?`<div class="tracknote">${chapters()} of 14 stations cleared${due(data).length?' · '+due(data).length+' to revisit':''}</div>`:''}
+ </section>`)
+ actions.play=()=>{if(todo===undefined)finale();else if(!data.intro&&!started)intro();else play(todo)}
+}
+function intro(){
+ const still=reduced()
+ view('intro',`<section class="panel cinema">
+ ${small('Prologue · The night shift')}
+ <h1>Where did the moon go?</h1>
+ <video playsinline muted controls preload="auto" aria-label="Luna jumps behind the mountains as a little steam train crosses the bridge." src="assets/departure.webm" ${still?'':'autoplay'}></video>
+ <p>Every night, the Moonlight Express carries Luna across the sky. Tonight, she’s jumped off early.</p>
+ ${btn('board','All aboard '+icon('next'),'gold')}</section>`)
+ actions.board=()=>{data.intro=true;store();play(next(data,data.last)??0)}
+}
+function map(){
+ const list=due(data)
+ view('map',`<section class="atlas"><div class="maphead">
+ <div>${small('Moonlight Express')}<h1>Station map</h1></div>
+ ${btn('home',icon('back')+' Home','glass')}</div>
+ <div class="mapstats"><span>${chapters()} / 14 stations cleared</span><span>${data.books.length} / 14 workshops</span></div>
+ ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
+ <div class="stops">${stops.map(([name,topic],i)=>{
+ const ch=i+1,n=count(data,ch)
+ return btn('station'+ch,`<span class="stopnum">${n===3?icon('check'):pad(ch)}</span><span class="stationcopy"><b>${name}</b><span>${topic}</span></span><span class="beads" aria-hidden="true">${[0,1,2].map(r=>`<i class="${data.pages[i*3+r]?'lit':''}"></i>`).join('')}</span>`,'stop '+(n===3?'done':''),name+' · '+topic+' · '+n+' of 3 puzzles')
+ }).join('')}</div>
+ <p class="foot">Choose any stop. Your ticket works everywhere.</p></section>`)
+ stops.forEach((_,i)=>actions['station'+(i+1)]=()=>station(i+1))
+ actions.review=()=>play(list[0],true)
+}
+const make=id=> (id<21?valley:summit)
+const activity=id=>make(id)(Math.floor(id/3)+1,id%3,data.pages[id]?.plays||0)
+function station(ch){
+ const [name,topic]=stops[ch-1]
+ const opts=[0,1,2].map(r=>{
+  const id=3*ch-3+r,p=data.pages[id]
+  actions['round'+r]=()=>play(id)
+  return btn('round'+r,`<span>${r+1}. ${activity(id).title}</span><small>${p?p.rank>=2?'Recalled':p.rank?'Solo':'Guided':'Play'} ${icon('next')}</small>`)
+ }).join('')
+ actions.workshop=()=>book(ch)
+ modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}</div>`)
+}
+function play(id,review=false){
+ activeId=id
+ const ch=Math.floor(id/3)+1,r=id%3,[name,topic,...lines]=stops[ch-1],puzzle=activity(id)
+ data.last=id;data.intro=true;store()
+ view('play',`<section class="panel puzzle">
+ <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${review?'Recall':(r+1)+' / 3'}</span></div>
+ ${quote(lines[r])}
+ <div class="problem">${small(topic)}<h1>${puzzle.title}</h1><p>${puzzle.task}</p></div>
+ <div id="stage"></div>
+ <div id="feedback" role="status"></div>
+ <div class="bar">${circle('reset','Reset puzzle')}${btn('hint',icon('hint')+' Hint','glass')}${btn('check','Check '+icon('check'),'gold')}</div>
+ </section>`)
+ let instance=puzzle.mount($('#stage')),level=0,assisted=false,finished=false
+ const tell=(line,positive=false)=>{
+   const box=$('#feedback');box.className=positive?'ok':''
+   box.textContent=line
+   if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'center'})
+ }
+ actions.reset=()=>{instance=puzzle.mount($('#stage'));tell('')}
+ actions.hint=()=>{
+  assisted=true;level=Math.min(2,level+1)
+  modal('A clue from Biscuit',`<p>${puzzle.hints[level-1]}</p><div class="pair">${btn('close','Try it','gold')}${level===1?btn('hint','Another clue'):btn('demo','Show me')}</div>`)
+ }
+ actions.demo=()=>{pop.close();instance.solve();tell(puzzle.lesson+' Press Check to finish with help.',true)}
+ actions.check=()=>{
+   if(finished)return
+   const result=instance.check()
+   if(!result.ok){tell(result.feedback);tone([330,294]);return}
+   finished=true;mark(data,id,assisted);data.last=next(data,id+1)??id;store()
+   tone([523,659,784,1047]);win()
+ }
+ function win(){
+  const end=r===2,more=due(data),complete=next(data)===undefined
+  const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
+  view('win',`<section class="panel payoff">
+  <div class="medal">${icon(end?'flag':'star')}</div>
+  ${small(assisted?'Solved with help':'Solved independently')}
+  <h1>${end?name+' cleared'.replace(' cleared',count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
+  <p class="lesson">${puzzle.lesson}</p>
+  ${end?`<p class="story">${lines[3]}</p>`:''}
+  <div class="pair">${btn('forward',label+icon('next'),'gold')}
+  ${end?btn('workshop',icon('book')+' Exam workshop'):''}
+  ${assisted?btn('again','Try solo','glass'):''}</div>
+  </section>`)
+  actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
+  actions.workshop=()=>book(ch,win)
+  actions.again=()=>play(id,review)
+ }
+}
+function book(ch,back=map){
+ const w=workshops[ch-1]
+ let step=0
+ function page(){
+  const q=w.steps[step]
+  view('book',`<section class="panel workshop">${small('Exam workshop · '+pad(ch))}<h1>${w.title}</h1>
+  <p>${w.prompt}</p>
+  <div class="working">${w.steps.slice(0,step).map(s=>'<p>'+s.why+'</p>').join('')}</div>
+  ${q?`<div class="caps">Step ${step+1} of ${w.steps.length}</div><h2>${q.question}</h2>
+   <div class="rows">${q.choices.map((c,i)=>btn('opt'+i,c)).join('')}</div>
+   <p role="status" id="explain"></p><div id="step"></div>`:`<h2>Case closed!</h2><p>${w.takeaway}</p>${btn('back','Back to the train','gold')}`}
+  </section>`)
+  actions.back=back
+  if(!q){if(!data.books.includes(ch))data.books.push(ch);store();return}
+  q.choices.forEach((_,i)=>actions['opt'+i]=()=>{
+   const b=$('[data-do=opt'+i+']')
+   if(i!==q.answer){
+    b.disabled=true;$('#explain').textContent='Try another step. Use the information above.';return
+   }
+   b.classList.add('right')
+   document.querySelectorAll('.rows button').forEach(el=>el.disabled=true)
+   tone([659,784]);$('#explain').textContent=q.why
+   $('#step').innerHTML=btn('advance','Continue '+icon('next'),'gold')
+   $('#step button').focus()
+  })
+  actions.advance=()=>{step++;page()}
+ }
+ page()
+}
+function finale(){
+ view('end',`<section class="panel payoff"><div class="moon"></div>${small('The last stop')}
+ <h1>A night off</h1><p class="story">${ending}</p>
+ <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved solo · ${data.books.length} workshops</p>
+ <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)
+}
+const common={home,map,settings,intro,close:()=>pop.close(),sound:()=>{
+ data.sound=!data.sound;store();tone([523,784]);nav()
+ if(pop.open){settings();$('#pop [data-do=sound]').focus()}else $('header [data-do=sound]').focus()
+},motion:()=>{data.motion=data.motion==='auto'?'off':'auto';store();nav();settings();$('[data-do=motion]').focus()},
+about:()=>modal('The Math Games',`<p>A story in 14 stops inspired by CBSE Class 10 maths. Try the controls, ask for a hint or take a guided example. Revisit puzzles on the map to practise without help.</p>
+ <p>Workshops let you follow a written solution. This independent game covers selected skills and makes no exam score guarantees.</p><p>No accounts or game analytics. Saves stay in this browser. GitHub Pages hosts the site.</p>${btn('settings','Back','gold')}`),
+erase:()=>modal('Start over?',`<p>Erase your puzzle progress, workshops and settings in this browser? This can’t be undone.</p><div class="pair">${btn('close','Keep playing','gold')}${btn('confirm','Erase progress')}</div>`),
+confirm:()=>{data=blank();store();home()}}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-do]')
+ if(!button||button.disabled)return
+ const op=button.dataset.do
+ if(!['check','sound','confirm'].includes(op))tone([523])
+ ;(actions[op]||common[op])?.()
+})
+pop.addEventListener('click',e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)pop.close()}})
+store();home()

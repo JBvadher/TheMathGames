@@ -1,0 +1,6 @@
+{"at":"2026-12-17T19:00:30.707Z","id":"R001","evidence":"studio/CURRICULUM.md compares the current CBSE scope, NCERT chapters and Basic and Standard papers.","next":"Map missing skills to exact activity IDs."}
+{"at":"2026-12-17T19:00:30.796Z","id":"R027","evidence":"tests/math.mjs verified 504 displayed-input calculations. Fixed unselectable mode and tangent diagram.","next":"Add equivalence and proof checks."}
+{"at":"2026-12-17T19:00:30.858Z","id":"R016","evidence":"studio/film.mjs and assets/departure.webm. Chrome decoded and played the opening, with a text equivalent.","next":"Add a narrative payoff shot."}
+{"at":"2026-12-17T19:00:30.925Z","id":"R028","evidence":"Chrome phone and desktop screenshots and 278 px stage layout checks passed.","next":"Check zoom and compact landscape widths."}
+{"at":"2026-12-17T19:00:30.989Z","id":"R009","evidence":"progress.js records guided and solo attempts independently. Delayed recall intervals tested in tests/check.mjs.","next":"Offer a genuinely mixed transfer encounter."}
+{"at":"2026-12-17T19:00:31.052Z","id":"R026","evidence":"studio/ART.md and local font licences identify all external creative inputs.","next":"Record new artwork at import."}
