@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Seven bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Eight bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js) and [Delay bureau](../ledger.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -21,7 +21,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Subskill | Evidence | What still needs work |
 |---|---|---|
 | Identify factors, use prime multiplicities and explain unique factorisation | **Bonus** yard job 1 checks divisibility. **Play** primeLock adjusts exponents. **Shown** its lesson states uniqueness up to order. | **Gap** Build the prime factorisation from a composite number and compare two different factor trees. |
-| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. | Each activity sets up one method. Add a pair of unfamiliar scenarios using the same numbers and ask which operation fits. |
+| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. **Bonus** Ticket mix-up pairs cutting fabric and synchronising music with the same two numbers. | Explain the method without a menu of choices. |
 | Irrationality of √2, √3 and √5 and simple consequences | **Guided** W01 builds a contradiction for √5 and extends it to 3 + 2√5. **Bonus** Proof carriage 1 and 4 require a contradiction for √2 and 2 + √3 using divisibility of squares. | Repeat on blank paper without statement tiles. |
 
 ### 02 · Polynomials
@@ -51,8 +51,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. | **Gap** Sort examples and non-examples. Check a negative or zero difference and a target between two successive terms. |
-| Derive and apply the nth term and first-n sum | **Play** lamps 3 sets an arch count for a fixed budget. **Guided** W05 counts gaps and pairs reversed rows. **Shown** N05 totals weekly deposits. | Have players reconstruct the symbolic argument for arbitrary n, then decide when to use a term versus a total without a label. |
+| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. **Bonus** Ticket mix-up checks a decreasing progression. | Sort examples and non-examples. Check zero difference and a target between two successive terms. |
+| Derive and apply the nth term and first-n sum | **Play** lamps 3 sets an arch count for a fixed budget. **Guided** W05 counts gaps and pairs reversed rows. **Shown** N05 totals weekly deposits. **Bonus** Ticket mix-up contrasts the last arch and the whole lighting order. | Reconstruct the symbolic argument for arbitrary n. |
 
 ### 06 · Triangles
 
@@ -95,7 +95,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Relate central angle to sector area, arc length and perimeter | **Play** dial 1–2 invert the area and arc calculations. **Shown** N11 explains adding the two straight sides. | **Gap** Trace and total a mixed boundary, distinguishing curved trim from the complete perimeter. |
+| Relate central angle to sector area, arc length and perimeter | **Play** dial 1–2 invert the area and arc calculations. **Shown** N11 explains adding the two straight sides. **Bonus** Ticket mix-up checks a quarter-circle arc and a full perimeter with the same radius. | Trace a less familiar mixed boundary before calculating. |
 | Calculate segment areas and perimeters | **Play** dial 3 uses a 90° minor segment. **Guided** W11 derives a 120° segment and its chord. | **Gap** A 60° example and the complementary major segment. Restrict segment-area questions to the three specified angles. |
 
 ### 12 · Surface Areas and Volumes
@@ -116,7 +116,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. | Ask which outcomes are equally likely before calculating. Include impossible and certain events as actual goals. |
+| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. **Bonus** Ticket mix-up alternates a red draw and the complementary event as percentages. | Ask which outcomes are equally likely before calculating. Include impossible and certain events as actual goals. |
 | Interpret simple events with unequal numbers of underlying outcomes | **Play** dice marks ordered pairs. **Guided** W14 compares two sums and their chances. | Give a fresh context without a prefilled grid. Ask for the sample space and a justification of the denominator. |
 
 ## Original priorities and follow-up checks

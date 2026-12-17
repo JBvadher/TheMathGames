@@ -1,5 +1,5 @@
 const key='moonlight-express-v1'
-export const blank=()=>({pages:{},books:[],badges:[],last:0,sound:false,motion:'auto',intro:false})
+export const blank=()=>({pages:{},books:[],badges:[],inspections:0,bestInspection:0,last:0,sound:false,motion:'auto',intro:false})
 export function load(){
  const out=blank()
  try{
@@ -10,7 +10,9 @@ export function load(){
    if(p && [p.due,p.rank,p.plays].every(n=>Number.isSafeInteger(n)&&n>=0))
     out.pages[i]={due:p.due,rank:Math.min(3,p.rank),plays:p.plays,solo:p.solo===true}
   }
-  if(Array.isArray(data.badges)) out.badges=[1,3,6,7,8,13,15].filter(n=>data.badges.includes(n))
+  if(Array.isArray(data.badges)) out.badges=[1,3,6,7,8,13,15,16].filter(n=>data.badges.includes(n))
+  if(Number.isSafeInteger(data.inspections)&&data.inspections>=0)out.inspections=data.inspections
+  if(Number.isInteger(data.bestInspection)&&data.bestInspection>=0&&data.bestInspection<=8)out.bestInspection=data.bestInspection
   if(Array.isArray(data.books)) out.books=Array.from(new Set(data.books.filter(k=>Number.isInteger(k)&&k>=1&&k<=14)))
   if(Number.isInteger(data.last)&&data.last>=0&&data.last<42)out.last=data.last
   out.sound=data.sound===true; out.intro=data.intro===true

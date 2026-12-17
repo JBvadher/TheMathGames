@@ -1,3 +1,4 @@
+import {testInspection} from './inspector.mjs'
 import {testSigns} from './signs.mjs'
 import {testJunction} from './junction.mjs'
 import assert from 'node:assert/strict'
@@ -63,5 +64,6 @@ export async function bonuses(page,click,state,fits){
  await state('badge');await click('return')
  await testJunction(page,click,state,fits)
  await testSigns(page,click,state,fits)
- assert.match(await page.textContent('[data-do=bonuses]'),/7\/7/)
+ await testInspection(page,click,state,fits)
+ assert.match(await page.textContent('[data-do=bonuses]'),/8\/8/)
 }

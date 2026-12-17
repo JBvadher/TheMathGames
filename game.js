@@ -6,6 +6,7 @@ import {notes} from './notebook.js'
 import {mount as yard} from './siding.js'
 import {mount as atlas} from './starlight.js'
 import {mount as junction} from './junction.js'
+import {mount as inspector} from './inspector.js'
 import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
 import {mount as signal} from './sextant.js'
@@ -14,6 +15,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',mount:inspector,badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
  15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',mount:signs,badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
  1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
  3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
@@ -120,6 +122,7 @@ function map(bonus=false){
  <div>${small('Moonlight Express')}<h1>Station map</h1></div>
  ${btn('home',icon('back')+' Home','glass')}</div>
  <div class="mapstats"><span>${chapters()} / 14 stations cleared</span><span>${data.books.length} / 14 workshops</span></div>
+ ${!bonus&&[1,5,11,14].every(c=>count(data,c)>0)?btn('inspect',icon('star')+' Try mixed tickets','glass review'):''}
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
  <div class="routes">${btn('stations',icon('map')+' Stations','routeTab '+(!bonus?'chosen':''))}${btn('bonuses',icon('star')+' Bonus games · '+data.badges.length+'/'+Object.keys(extras).length,'routeTab '+(bonus?'chosen':''))}</div>
  <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
@@ -129,6 +132,7 @@ function map(bonus=false){
  }).join('')}</div>
  <p class="foot">${bonus?'Earn a badge for every bonus game.':'Choose any stop. Your ticket works everywhere.'}</p></section>`)
  stops.forEach((_,i)=>actions['station'+(i+1)]=()=>station(i+1))
+ actions.inspect=()=>arcade(16,map)
  actions.stations=()=>map()
  actions.bonuses=()=>map(true)
  for(const ch of Object.keys(extras))actions['extra'+ch]=()=>arcade(Number(ch),()=>map(true))
@@ -139,14 +143,19 @@ function arcade(ch,back=map){
  view('arcade',`<section class="panel arcade"><div class="railhead">${btn('return',icon('back')+' Back','textbtn')}${small('Bonus game')}</div>
  <h1>${extra.name}</h1><div id="extra"></div></section>`)
  actions.return=back
- cleanup=extra.mount($('#extra'),()=>{
+ cleanup=extra.mount($('#extra'),result=>{
+  if(ch===16){
+   data.inspections++
+   data.bestInspection=Math.max(data.bestInspection,result.solo)
+  }
   if(!data.badges.includes(ch))data.badges.push(ch)
   store();tone([392,523,659,784,1047])
   view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${extra.badge}</h1>
   <p>${extra.end}</p>
+  ${ch===16?'<p>First try without help · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
   actions.return=back;actions.again=()=>arcade(ch,back)
- })
+ },data.inspections)
 }
 function pocket(ch,back){
  const n=notes[ch-1]
