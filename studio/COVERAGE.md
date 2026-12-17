@@ -11,7 +11,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
 | **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
-| **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
+| **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js) and [travel journal](../passengers.js). N06 means notes[5]. The journal provides one unscored recall prompt per clue. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
 
 [Progress](../progress.js) records guided and solo puzzle finishes, workshop completion and bonus badges separately. A player can reach the ending with help on all main puzzles. The notebook’s recall questions have no answer checker. Repeating a control sequence, selecting the right statement and writing a justification supply different evidence.
@@ -51,7 +51,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. **Bonus** Ticket mix-up checks a decreasing progression. | Sort examples and non-examples. Check zero difference and a target between two successive terms. |
+| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. Journal 05 asks about a constant sequence. **Bonus** Ticket mix-up checks a decreasing progression. | Sort examples and non-examples. Check zero difference and a target between two successive terms. |
 | Derive and apply the nth term and first-n sum | **Play** lamps 3 sets an arch count for a fixed budget. **Guided** W05 counts gaps and pairs reversed rows. **Shown** N05 totals weekly deposits. **Bonus** Ticket mix-up contrasts the last arch and the whole lighting order. | Reconstruct the symbolic argument for arbitrary n. |
 
 ### 06 · Triangles
@@ -116,7 +116,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. **Bonus** Ticket mix-up alternates a red draw and the complementary event as percentages. | Ask which outcomes are equally likely before calculating. Include impossible and certain events as actual goals. |
+| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. Journal 14 contrasts impossible and certain sums on two dice. **Bonus** Ticket mix-up alternates a red draw and the complementary event as percentages. | Ask which outcomes are equally likely before calculating. Include impossible and certain events as actual goals. |
 | Interpret simple events with unequal numbers of underlying outcomes | **Play** dice marks ordered pairs. **Guided** W14 compares two sums and their chances. | Give a fresh context without a prefilled grid. Ask for the sample space and a justification of the denominator. |
 
 ## Original priorities and follow-up checks

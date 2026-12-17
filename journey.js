@@ -16,7 +16,7 @@ const stamps=[
  ['Cinema pass','<rect x="-32" y="-20" width="64" height="40" rx="5" fill="#ef7250"/><path d="M-9-12 13 0-9 12Z" fill="#fff2cd"/>']
 ]
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
-export function travel(ch){
+export function travel(ch,passenger=''){
  const [clue,prop]=stamps[ch-1]
  return `<figure class="travel">
  <svg viewBox="0 0 560 128" aria-hidden="true">
@@ -28,6 +28,7 @@ export function travel(ch){
  <path d="M0 106h560" stroke="#db984b" stroke-width="4"/><path d="M0 118h560" stroke="#07152d" stroke-width="18" stroke-dasharray="25 6"/>
  <g class="journeyTrain" transform="translate(290 0)">
  ${repeat(2,i=>`<g transform="translate(${-82*(i+1)} 0)"><rect y="56" width="79" height="39" rx="5" fill="#157880"/><path d="M0 55h79" stroke="#e8763d" stroke-width="6"/>${repeat(4,j=>`<rect x="${7+17*j}" y="63" width="12" height="19" rx="2" fill="#ffdd80"/>`)}<circle cx="14" cy="95" r="9"/><circle cx="64" cy="95" r="9"/></g>`)}
+ ${passenger?`<g transform="translate(-30 51) scale(.38)">${passenger}</g>`:''}
  <path d="m95 69 71-19v47L95 77Z" fill="#ffde7244"/>
  <rect y="39" width="45" height="55" rx="6" fill="#158894"/><rect x="8" y="46" width="28" height="28" rx="5" fill="#ffce5d"/>
  <path d="M10 73V55l7 6h10l7-6v18" fill="#c15b32"/><path d="M17 66h2m7 0h2" stroke="#031329" stroke-width="3"/>

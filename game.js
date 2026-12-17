@@ -2,6 +2,7 @@ import {make as valley} from './puzzles.js'
 import {make as summit} from './sky.js'
 import {workshops} from './workshop.js'
 import {travel} from './journey.js'
+import {avatar,nameOf,remark,welcome,seating,memories} from './passengers.js'
 import {notes} from './notebook.js'
 import {mount as yard} from './siding.js'
 import {mount as atlas} from './starlight.js'
@@ -120,12 +121,40 @@ function intro(){
  ${btn('board','All aboard '+icon('next'),'gold')}</section>`)
  actions.board=()=>{data.intro=true;store();play(next(data,data.last)??0)}
 }
+function seatControls(){
+ for(const id of ['firefly','owl'])actions['seat'+id]=()=>{
+  data.buddy=data.buddy===id?'':id
+  store()
+  for(const button of game.querySelectorAll('[data-seat]'))button.setAttribute('aria-pressed',String(button.dataset.seat===data.buddy))
+  $('.cabReply').textContent=welcome(data.buddy)
+  for(const note of game.querySelectorAll('[data-reaction]'))note.innerHTML=remark(data.buddy,Number(note.dataset.reaction))
+ }
+}
+function journal(back){
+ const clues=stops.flatMap(([place,,,,,story],i)=>{
+  if(!data.pages[3*i+2])return []
+  const [prompt,answer]=memories[i]
+  return [`<details class="entry"><summary>${pad(i+1)} · ${place}</summary>
+  ${travel(i+1)}<p>${story}</p><div data-reaction="${i+1}">${remark(data.buddy,i+1)}</div>
+  ${small('From memory')}<p>${prompt}</p>
+  <details class="reveal"><summary>Check my thinking</summary><p>${answer}</p></details></details>`]
+ })
+ view('journal',`<section class="panel journal">
+ ${btn('back',icon('back')+' Station map','textbtn')}
+ <h1>Travel journal</h1>${seating(data.buddy)}
+ ${small('Clues found · '+clues.length+' / 14')}
+ <p>Finish the third puzzle at a stop to collect its clue. Open a clue to replay the scene and try a question for fun.</p>
+ ${clues.join('')}</section>`)
+ actions.back=back
+ seatControls()
+}
 function map(bonus=false){
  const list=due(data)
  view('map',`<section class="atlas"><div class="maphead">
  <div>${small('Moonlight Express')}<h1>Station map</h1></div>
  ${btn('home',icon('back')+' Home','glass')}</div>
  <div class="mapstats"><span>${chapters()} / 14 stations cleared</span><span>${data.books.length} / 14 workshops</span></div>
+ ${btn('journal',icon('book')+' Travel journal'+(data.buddy?' · '+nameOf(data.buddy):''),'glass review')}
  ${!bonus&&[1,5,11,14].every(c=>count(data,c)>0)?btn('inspect',icon('star')+' Try mixed tickets','glass review'):''}
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
  <div class="routes">${btn('stations',icon('map')+' Stations','routeTab '+(!bonus?'chosen':''))}${btn('bonuses',icon('star')+' Bonus games · '+data.badges.length+'/'+Object.keys(extras).length,'routeTab '+(bonus?'chosen':''))}</div>
@@ -137,6 +166,7 @@ function map(bonus=false){
  <p class="foot">${bonus?'Earn a badge for every bonus game.':'Choose any stop. Your ticket works everywhere.'}</p></section>`)
  stops.forEach((_,i)=>actions['station'+(i+1)]=()=>station(i+1))
  actions.inspect=()=>arcade(16,map)
+ actions.journal=()=>journal(()=>map(bonus))
  actions.stations=()=>map()
  actions.bonuses=()=>map(true)
  for(const ch of Object.keys(extras))actions['extra'+ch]=()=>arcade(Number(ch),()=>map(true))
@@ -223,16 +253,18 @@ function play(id,review=false){
   const sideTrips=tripsFor(ch)
   const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
   view('win',`<section class="panel payoff">
-  ${end?travel(ch):'<div class="medal">'+icon('star')+'</div>'}
+  ${end?travel(ch,avatar(data.buddy)):'<div class="medal">'+icon('star')+'</div>'}
   ${small(assisted?'Solved with help':'Solved independently')}
   <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   <p class="lesson">${puzzle.lesson}</p>
-  ${end?`<p class="story">${lines[3]}</p>`:''}
+  ${id===0&&!review?seating(data.buddy):''}
+  ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair">${btn('forward',label+icon('next'),'gold')}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
   ${assisted?btn('again','Try solo','glass'):''}</div>
   ${end?sideTrips.map(id=>btn('side'+id,icon('star')+' Bonus game · '+extras[id].name,'textbtn bonuslink')).join(''):''}
   </section>`)
+  if(id===0&&!review)seatControls()
   actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
   for(const trip of sideTrips)actions['side'+trip]=()=>arcade(Number(trip),win)
   actions.workshop=()=>book(ch,win)
@@ -279,6 +311,7 @@ function book(ch,back=map){
 function finale(){
  view('end',`<section class="panel payoff"><img class="lastshot" src="assets/mirror-lake.jpg" alt="Biscuit, Luna and the duck share popcorn beside a golden moon reflected in Mirror Lake.">${small('The last stop')}
  <h1>A night off</h1><p class="story">${ending}</p>
+ ${remark(data.buddy,15)}
  <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved solo · ${data.books.length} workshops</p>
  <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)
 }

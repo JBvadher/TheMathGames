@@ -1,5 +1,5 @@
 const key='moonlight-express-v1'
-export const blank=()=>({pages:{},books:[],badges:[],inspections:0,bestInspection:0,last:0,sound:false,motion:'auto',intro:false})
+export const blank=()=>({pages:{},buddy:'',books:[],badges:[],inspections:0,bestInspection:0,last:0,sound:false,motion:'auto',intro:false})
 export function load(badgeIds=[]){
  const out=blank()
  try{
@@ -15,6 +15,7 @@ export function load(badgeIds=[]){
   if(Number.isInteger(data.bestInspection)&&data.bestInspection>=0&&data.bestInspection<=8)out.bestInspection=data.bestInspection
   if(Array.isArray(data.books)) out.books=Array.from(new Set(data.books.filter(k=>Number.isInteger(k)&&k>=1&&k<=14)))
   if(Number.isInteger(data.last)&&data.last>=0&&data.last<42)out.last=data.last
+  if(['owl','firefly'].includes(data.buddy))out.buddy=data.buddy
   out.sound=data.sound===true; out.intro=data.intro===true
   if(['auto','off'].includes(data.motion))out.motion=data.motion
  }catch{}

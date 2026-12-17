@@ -8,6 +8,8 @@ Luna has taken the night off. Biscuit, the cat conductor, needs a co-driver. Pac
 
 Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. Guided completions and unaided solves are recorded separately. Recall prompts appear on the map when due.
 
+After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
+
 The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and ten bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
 
 No sign-in, ads or game analytics. The app saves progress and preferences in this browser only. Settings lets you clear the save, change motion, replay the opening film and toggle sounds. Ordinary requests for the website go to GitHub Pages. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
