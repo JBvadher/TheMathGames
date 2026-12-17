@@ -1,0 +1,19 @@
+.lift{container-type:inline-size;font-size:16px;line-height:1.35;text-align:center}
+.lift h2{font-size:24px;color:var(--gold);scroll-margin-top:14px}
+.lift-caption{margin:9px auto 14px;color:var(--ice);max-width:54ch}
+.lift-layout{display:grid;align-items:center;gap:14px}
+.lift svg{width:100%;max-width:410px;display:block;margin:auto}
+.lift-car{transition:transform .65s cubic-bezier(.33,.07,.26,1)}
+.lift-log{font-weight:950;color:var(--teal);margin-top:7px}
+.lift-row{display:flex;justify-content:center;align-items:center;gap:12px}
+.lift-controls p{margin:0 auto 10px;max-width:40ch}
+.lift-controls button{min-height:44px}
+.lift-controls .glass{padding:8px 11px;min-width:44px;font-size:16px}
+.lift-controls .textbtn{padding:0 8px;color:var(--gold)}
+.lift-stops,.lift-floors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:0 auto 12px}
+.lift-floors{grid-template-columns:repeat(5,1fr)}
+.lift-stops .glass,.lift-floors .glass{font-size:20px;padding:8px 0;border-radius:14px}
+.lift-controls [aria-pressed=true]{color:#123050;background:#79efd4;box-shadow:0 3px #2a9196}
+.lift-status:not(:empty){background:#041a35;color:#dfeeff;padding:12px;margin:8px auto;border-radius:14px;max-width:48ch}
+@container(min-width:620px){.lift-layout{grid-template-columns:1.15fr 1fr;gap:18px}}
+@container(max-width:330px){.lift-log{font-size:14px}.lift-row,.lift-floors{gap:7px}.lift-controls .glass{padding-inline:6px}}

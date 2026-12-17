@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Ten bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Eleven bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [The duck’s express lift](../lift.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js) and [travel journal](../passengers.js). N06 means notes[5]. The journal provides one unscored recall prompt per clue. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -51,7 +51,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. Journal 05 asks about a constant sequence. **Bonus** Ticket mix-up checks a decreasing progression. | Sort examples and non-examples. Check zero difference and a target between two successive terms. |
+| Identify the common difference, find a term or recover an index | **Play** lamps 1–2. **Shown** N05 includes a falling sequence. Journal 05 asks about a constant sequence. **Bonus** Ticket mix-up checks a decreasing progression. The duck’s express lift checks one faulty reading, a negative step, a target between stops, a stuck lift and a reversal of direction. | Check an increasing route on a different scale with a fractional step. Explain from scratch why a target is unreachable. |
 | Derive and apply the nth term and first-n sum | **Play** lamps 3 sets an arch count for a fixed budget. **Guided** W05 counts gaps and pairs reversed rows. **Shown** N05 totals weekly deposits. **Bonus** Ticket mix-up contrasts the last arch and the whole lighting order. | Reconstruct the symbolic argument for arbitrary n. |
 
 ### 06 · Triangles
@@ -81,7 +81,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Choose a horizontal reference, handle observer height and depression | **Play** survey 1–2 vary ground and platform readings. **Guided** W09 compares alternate angles. **Shown** N09 gives a buoy and drone example. | **Gap** Solve for distance from a depression angle on a diagram the learner labels. |
+| Choose a horizontal reference, handle observer height and depression | **Play** survey 1–2 vary ground and platform readings. **Guided** W09 compares alternate angles. **Shown** N09 gives a buoy and drone example. | **Gap** Solve for distance from a depression angle on a diagram the learner labels. [Survey orders](SURVEY.md) are design examples only. |
 | Combine one or two right triangles | **Play** survey 3 uses two same-side sensors. **Guided** W09 combines a change of position with eye height. | Add an opposite-side case to distinguish adding runs from subtracting them. Keep to at most two right triangles and 30°, 45°, 60°. |
 
 ### 10 · Circles

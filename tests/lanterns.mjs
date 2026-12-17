@@ -56,7 +56,17 @@ export async function testLanterns(page,click,state,fits){
    await fits('Root arithmetic')
   }
   if(i===5)assert.match(await page.textContent('.lp-tip'),/nonzero constant/)
-  await tap('next')
+  await pick('next').press('Enter')
+  if(i<zeros.length-1){
+   const heading=page.locator('.lp h2.caps')
+   assert.equal(await heading.textContent(),'Night watch '+(i+2)+' / '+routes.length+' · '+routes[i+1].title)
+   assert.ok(await heading.evaluate(el=>{
+    const box=el.getBoundingClientRect()
+    return document.activeElement===el&&box.top>=0&&box.bottom<=innerHeight
+   }),'Next route should focus its visible heading')
+   await page.keyboard.press('Tab')
+   assert.ok(await slider.evaluate(el=>document.activeElement===el),'Tab from the heading should reach the slider')
+  }
  }
  await state('badge');await click('return')
  await page.setViewportSize({width:360,height:780})

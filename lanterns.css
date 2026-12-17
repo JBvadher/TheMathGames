@@ -1,6 +1,7 @@
 .lp{container-type:inline-size;line-height:1.36;font-size:16px;text-align:center}
 .lp p{max-width:56ch;margin:9px auto 13px;color:var(--ice)}
 .lp-layout{display:grid;align-items:center;gap:10px}
+.lp .caps{font-family:inherit;line-height:inherit;scroll-margin-block:10px}
 .lp-layout h2{font-size:25px;margin-bottom:6px}
 .lp-chart svg{display:block;width:100%;margin:auto;max-width:440px;touch-action:pan-y;cursor:crosshair}
 .lp-selection{font-size:15px;font-weight:900;color:var(--gold);margin:5px auto 0}

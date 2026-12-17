@@ -10,6 +10,7 @@ import {mount as junction} from './junction.js'
 import {mount as fountain} from './fountain.js'
 import {mount as inspector} from './inspector.js'
 import {mount as lanterns} from './lanterns.js'
+import {mount as lift} from './lift.js'
 import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
 import {mount as signal} from './sextant.js'
@@ -24,6 +25,7 @@ const extras={
  2:{name:'Lantern patrol',description:'Find the hidden stops along a glowing graph',mount:lanterns,badge:'Keeper of the fireflies',end:'Every firefly finds a seat. Biscuit switches off the carriage lights. Nobody notices.'},
  3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
  4:{name:'Fountain orchestra',description:'Build a water arch and tune the bells',mount:fountain,badge:'Fountain conductor',end:'The duck awards you a golden baton. Biscuit asks if it comes in a waterproof case.'},
+ 5:{name:'The duck’s express lift',description:'Fix a dodgy logbook and deliver chai between floors',mount:lift,badge:'Lift engineer',end:'The duck delivers the last cup of chai on foot. “Good news! I’ve invented a lift with no buttons.” Biscuit points to the sign. “Those are stairs.”'},
  6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
  7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
  8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},

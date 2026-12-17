@@ -116,8 +116,8 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
   const q=routes[i]
   blind=i===routes.length-1&&!done
   container.innerHTML=`<section class="lp">
-   <div class="caps">Night watch ${i+1} / ${routes.length} · ${q.title}</div>
-   <p>${q.line}</p>
+   <h2 class="caps" tabindex="-1" aria-describedby="lp-task">Night watch ${i+1} / ${routes.length} · ${q.title}</h2>
+   <p id="lp-task">${q.line}</p>
    <div class="lp-layout">
    <div><h2>y = ${q.formula}</h2><div class="lp-chart">${chart(q,blind)}</div>
    <div class="lp-selection" aria-live="polite"></div></div>
@@ -134,7 +134,9 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
    action('next').onclick=()=>{
     if(i===routes.length-1){onComplete();return}
     i++;x=0;pins=new Set();done=false;scene()
-    container.scrollIntoView({block:'nearest'})
+    const heading=get('h2.caps')
+    heading.focus({preventScroll:true})
+    heading.scrollIntoView({block:'nearest'})
    }
    return
   }
