@@ -8,6 +8,7 @@ import {mount as atlas} from './starlight.js'
 import {mount as junction} from './junction.js'
 import {mount as fountain} from './fountain.js'
 import {mount as inspector} from './inspector.js'
+import {mount as lanterns} from './lanterns.js'
 import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
 import {mount as signal} from './sextant.js'
@@ -19,6 +20,7 @@ const extras={
  16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',mount:inspector,badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
  15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',mount:signs,badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
  1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
+ 2:{name:'Lantern patrol',description:'Find the hidden stops along a glowing graph',mount:lanterns,badge:'Keeper of the fireflies',end:'Every firefly finds a seat. Biscuit switches off the carriage lights. Nobody notices.'},
  3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
  4:{name:'Fountain orchestra',description:'Build a water arch and tune the bells',mount:fountain,badge:'Fountain conductor',end:'The duck awards you a golden baton. Biscuit asks if it comes in a waterproof case.'},
  6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
@@ -51,7 +53,7 @@ const chapters=()=>stops.filter((_,i)=>count(data,i+1)===3).length
 const portrait='<span class="portrait" aria-hidden="true"></span>'
 const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
 const small=(label)=>`<div class="caps">${label}</div>`
-let data=load(),persist=true,mode='',actions={},audio,cleanup
+let data=load(Object.keys(extras).map(Number)),persist=true,mode='',actions={},audio,cleanup
 const reduced=()=>data.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
 const store=()=>{persist=save(data)}
 function tone(notes){

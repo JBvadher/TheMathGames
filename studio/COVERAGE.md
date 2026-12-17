@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Nine bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Ten bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -28,8 +28,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. | **Gap** Count distinct zeroes across graphs with zero, one or several contacts. Include a non-quadratic graph and a tangency. |
-| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. | Add a non-integer zero and a negative leading coefficient. Ask why multiplying every coefficient by a nonzero constant preserves the zeroes. |
+| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. **Bonus** Lantern patrol 1–4 distinguishes a straight-line crossing, a single touch, no real zero and three contacts on a cubic graph. | Find zeroes on a new graph without an equation or live readout. |
+| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. **Bonus** Lantern patrol 5–6 checks the sum and product for −½ and 2, then asks for a prediction after scaling all coefficients by −2. | Ask learners to explain why a nonzero scale preserves the zeroes before revealing the reason. |
 
 ### 03 · Pair of Linear Equations in Two Variables
 
