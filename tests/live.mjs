@@ -18,7 +18,7 @@ try{
  await tap('map')
  assert.equal(await page.locator('.stop').count(),14)
  await tap('bonuses')
- for(const id of [6,8,13]){
+ for(const id of [3,6,8,13]){
   await tap('extra'+id)
   await page.waitForSelector('#extra button')
   await tap('return')

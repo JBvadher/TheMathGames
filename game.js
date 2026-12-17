@@ -5,6 +5,7 @@ import {travel} from './journey.js'
 import {notes} from './notebook.js'
 import {mount as yard} from './siding.js'
 import {mount as atlas} from './starlight.js'
+import {mount as junction} from './junction.js'
 import {mount as proof} from './proofs.js'
 import {mount as signal} from './sextant.js'
 import {mount as bureau} from './ledger.js'
@@ -13,6 +14,7 @@ import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
  1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
+ 3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
  6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
  7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
  8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},

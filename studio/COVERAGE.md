@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Five bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in similarity criteria, general tests for the number of solutions of paired linear equations and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Six bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in similarity criteria, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Signal school](../sextant.js) and [Delay bureau](../ledger.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Signal school](../sextant.js) and [Delay bureau](../ledger.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -35,8 +35,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Graph two lines and interpret their common points | **Play** crossing locates an intersection on supplied lines. reroute makes two lines coincide. **Guided** W03 includes distinct parallel lines. | **Gap** Choose points and plot both lines from equations. Include an inconsistent pair as a target outcome. |
-| Test consistency algebraically | **Guided** W03 compares a doubled receipt with a changed total. | **Gap** Classify arbitrary coefficient triples and find parameter values giving one, zero or infinitely many solutions. Include a vertical line so dividing by a zero coefficient fails visibly. |
+| Graph two lines and interpret their common points | **Play** crossing locates an intersection on supplied lines. reroute makes two lines coincide. **Guided** W03 includes distinct parallel lines. **Bonus** Junction detective 1–3 require two different points on each line and a classification of all three cases. | Try a non-integer intersection and justify why it lies between grid points. |
+| Test consistency algebraically | **Guided** W03 compares a doubled receipt with a changed total. **Bonus** Junction detective 4–6 vary a parameter to produce a coincident, parallel or intersecting pair. A vertical line is included. | Derive a general criterion for arbitrary triples and explain the exceptional parameter value. |
 | Model, substitute and eliminate | **Play** freight and crossing check values. **Shown** their hints and lessons supply the transformations. **Guided** W03 models purchases and eliminates x. N03 shows wheel counts. | **Gap** Independently build both equations, choose an operation and justify the transformed equation. Check both original conditions. |
 
 ### 04 · Quadratic Equations

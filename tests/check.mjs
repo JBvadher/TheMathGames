@@ -131,5 +131,5 @@ try{
  })
  assert.deepEqual(problems,[])
  assert.deepEqual(errors,[])
- console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, all five bonus games, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
+ console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, all bonus games, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
 }finally{await browser?.close();server.close()}

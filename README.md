@@ -8,11 +8,11 @@ Luna has taken the night off. Biscuit, the cat conductor, needs a co-driver. Pac
 
 Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. Guided completions and unaided solves are recorded separately. Recall prompts appear on the map when due.
 
-The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and five bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
+The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and six bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
 
 No sign-in, ads or game analytics. The app saves progress and preferences in this browser only. Settings lets you clear the save, change motion, replay the opening film and toggle sounds. Ordinary requests for the website go to GitHub Pages. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-Under **Station map → Bonus games**, switch a train onto the right track, assemble a proof, trace constellations, build trigonometric ratios or decode a grouped timetable. The optional workshop scratchpad keeps your working on screen while you compare steps. It clears when you leave that workshop. See the [coverage audit](studio/COVERAGE.md) for what still needs practice.
+Under **Station map → Bonus games**, switch a train onto the right track, plot intersecting and parallel rails, assemble a proof, trace constellations, build trigonometric ratios or decode a grouped timetable. The optional workshop scratchpad keeps your working on screen while you compare steps. It clears when you leave that workshop. See the [coverage audit](studio/COVERAGE.md) for what still needs practice.
 
 ## Run locally
 

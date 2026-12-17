@@ -1,0 +1,24 @@
+.jn{container-type:inline-size;font-size:16px;line-height:1.32}
+.jn-story{margin:8px auto 12px;color:var(--ice)}
+.jn-labels{display:flex;justify-content:space-around;background:#071b39;padding:10px 6px;gap:4px 14px;border-radius:14px;flex-wrap:wrap;font-size:16px}
+.jn-labels b{color:var(--gold);font-weight:900}
+.jn-labels b+b,.jn-read{color:var(--teal)}
+.jn-layout{display:grid;gap:10px;align-items:center;margin-top:12px}
+.jn-chart{position:relative;width:100%;max-width:380px;margin:auto}
+.jn-chart svg{display:block;width:100%}
+.jn-points{position:absolute;inset:7.222222%;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr)}
+.jn-points button{border-radius:50%;outline-offset:-3px}
+.jn-points button:hover,.jn-points button:focus-visible{background:#ffefb83a;box-shadow:inset 0 0 0 3px var(--gold)}
+.jn-desk{text-align:center}
+.jn-status{color:var(--ice);margin:8px 0;padding:10px;background:#051a36;border-radius:12px;font-size:15px}
+.jn-status:focus{outline:none}
+.jn-actions,.jn-dial{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.jn-actions .glass,.jn-actions .gold{min-height:44px;font-size:15px;padding:9px 12px}
+.jn-dial{margin:14px auto 6px;font-weight:900;gap:22px}
+.jn-dial b{min-width:70px}
+.jn-dial button{width:46px;height:46px;border:1px solid #6896cb;border-radius:14px;font-size:24px;color:var(--gold);background:#10365c}
+.jn-dial button:disabled{opacity:.45}
+.jn-dash{animation:jn-signal 2s linear infinite}
+@keyframes jn-signal{to{stroke-dashoffset:-32}}
+@container(min-width:570px){.jn-layout{grid-template-columns:1.18fr 1fr}}
+@container(max-width:340px){.jn-labels{font-size:14px;gap:5px 10px}.jn{font-size:15px}}

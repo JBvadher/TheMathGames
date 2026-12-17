@@ -1,3 +1,4 @@
+import {testJunction} from './junction.mjs'
 import assert from 'node:assert/strict'
 export async function bonuses(page,click,state,fits){
  const choose=async(type,id)=>page.locator('[data-'+type+'="'+id+'"]').evaluate(el=>el.click())
@@ -59,5 +60,6 @@ export async function bonuses(page,click,state,fits){
   await ld('next')
  }
  await state('badge');await click('return')
- assert.match(await page.textContent('[data-do=bonuses]'),/5\/5/)
+ await testJunction(page,click,state,fits)
+ assert.match(await page.textContent('[data-do=bonuses]'),/6\/6/)
 }
