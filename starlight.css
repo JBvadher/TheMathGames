@@ -1,0 +1,200 @@
+.starlight {
+  --sa-gold: #ffcf63;
+  --sa-mint: #7bffde;
+  --sa-blue: #bbdbff;
+  --sa-white: #fff6df;
+  container-type: inline-size;
+  width: 100%;
+  color: var(--sa-white);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.32;
+}
+.starlight .sa-game {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "clue" "sky" "deck";
+  align-items: center;
+  gap: 10px;
+}
+.starlight .sa-clue { grid-area: clue }
+.starlight .sa-deck { grid-area: deck }
+.starlight .sa-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.starlight .sa-line strong {
+  font: 400 clamp(21px, 6.3cqw, 26px)/1.12 var(--display,system-ui);
+}
+.starlight .sa-counter {
+  color: var(--sa-blue);
+  font-size: 14px;
+  font-weight: 900;
+}
+.starlight .sa-meter { display:flex; gap:4px; margin:8px 0 10px }
+.starlight .sa-meter i {
+  display:block; flex:1; height:4px;
+  border-radius:8px;
+  background:#456588;
+  transition:background-color .3s;
+}
+.starlight .sa-meter .sa-done { background:var(--sa-mint) }
+.starlight .sa-meter .sa-now { background:var(--sa-gold) }
+.starlight .sa-prompt {
+  min-height: 3.96em;
+  font-size: clamp(16px,4.8cqw,18px);
+}
+.starlight .sa-prompt b { color:var(--sa-gold); white-space:nowrap }
+.starlight .sa-prompt em { font-style:normal; color:var(--sa-mint); white-space:nowrap }
+.starlight .sa-board {
+  grid-area: sky;
+  position: relative;
+  isolation: isolate;
+  width:min(100%,400px);
+  margin:auto;
+  aspect-ratio:1;
+  background:
+    radial-gradient(ellipse at 82% 10%, #457fb24d, transparent 45%),
+    radial-gradient(ellipse at 40% 122%, #38c8c593, transparent 52%),
+    linear-gradient(155deg, #051435, #102a5f 72%, #186389);
+  border-radius:18px;
+  box-shadow:inset 0 0 0 1px #91ccff59, 0 8px 24px #030e242b;
+  overflow:hidden;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.starlight .sa-board svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.starlight .sa-board text { font:900 16px Nunito,system-ui,sans-serif; fill:#c7e2ff; paint-order:stroke; stroke:#10274c; stroke-width:4px; stroke-linejoin:round }
+.starlight .sa-nodes {
+  position:absolute;
+  inset:5%;
+  display:grid;
+  grid-template-columns: repeat(9,1fr);
+  grid-template-rows: repeat(9,1fr);
+}
+.starlight button.sa-node {
+  display: grid;
+  place-items: center;
+  font-size: 0;
+  position:relative;
+  min-height:0;
+  min-width:0;
+  border:0;
+  border-radius:50%;
+  appearance:none;
+  background:none;
+  box-shadow:none;
+  padding:0;
+  cursor:crosshair;
+  touch-action:none;
+}
+.starlight button.sa-node:focus-visible { outline:2px solid var(--sa-white); outline-offset:-2px }
+.starlight .sa-node::before {
+  content:""; width:16%; aspect-ratio:1;
+  background:#e8f4ff; border-radius:50%;
+  box-shadow:0 0 5px #8bd4ff,0 0 10px #52b3ff95;
+}
+.starlight .sa-node.sa-drawn::before { width:33%; background:#fff9c6; box-shadow:0 0 7px #fff6a8,0 0 16px #ff9f24 }
+.starlight .sa-node.sa-marker::before { background:var(--sa-mint); width:28% }
+.starlight .sa-node.sa-source::before {
+  width:57%; border-radius:0;
+  background:#ffe797; box-shadow:none;
+  clip-path:polygon(50% 0,62% 35%,96% 50%,62% 63%,50% 100%,38% 63%,4% 50%,38% 35%);
+}
+.starlight .sa-node:is(.sa-source,.sa-target,.sa-aim,.sa-miss,.sa-marker)::after {
+  content:"";
+  position:absolute;
+  inset:12%; border:2px solid var(--sa-gold); border-radius:50%;
+  box-shadow:0 0 8px #ffb44875,inset 0 0 8px #ffb44860;
+  animation:sa-ring 1.4s ease-in-out infinite alternate;
+}
+.starlight .sa-node.sa-marker::after { inset:23%; border-radius:3px; border-color:var(--sa-mint); box-shadow:none; transform:rotate(45deg); animation:none }
+.starlight .sa-node.sa-target::after { inset:9%; border-color:var(--sa-mint); box-shadow:0 0 9px #55ffcc9e }
+.starlight .sa-node.sa-aim::after { inset:6%; border-color:white; box-shadow:0 0 7px #91ccff; animation:none }
+.starlight .sa-node.sa-miss::after { border-color:#ff9e83; animation:sa-fizzle .35s ease-out }
+.starlight .sa-traces { filter:drop-shadow(0 0 4px #fdbf49) }
+.starlight .sa-traces line:last-child { stroke-dasharray:1; animation:sa-link .32s ease-out }
+.starlight .sa-star { animation:sa-twinkle 2.8s ease-in-out infinite alternate }
+.starlight .sa-beacon { animation:sa-twinkle 1.3s ease-in-out infinite alternate }
+.starlight .sa-sail { animation:sa-sail 3.5s ease-in-out infinite alternate }
+.starlight .sa-present { animation:sa-rise .65s ease-out both }
+.starlight .sa-grid { transition:opacity .45s }
+.starlight .sa-reveal .sa-grid { opacity:0 }
+.starlight .sa-reveal .sa-nodes { display:none }
+.starlight .sa-reveal .sa-board { touch-action:pan-y }
+.starlight .sa-reveal .sa-line strong { color:var(--sa-gold) }
+.starlight .sa-reveal .sa-prompt { min-height:0 }
+.starlight .sa-feedback {
+  color:var(--sa-blue);
+  min-height:2.64em;
+  font-size:15px;
+}
+.starlight .sa-feedback[data-tone="good"] { color:var(--sa-mint) }
+.starlight .sa-feedback[data-tone="warm"] { color:#ffc9a5 }
+.starlight .sa-action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin-top:9px;
+  padding:8px 14px;
+  min-height:44px;
+  min-width:115px;
+  width:100%;
+  border-radius:14px;
+  border:1px solid #96c9fb75;
+  background:#143662;
+  font:inherit;
+  font-weight:900;
+  color:var(--sa-white);
+  cursor:pointer;
+  box-shadow:inset 0 -3px #06183b52;
+}
+.starlight .sa-action svg { width:20px; height:20px; flex:none }
+.starlight .sa-reveal .sa-action {
+  color:#142445;
+  background:linear-gradient(#ffdf82,#ffbb38);
+  border-color:#ffe198;
+  box-shadow:0 3px #bf6626;
+}
+.starlight .sa-action:hover { filter:brightness(1.16) }
+.starlight .sa-action:disabled { cursor:default; opacity:.75 }
+.starlight .sa-help {
+  margin-top:10px;
+  color:var(--sa-blue);
+  font-size:14px;
+  font-weight:700;
+  text-align:center;
+}
+@container (min-width: 570px) {
+  .starlight .sa-game {
+    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "sky clue" "sky deck";
+    gap:12px 20px;
+  }
+  .starlight .sa-clue { align-self: end }
+  .starlight .sa-deck { align-self: start }
+  .starlight .sa-prompt { min-height:5.28em }
+  .starlight .sa-feedback { min-height:3.96em }
+  .starlight .sa-line { flex-direction:column; align-items:flex-start }
+  .starlight .sa-meter { margin:12px 0 15px }
+}
+@keyframes sa-ring { to { opacity:.65; scale:.83 } }
+@keyframes sa-twinkle { from { opacity:.28 } to { opacity:1 } }
+@keyframes sa-link { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes sa-fizzle { 50% { scale:1.25 } }
+@keyframes sa-rise { from { opacity:.05; transform:translateY(7px) } to { opacity:1; transform:translateY(0) } }
+@keyframes sa-sail { to { transform:translateY(-5px) } }
+@media (prefers-reduced-motion:reduce) {
+  .starlight *, .starlight ::after { animation:none !important; transition:none !important }
+}
+.still .starlight *, .still .starlight ::after { animation:none !important; transition:none !important }

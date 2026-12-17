@@ -28,7 +28,7 @@ p{text-wrap:pretty}
  button:not(:disabled):is(.glass,.round,.gold,.stop):hover{transform:translateY(-2px);filter:brightness(1.12)}
  .textbtn:hover{color:var(--gold)}
 }
-#backdrop{position:fixed;z-index:-2;inset:0;background:#061634 url(assets/express.png) 50% center/cover no-repeat}
+#backdrop{position:fixed;z-index:-2;inset:0;background:#061634 url(assets/express.jpg) 50% center/cover no-repeat}
 #backdrop:after{content:'';position:absolute;inset:0;background:#031431da;backdrop-filter:blur(8px)}
 [data-view=home] #backdrop:after{background:linear-gradient(90deg,#031a4838,transparent 60%);backdrop-filter:none}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px 4.5vw;position:relative;z-index:2}
@@ -81,7 +81,7 @@ video::-webkit-media-controls-fullscreen-button{display:none}
 .railhead{font-size:16px;color:var(--ice);margin-bottom:6px}
 .quote{display:flex;gap:13px;align-items:center;color:#e0edff;line-height:1.32;padding:10px 15px;background:#071d3f80;border-radius:17px;font-size:16px}
 .quote strong{color:var(--gold);margin-right:6px;font-weight:950}
-.portrait{display:block;background:#13284e url(assets/express.png) 87.5% 31% / 765% auto;border-radius:50%;width:54px;height:54px;box-shadow:0 0 0 2px var(--gold);flex:none}
+.portrait{display:block;background:#13284e url(assets/express.jpg) 87.5% 31% / 765% auto;border-radius:50%;width:54px;height:54px;box-shadow:0 0 0 2px var(--gold);flex:none}
 .problem{text-align:center;margin:18px 4px 13px}
 .problem h1{font-size:clamp(30px,3.5vw,40px);margin:5px 0 8px}
 .problem p{margin:auto;max-width:58ch;font-size:18px;line-height:1.35}
@@ -187,4 +187,25 @@ dialog p,.workshop p{margin:16px 0;color:#d8eaff}
  .puzzle .quote{padding:8px 12px;font-size:15px}
  .portrait{width:44px;height:44px}
  .bar{margin-top:12px}
+}
+.detours{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.detour{border:1px solid #e9bb6566;border-radius:18px;background:linear-gradient(125deg,#1e4267,#192d51);display:flex;align-items:center;text-align:left;gap:14px;padding:14px 18px}
+.detour:nth-child(2){background:linear-gradient(125deg,#363467,#182e57)}
+.detour .ico{width:1.8em;height:1.8em;color:var(--gold)}
+.detour b{font:400 22px var(--display);color:var(--gold)}
+.detour small{display:block;color:var(--paper);font-size:15px}
+.detour:hover{border-color:var(--gold)}
+.arcade{padding:10px 24px 22px}
+.arcade h1{text-align:center;margin:0 auto 16px;font-size:34px}
+.bonuslink{display:flex;width:100%;margin-top:16px;color:var(--gold)}
+.lastshot{display:block;max-width:100%;aspect-ratio:2;object-fit:cover;border-radius:16px;margin:0 auto 20px}
+.pocket .caps{margin-top:20px}
+.pocket p{margin:6px 0 15px}
+.pocket summary{cursor:pointer;color:var(--teal);font-weight:850;min-height:42px}
+.pocket details{margin-bottom:14px}
+.pocket summary:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:760px){
+ .detours{grid-template-columns:1fr;gap:10px;margin-bottom:18px}
+ .arcade{padding:6px 10px 16px}
+ .detour{padding:10px 14px}
 }

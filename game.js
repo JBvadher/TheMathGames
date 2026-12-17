@@ -1,9 +1,13 @@
 import {make as valley} from './puzzles.js'
 import {make as summit} from './sky.js'
 import {workshops} from './workshop.js'
+import {notes} from './notebook.js'
+import {mount as yard} from './siding.js'
+import {mount as atlas} from './starlight.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
+const extras={1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard},7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas}}
 const $=s=>document.querySelector(s)
 const game=$('#game'), pop=$('#pop'), header=$('header')
 const icons={
@@ -29,7 +33,7 @@ const chapters=()=>stops.filter((_,i)=>count(data,i+1)===3).length
 const portrait='<span class="portrait" aria-hidden="true"></span>'
 const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
 const small=(label)=>`<div class="caps">${label}</div>`
-let data=load(),persist=true,mode='',actions={},audio,activeId
+let data=load(),persist=true,mode='',actions={},audio,cleanup
 const reduced=()=>data.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
 const store=()=>{persist=save(data)}
 function tone(notes){
@@ -50,6 +54,7 @@ function nav(){
  '<div class="navtools">'+(mode==='home'||mode==='map'?'':circle('map','Station map'))+circle('sound',data.sound?'Mute sound':'Enable sound',data.sound?'sound':'muted')+circle('settings','Settings')+'</div>'
 }
 function view(name,html){
+ if(cleanup){cleanup();cleanup=undefined}
  if(pop.open)pop.close()
  mode=name;actions={};document.body.dataset.view=name;nav()
  game.innerHTML=html
@@ -83,7 +88,7 @@ function home(){
  </div>
  ${started?`<div class="tracknote">${chapters()} of 14 stations cleared${due(data).length?' · '+due(data).length+' to revisit':''}</div>`:''}
  </section>`)
- actions.play=()=>{if(todo===undefined)finale();else if(!data.intro&&!started)intro();else play(todo)}
+ actions.play=()=>{if(todo===undefined)finale();else if(!started)intro();else play(todo)}
 }
 function intro(){
  const still=reduced()
@@ -102,13 +107,37 @@ function map(){
  ${btn('home',icon('back')+' Home','glass')}</div>
  <div class="mapstats"><span>${chapters()} / 14 stations cleared</span><span>${data.books.length} / 14 workshops</span></div>
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
+ <div class="detours">${Object.entries(extras).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
  <div class="stops">${stops.map(([name,topic],i)=>{
  const ch=i+1,n=count(data,ch)
  return btn('station'+ch,`<span class="stopnum">${n===3?icon('check'):pad(ch)}</span><span class="stationcopy"><b>${name}</b><span>${topic}</span></span><span class="beads" aria-hidden="true">${[0,1,2].map(r=>`<i class="${data.pages[i*3+r]?'lit':''}"></i>`).join('')}</span>`,'stop '+(n===3?'done':''),name+' · '+topic+' · '+n+' of 3 puzzles')
  }).join('')}</div>
  <p class="foot">Choose any stop. Your ticket works everywhere.</p></section>`)
  stops.forEach((_,i)=>actions['station'+(i+1)]=()=>station(i+1))
+ for(const ch of [1,7])actions['extra'+ch]=()=>arcade(ch)
  actions.review=()=>play(list[0],true)
+}
+function arcade(ch,back=map){
+ const extra=extras[ch]
+ view('arcade',`<section class="panel arcade"><div class="railhead">${btn('return',icon('back')+' Back','textbtn')}${small('Bonus game')}</div>
+ <h1>${extra.name}</h1><div id="extra"></div></section>`)
+ actions.return=back
+ cleanup=extra.mount($('#extra'),()=>{
+  if(!data.badges.includes(ch))data.badges.push(ch)
+  store();tone([392,523,659,784,1047])
+  view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${ch===1?'Master of the rails':'Star cartographer'}</h1>
+  <p>${ch===1?'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”':'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'}</p>
+  <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
+  actions.return=back;actions.again=()=>arcade(ch,back)
+ })
+}
+function pocket(ch,back){
+ const n=notes[ch-1]
+ const part=(title,copy)=>small(title)+'<p>'+copy+'</p>'
+ modal(stops[ch-1][1],`<div class="pocket">${part('The idea',n.idea)}${part('In the real world',n.example)}${part('Watch out',n.trap)}
+ <details><summary>Try a fresh problem</summary><p>${n.challenge}</p><details><summary>Show the reasoning</summary><p>${n.answer}</p></details></details>
+ </div>${btn('leaveNotes',icon('back')+' Back','gold')}`)
+ actions.leaveNotes=back
 }
 const make=id=> (id<21?valley:summit)
 const activity=id=>make(id)(Math.floor(id/3)+1,id%3,data.pages[id]?.plays||0)
@@ -120,10 +149,10 @@ function station(ch){
   return btn('round'+r,`<span>${r+1}. ${activity(id).title}</span><small>${p?p.rank>=2?'Recalled':p.rank?'Solo':'Guided':'Play'} ${icon('next')}</small>`)
  }).join('')
  actions.workshop=()=>book(ch)
- modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}</div>`)
+ actions.notes=()=>pocket(ch,()=>station(ch))
+ modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('notes','Pocket notebook '+icon('book'))}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}</div>`)
 }
 function play(id,review=false){
- activeId=id
  const ch=Math.floor(id/3)+1,r=id%3,[name,topic,...lines]=stops[ch-1],puzzle=activity(id)
  data.last=id;data.intro=true;store()
  view('play',`<section class="panel puzzle">
@@ -143,7 +172,8 @@ function play(id,review=false){
  actions.reset=()=>{instance=puzzle.mount($('#stage'));tell('')}
  actions.hint=()=>{
   assisted=true;level=Math.min(2,level+1)
-  modal('A clue from Biscuit',`<p>${puzzle.hints[level-1]}</p><div class="pair">${btn('close','Try it','gold')}${level===1?btn('hint','Another clue'):btn('demo','Show me')}</div>`)
+  actions.notes=()=>pocket(ch,()=>pop.close())
+  modal('A clue from Biscuit',`<p>${puzzle.hints[level-1]}</p><div class="pair">${btn('close','Try it','gold')}${level===1?btn('hint','Another clue'):btn('demo','Show me')}</div><div>${btn('notes',icon('book')+' Pocket notebook','textbtn')}</div>`)
  }
  actions.demo=()=>{pop.close();instance.solve();tell(puzzle.lesson+' Press Check to finish with help.',true)}
  actions.check=()=>{
@@ -159,14 +189,16 @@ function play(id,review=false){
   view('win',`<section class="panel payoff">
   <div class="medal">${icon(end?'flag':'star')}</div>
   ${small(assisted?'Solved with help':'Solved independently')}
-  <h1>${end?name+' cleared'.replace(' cleared',count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
+  <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   <p class="lesson">${puzzle.lesson}</p>
   ${end?`<p class="story">${lines[3]}</p>`:''}
   <div class="pair">${btn('forward',label+icon('next'),'gold')}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
   ${assisted?btn('again','Try solo','glass'):''}</div>
+  ${end&&extras[ch]?btn('extra',icon('star')+' Bonus game · '+extras[ch].name,'textbtn bonuslink'):''}
   </section>`)
   actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
+  actions.extra=()=>arcade(ch,win)
   actions.workshop=()=>book(ch,win)
   actions.again=()=>play(id,review)
  }
@@ -201,7 +233,7 @@ function book(ch,back=map){
  page()
 }
 function finale(){
- view('end',`<section class="panel payoff"><div class="moon"></div>${small('The last stop')}
+ view('end',`<section class="panel payoff"><img class="lastshot" src="assets/mirror-lake.jpg" alt="Biscuit, Luna and the duck share popcorn beside a golden moon reflected in Mirror Lake.">${small('The last stop')}
  <h1>A night off</h1><p class="story">${ending}</p>
  <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved solo · ${data.books.length} workshops</p>
  <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)

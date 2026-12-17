@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {extname, resolve, sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const base=fileURLToPath(new URL('../',import.meta.url))
-const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webm':'video/webm','.mp4':'video/mp4','.ico':'image/x-icon'}
+const types={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.webm':'video/webm','.mp4':'video/mp4','.ico':'image/x-icon'}
 export function serve(port=0){
  const s=createServer(async (req,res)=>{
    try{

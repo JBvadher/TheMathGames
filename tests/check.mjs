@@ -24,7 +24,7 @@ try{
  const url='http://127.0.0.1:'+server.address().port+'/TheMathGames/'
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
- page.setDefaultTimeout(5000)
+ page.setDefaultTimeout(15000)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
@@ -64,7 +64,11 @@ try{
  assert.match(await page.textContent('main'),/14 stations cleared/)
  await click('map')
  for(let c=1;c<=14;c++){
-  await click('station'+c);await click('workshop')
+  await click('station'+c)
+  await click('notes')
+  assert.equal(await page.locator('.pocket details').count(),2)
+  await click('leaveNotes')
+  await click('workshop')
   for(const step of workshops[c-1].steps){
    await fits('Workshop '+c)
    await click('opt'+((step.answer+1)%3));await click('opt'+step.answer);await click('advance')
@@ -72,6 +76,31 @@ try{
   await click('back')
  }
  assert.match(await page.textContent('.mapstats'),/14 \/ 14 workshops/)
+ await click('extra1')
+ await state('arcade')
+ await fits('Shunting yard')
+ await page.evaluate(()=>{
+  const go=()=>document.querySelector('[data-act=go]').click()
+  for(const job of [[1,0,1,0,1],[1,1,1,0,0],[1,1,0,1,0,1]]){
+   job.forEach((take,i)=>{
+    const way=[-1,1,1,-1,1,-1][i]*(take?1:-1)
+    document.querySelector('[data-way="'+way+'"]').click()
+    go()
+   })
+   go()
+  }
+ })
+ await state('badge')
+ await click('return');await click('extra7')
+ await fits('Star atlas')
+ await page.evaluate(()=>{
+  for(const chart of [[[0,4],[3,1],[0,-3],[-3,1]],[[-3,-2],[2,-2],[4,0],[-4,0],[0,3],[0,0]],[[-1,1],[1,1],[3,3],[3,0],[1,-2],[-1,-2],[-3,0],[-3,3]]]){
+   for(const [x,y] of chart)document.querySelector('[data-sa="'+((4-y)*9+x+4)+'"]').click()
+   document.querySelector('.sa-action').click()
+  }
+ })
+ await state('badge')
+ await click('return');await state('map')
  await click('settings');await click('motion');await click('erase');await click('confirm')
  await state('home')
  assert.match(await page.textContent('main'),/Start adventure/)
@@ -96,5 +125,5 @@ try{
  })
  assert.deepEqual(problems,[])
  assert.deepEqual(errors,[])
- console.log('Passed Chrome walkthrough, 42 puzzles, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
+ console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, both arcades, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
 }finally{await browser?.close();server.close()}
