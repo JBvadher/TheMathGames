@@ -1,0 +1,9 @@
+.sx svg{display:block;width:100%;max-width:365px;background:#071d3f;margin:10px auto;border-radius:18px}
+.sx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}
+.sx-grid div{background:#14355a;text-align:center;padding:6px;border-radius:10px;color:var(--ice)}
+.sx-grid b{display:block;color:var(--gold);font-weight:900}
+.sx-mission{font-size:20px;text-align:center;font-weight:900;padding:5px 0}
+.sx .sx-picked{background:var(--teal);color:var(--shade)}
+.sx [data-sx=rise]{border-color:var(--teal)}
+.sx [data-sx=run]{border-color:var(--sky)}
+.sx [data-sx=beam]{border-color:var(--gold)}

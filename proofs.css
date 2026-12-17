@@ -1,0 +1,18 @@
+.pf,.sx,.ld{font-size:16px;line-height:1.38}
+.pf-head{display:flex;align-items:center;gap:8px;margin:10px 0}
+.pf-head svg{width:30%;flex:none}
+.pf p,.sx p,.ld p{color:var(--ice);margin:6px 0}
+.pf-train{display:block;width:210px;margin:6px auto}
+.pf-status,.sx-status,.ld-status{color:var(--teal);background:#061b38;padding:12px;border-radius:14px;margin:10px 0;outline:none}
+.pf-facts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pf-facts button,.sx button,.ld button{border-radius:12px;background:#143864;border:1px solid #6289b6;min-height:44px;padding:8px 12px;font-weight:800}
+.pf-facts button{text-align:left}
+.pf-facts button:hover,.sx button:hover,.ld button:hover{border-color:var(--gold)}
+.pf button:disabled,.sx button:disabled,.ld button:disabled{opacity:.55}
+.pf-ops,.sx-controls,.ld-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.pf ol{padding-left:26px}
+.pf li{margin:10px 0}
+.pf [data-pf=next],.pf [data-pf=check],.sx .sx-proceed,.ld .ld-proceed{color:var(--shade);background:var(--gold);font-weight:900}
+.pf-go{animation:pf-arrive .6s ease-out}
+@keyframes pf-arrive{from{transform:translateX(-26px)}}
+@media(max-width:560px){.pf,.sx,.ld{font-size:15px}.pf-head{flex-direction:column}.pf-head svg{width:132px}.pf-facts{grid-template-columns:1fr}.pf-ops button{padding:8px 11px}}

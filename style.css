@@ -209,3 +209,27 @@ dialog p,.workshop p{margin:16px 0;color:#d8eaff}
  .arcade{padding:6px 10px 16px}
  .detour{padding:10px 14px}
 }
+.travel{margin:0 auto 20px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#081d40}
+.travel svg{display:block;width:100%}
+.travel figcaption{padding:7px 0;color:var(--ice);font-size:15px;font-weight:900}
+.journeyTrain{animation:stationStop 1.8s cubic-bezier(.25,.6,.3,1) both}
+.clue{animation:propIn .45s 1s cubic-bezier(.2,.8,.5,1.3) both}
+@keyframes stationStop{from{transform:translate(-100px,0)}to{transform:translate(290px,0)}}
+@keyframes propIn{from{opacity:0;transform:rotate(-28deg) scale(.3)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+.routes{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:12px;margin-bottom:18px}
+.routeTab{font-size:17px;color:var(--ice);display:flex;align-items:center;gap:8px;padding:12px 14px;min-height:50px;border-bottom:4px solid transparent;font-weight:900}
+.routeTab.chosen{border-bottom-color:var(--gold);color:var(--gold)}
+.routeTab:hover{color:var(--gold)}
+.stops[hidden],.detours[hidden]{display:none}
+.detour{min-height:106px}
+.detour:nth-child(even){background:linear-gradient(125deg,#363467,#182e57)}
+.scratch{background:#081f41;border:1px solid var(--line);border-radius:14px;padding:15px;margin:16px 0 22px;color:var(--ice);font-size:15px}
+.scratch summary{color:var(--teal);font-weight:900;cursor:pointer;font-size:17px}
+.scratch[open] summary{margin-bottom:12px}
+.scratch textarea{width:100%;resize:vertical;min-height:8em;border-radius:10px;padding:12px;font:600 17px/1.4 Nunito,system-ui;background:#041736;color:var(--paper);border:1px solid var(--line);margin:10px 0}
+.scratch textarea::placeholder{color:#9cb6d9}
+@media(max-width:500px){
+ .routes{gap:6px}
+ .routeTab{font-size:15px;padding:9px 6px;gap:5px}
+ .detour{min-height:82px}
+}

@@ -1,0 +1,11 @@
+.ld-board{display:grid;grid-template-columns:1fr 1fr 1.18fr 1fr;align-items:center;gap:5px;text-align:center;font-size:15px;background:#051b39;padding:12px;border-radius:14px;margin:14px 0}
+.ld-board>span:nth-child(-n+4){font-size:13px;line-height:1.15;color:var(--ice)}
+.ld-board .ld-selected{border:2px solid var(--gold);color:var(--gold);background:#493d37}
+.ld-cars{display:flex;justify-content:center;gap:2px;margin:2px}
+.ld-cars i{background:#57e5d6;width:8px;height:9px;border-top:3px solid #ffdf9c;border-radius:2px;animation:pf-arrive .32s ease-out}
+.ld-total{font-size:18px;text-align:center;color:var(--gold);font-weight:900}
+.ld-answer{display:flex;align-items:center;justify-content:center;gap:10px}
+.ld-answer input{min-height:45px;width:88px;background:#042146;border:1px solid var(--sky);border-radius:10px;padding:8px}
+.ld .ld-proceed{display:block;margin:0 auto}
+.ld-controls .ld-proceed{margin:0}
+@media(max-width:440px){.ld-board{padding:8px 4px;gap:4px}.ld-board>span:nth-child(-n+4){font-size:11px}.ld-controls{gap:6px}.ld-controls button{min-width:44px}}

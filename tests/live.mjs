@@ -17,6 +17,13 @@ try{
  assert.match(await page.textContent('main'),/Blink and miss it/i)
  await tap('map')
  assert.equal(await page.locator('.stop').count(),14)
+ await tap('bonuses')
+ for(const id of [6,8,13]){
+  await tap('extra'+id)
+  await page.waitForSelector('#extra button')
+  await tap('return')
+ }
+ await tap('stations')
  await tap('station14');await tap('round2')
  assert.match(await page.textContent('main'),/Roll for moonlight/i)
  assert.deepEqual(errors,[])

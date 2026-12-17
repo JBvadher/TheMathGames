@@ -1,3 +1,4 @@
+import {bonuses} from './bonuses.mjs'
 import './math.mjs'
 import {serve} from './serve.mjs'
 import {chromium} from 'playwright'
@@ -69,13 +70,17 @@ try{
   assert.equal(await page.locator('.pocket details').count(),2)
   await click('leaveNotes')
   await click('workshop')
+  await page.locator('#rough').evaluate(el=>{el.value='<img src="invalid">';el.dispatchEvent(new Event('input'))})
   for(const step of workshops[c-1].steps){
    await fits('Workshop '+c)
    await click('opt'+((step.answer+1)%3));await click('opt'+step.answer);await click('advance')
   }
+  assert.equal(await page.inputValue('#rough'),'<img src="invalid">')
+  assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('invalid')))
   await click('back')
  }
  assert.match(await page.textContent('.mapstats'),/14 \/ 14 workshops/)
+ await click('bonuses')
  await click('extra1')
  await state('arcade')
  await fits('Shunting yard')
@@ -101,6 +106,7 @@ try{
  })
  await state('badge')
  await click('return');await state('map')
+ await bonuses(page,click,state,fits)
  await click('settings');await click('motion');await click('erase');await click('confirm')
  await state('home')
  assert.match(await page.textContent('main'),/Start adventure/)
@@ -125,5 +131,5 @@ try{
  })
  assert.deepEqual(problems,[])
  assert.deepEqual(errors,[])
- console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, both arcades, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
+ console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, all five bonus games, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
 }finally{await browser?.close();server.close()}

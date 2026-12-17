@@ -1,13 +1,23 @@
 import {make as valley} from './puzzles.js'
 import {make as summit} from './sky.js'
 import {workshops} from './workshop.js'
+import {travel} from './journey.js'
 import {notes} from './notebook.js'
 import {mount as yard} from './siding.js'
 import {mount as atlas} from './starlight.js'
+import {mount as proof} from './proofs.js'
+import {mount as signal} from './sextant.js'
+import {mount as bureau} from './ledger.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
-const extras={1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard},7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas}}
+const extras={
+ 1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
+ 6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
+ 7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
+ 8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},
+ 13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'}
+}
 const $=s=>document.querySelector(s)
 const game=$('#game'), pop=$('#pop'), header=$('header')
 const icons={
@@ -100,21 +110,24 @@ function intro(){
  ${btn('board','All aboard '+icon('next'),'gold')}</section>`)
  actions.board=()=>{data.intro=true;store();play(next(data,data.last)??0)}
 }
-function map(){
+function map(bonus=false){
  const list=due(data)
  view('map',`<section class="atlas"><div class="maphead">
  <div>${small('Moonlight Express')}<h1>Station map</h1></div>
  ${btn('home',icon('back')+' Home','glass')}</div>
  <div class="mapstats"><span>${chapters()} / 14 stations cleared</span><span>${data.books.length} / 14 workshops</span></div>
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
- <div class="detours">${Object.entries(extras).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
- <div class="stops">${stops.map(([name,topic],i)=>{
+ <div class="routes">${btn('stations',icon('map')+' Stations','routeTab '+(!bonus?'chosen':''))}${btn('bonuses',icon('star')+' Bonus games · '+data.badges.length+'/'+Object.keys(extras).length,'routeTab '+(bonus?'chosen':''))}</div>
+ <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
+ <div class="stops" ${bonus?'hidden':''}>${stops.map(([name,topic],i)=>{
  const ch=i+1,n=count(data,ch)
  return btn('station'+ch,`<span class="stopnum">${n===3?icon('check'):pad(ch)}</span><span class="stationcopy"><b>${name}</b><span>${topic}</span></span><span class="beads" aria-hidden="true">${[0,1,2].map(r=>`<i class="${data.pages[i*3+r]?'lit':''}"></i>`).join('')}</span>`,'stop '+(n===3?'done':''),name+' · '+topic+' · '+n+' of 3 puzzles')
  }).join('')}</div>
- <p class="foot">Choose any stop. Your ticket works everywhere.</p></section>`)
+ <p class="foot">${bonus?'Earn a badge for every bonus game.':'Choose any stop. Your ticket works everywhere.'}</p></section>`)
  stops.forEach((_,i)=>actions['station'+(i+1)]=()=>station(i+1))
- for(const ch of [1,7])actions['extra'+ch]=()=>arcade(ch)
+ actions.stations=()=>map()
+ actions.bonuses=()=>map(true)
+ for(const ch of Object.keys(extras))actions['extra'+ch]=()=>arcade(Number(ch),()=>map(true))
  actions.review=()=>play(list[0],true)
 }
 function arcade(ch,back=map){
@@ -125,8 +138,8 @@ function arcade(ch,back=map){
  cleanup=extra.mount($('#extra'),()=>{
   if(!data.badges.includes(ch))data.badges.push(ch)
   store();tone([392,523,659,784,1047])
-  view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${ch===1?'Master of the rails':'Star cartographer'}</h1>
-  <p>${ch===1?'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”':'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'}</p>
+  view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${extra.badge}</h1>
+  <p>${extra.end}</p>
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
   actions.return=back;actions.again=()=>arcade(ch,back)
  })
@@ -187,7 +200,7 @@ function play(id,review=false){
   const end=r===2,more=due(data),complete=next(data)===undefined
   const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
   view('win',`<section class="panel payoff">
-  <div class="medal">${icon(end?'flag':'star')}</div>
+  ${end?travel(ch):'<div class="medal">'+icon('star')+'</div>'}
   ${small(assisted?'Solved with help':'Solved independently')}
   <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   <p class="lesson">${puzzle.lesson}</p>
@@ -205,16 +218,24 @@ function play(id,review=false){
 }
 function book(ch,back=map){
  const w=workshops[ch-1]
- let step=0
+ let step=0, scratch='', writing=false
  function page(){
   const q=w.steps[step]
   view('book',`<section class="panel workshop">${small('Exam workshop · '+pad(ch))}<h1>${w.title}</h1>
   <p>${w.prompt}</p>
+  <details class="scratch" ${writing?'open':''}><summary>Try your own solution first</summary>
+  <label for="rough">Your working stays on this screen. It clears when you leave the workshop.</label>
+  <textarea id="rough" maxlength="3000" rows="5" spellcheck="false" autocomplete="off" placeholder="Write your steps here or use paper."></textarea>
+  <small>Compare your reasoning with each step below. Only your selected answers are checked.</small></details>
   <div class="working">${w.steps.slice(0,step).map(s=>'<p>'+s.why+'</p>').join('')}</div>
   ${q?`<div class="caps">Step ${step+1} of ${w.steps.length}</div><h2>${q.question}</h2>
    <div class="rows">${q.choices.map((c,i)=>btn('opt'+i,c)).join('')}</div>
    <p role="status" id="explain"></p><div id="step"></div>`:`<h2>Case closed!</h2><p>${w.takeaway}</p>${btn('back','Back to the train','gold')}`}
   </section>`)
+  const rough=$('#rough')
+  rough.value=scratch
+  rough.oninput=()=>{scratch=rough.value}
+  $('.scratch').ontoggle=e=>{writing=e.target.open}
   actions.back=back
   if(!q){if(!data.books.includes(ch))data.books.push(ch);store();return}
   q.choices.forEach((_,i)=>actions['opt'+i]=()=>{
