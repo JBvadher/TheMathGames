@@ -1,0 +1,20 @@
+.fn{container-type:inline-size;font-size:16px;line-height:1.38}
+.fn p{color:var(--ice);margin:8px auto 12px}
+.fn-grid{display:grid;gap:12px;align-items:center}
+.fn svg{width:100%;display:block;max-width:400px;margin:auto}
+.fn-desk{text-align:center}
+.fn-equation{color:var(--gold);font:400 23px var(--display);margin:12px auto}
+.fn-tools{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px auto 4px}
+.fn button{font-weight:900;min-height:44px;min-width:44px}
+.fn button:not(.gold),.fn input{background:#143458;border:1px solid #648fc1;padding:8px 12px;border-radius:13px}
+.fn button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--shade)}
+.fn input{width:88px;min-height:44px;text-align:center;background:#061c3b}
+.fn-note:not(:empty){background:#071c39;color:var(--teal);margin:12px 0;padding:10px;border-radius:14px}
+.fn-note:focus{outline:none}
+.fn .fn-joke{color:var(--gold);margin:12px 0}
+.fn-spray{animation:fn-flow .55s linear infinite}
+.fn-bell{animation:fn-chime .7s ease-in-out 2 alternate}
+@keyframes fn-flow{to{stroke-dashoffset:-34}}
+@keyframes fn-chime{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+@container(min-width:595px){.fn-grid{grid-template-columns:1.04fr 1fr}}
+@container(max-width:340px){.fn button:not(.gold){padding:7px 9px}.fn-desk{font-size:15px}.fn-equation{font-size:20px}}

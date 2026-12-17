@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Eight bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Nine bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -43,9 +43,9 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Convert a situation to standard form and interpret admissible roots | **Play** garden checks width. **Guided** W04 changes signs, obtains roots and rejects a negative time. **Shown** N04 uses a border and handshakes. | **Gap** Form a quadratic from an unfamiliar situation before seeing the equation. Include a leading coefficient other than 1. |
-| Factorise and apply the quadratic formula to real roots | **Play** catchSnack checks two times. **Shown** garden factors and catchSnack shows the formula. **Guided** W04 walks through a perfect-square discriminant. | Use an exact surd answer such as 1 ± √2, then check by substitution. Current integer controls cannot capture such answers. |
-| Connect the discriminant to real root count | **Play** tangent targets D = 0 and displays other states. **Guided** W04 compares two roots with a double root. **Shown** its takeaway explains D below zero. | Ask for a no-real-root case and a reason before showing the graph. Keep complex solutions outside the assessed path. |
+| Convert a situation to standard form and interpret admissible roots | **Play** garden checks width. **Guided** W04 changes signs, obtains roots and rejects a negative time. **Shown** N04 uses a border and handshakes. **Bonus** Fountain orchestra asks players to assemble 2x(4 − x) from pool distances, expand it and later choose the acceptable root on a restricted rack. | Translate a different context without factor tiles. |
+| Factorise and apply the quadratic formula to real roots | **Play** catchSnack checks two times. **Shown** garden factors and catchSnack shows the formula. **Guided** W04 walks through a perfect-square discriminant. **Bonus** Fountain orchestra checks 2 ± √2 with exact distance controls and demonstrates substitution. | Have the learner simplify √32 without a supplied menu. |
+| Connect the discriminant to real root count | **Play** tangent targets D = 0 and displays other states. **Guided** W04 compares two roots with a double root. **Shown** its takeaway explains D below zero. **Bonus** Fountain orchestra checks the discriminant and predicts the number of distinct hits before revealing the graph. A 10 m rack lies above the 8 m maximum. | Rebuild a quadratic with a specified number of real roots and justify the change. |
 
 ### 05 · Arithmetic Progressions
 

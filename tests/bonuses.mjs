@@ -1,3 +1,4 @@
+import {testFountain} from './fountain.mjs'
 import {testInspection} from './inspector.mjs'
 import {testSigns} from './signs.mjs'
 import {testJunction} from './junction.mjs'
@@ -65,5 +66,6 @@ export async function bonuses(page,click,state,fits){
  await testJunction(page,click,state,fits)
  await testSigns(page,click,state,fits)
  await testInspection(page,click,state,fits)
- assert.match(await page.textContent('[data-do=bonuses]'),/8\/8/)
+ await testFountain(page,click,state,fits)
+ assert.match(await page.textContent('[data-do=bonuses]'),/9\/9/)
 }
