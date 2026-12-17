@@ -6,6 +6,7 @@ import {notes} from './notebook.js'
 import {mount as yard} from './siding.js'
 import {mount as atlas} from './starlight.js'
 import {mount as junction} from './junction.js'
+import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
 import {mount as signal} from './sextant.js'
 import {mount as bureau} from './ledger.js'
@@ -13,6 +14,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',mount:signs,badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
  1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
  3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
  6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
@@ -156,8 +158,13 @@ function pocket(ch,back){
 }
 const make=id=> (id<21?valley:summit)
 const activity=id=>make(id)(Math.floor(id/3)+1,id%3,data.pages[id]?.plays||0)
+const tripsFor=ch=>Object.keys(extras).filter(id=>(extras[id].chapter??Number(id))===ch)
 function station(ch){
  const [name,topic]=stops[ch-1]
+ const games=tripsFor(ch).map(id=>{
+  actions['side'+id]=()=>arcade(Number(id),()=>{map();station(ch)})
+  return btn('side'+id,extras[id].name+icon(data.badges.includes(Number(id))?'check':'star'))
+ }).join('')
  const opts=[0,1,2].map(r=>{
   const id=3*ch-3+r,p=data.pages[id]
   actions['round'+r]=()=>play(id)
@@ -165,7 +172,7 @@ function station(ch){
  }).join('')
  actions.workshop=()=>book(ch)
  actions.notes=()=>pocket(ch,()=>station(ch))
- modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('notes','Pocket notebook '+icon('book'))}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}</div>`)
+ modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('notes','Pocket notebook '+icon('book'))}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}${games?small('Bonus games')+games:''}</div>`)
 }
 function play(id,review=false){
  const ch=Math.floor(id/3)+1,r=id%3,[name,topic,...lines]=stops[ch-1],puzzle=activity(id)
@@ -200,6 +207,7 @@ function play(id,review=false){
  }
  function win(){
   const end=r===2,more=due(data),complete=next(data)===undefined
+  const sideTrips=tripsFor(ch)
   const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
   view('win',`<section class="panel payoff">
   ${end?travel(ch):'<div class="medal">'+icon('star')+'</div>'}
@@ -210,10 +218,10 @@ function play(id,review=false){
   <div class="pair">${btn('forward',label+icon('next'),'gold')}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
   ${assisted?btn('again','Try solo','glass'):''}</div>
-  ${end&&extras[ch]?btn('extra',icon('star')+' Bonus game · '+extras[ch].name,'textbtn bonuslink'):''}
+  ${end?sideTrips.map(id=>btn('side'+id,icon('star')+' Bonus game · '+extras[id].name,'textbtn bonuslink')).join(''):''}
   </section>`)
   actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
-  actions.extra=()=>arcade(ch,win)
+  for(const trip of sideTrips)actions['side'+trip]=()=>arcade(Number(trip),win)
   actions.workshop=()=>book(ch,win)
   actions.again=()=>play(id,review)
  }

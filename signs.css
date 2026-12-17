@@ -1,0 +1,34 @@
+.sg{font-size:16px;line-height:1.4;text-align:center;max-width:548px;margin:auto;container-type:inline-size}
+.sg p{margin:8px 0 12px;color:var(--ice)}
+.sg-board{margin:auto;background:#071c39;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.sg-head,.sg-tags{display:grid;grid-template-columns:1fr 1fr;color:var(--gold);font-size:17px}
+.sg-head{padding:10px 0 0}
+.sg-tags{padding:4px 0 12px;letter-spacing:-.01em}
+.sg-head b+ b,.sg-tags div+div{color:var(--teal)}
+.sg-tags div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px}
+.sg-tags span,.sg-tags mark{font-weight:900;border-radius:5px;white-space:nowrap}
+.sg-tags mark{background:var(--teal);color:#081a35;padding:2px 5px}
+.sg-board svg{width:100%;display:block}
+.sg small{color:var(--ice);display:block;margin:7px 0}
+.sg-control,.sg-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.sg button{min-height:44px;padding:8px 15px}
+.sg-control .glass{font-size:24px;width:46px;padding:0}
+.sg-control strong{min-width:110px;color:var(--teal)}
+.sg button:disabled{opacity:.45}
+.sg .sg-align{color:var(--gold);font-weight:900;text-decoration:underline;text-underline-offset:4px}
+.sg-note{padding:12px 14px;background:#081d3d;color:var(--paper);border-radius:14px}
+.sg details{margin-top:16px}
+.sg summary{cursor:pointer;color:var(--teal)}
+.sg polygon{transition:all .25s ease}
+@container(max-width:400px){
+ .sg-tags{font-size:14px}
+ .sg-tags div{display:grid;grid-template-columns:1fr;gap:2px;justify-items:center}
+ .sg-tags span,.sg-tags mark{padding:1px 4px}
+ .sg-row,.sg-control{gap:5px}
+ .sg button{padding:8px 12px}
+ .sg .sg-align{padding:7px}
+}
+.sg-board{position:relative}
+.sg .glass{backdrop-filter:none;background:#13365c}
+.sg-stamp{position:absolute;top:36%;left:50%;color:#ffe8a6;background:#0b3058;border:3px double var(--gold);padding:2px 7px;border-radius:6px;font-weight:1000;transform:translateX(-50%) rotate(-10deg);animation:sg-seal .28s ease-out}
+@keyframes sg-seal{from{opacity:0;transform:translateX(-50%) rotate(10deg) scale(1.35)}}

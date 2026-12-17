@@ -10,7 +10,7 @@ export function load(){
    if(p && [p.due,p.rank,p.plays].every(n=>Number.isSafeInteger(n)&&n>=0))
     out.pages[i]={due:p.due,rank:Math.min(3,p.rank),plays:p.plays,solo:p.solo===true}
   }
-  if(Array.isArray(data.badges)) out.badges=[1,3,6,7,8,13].filter(n=>data.badges.includes(n))
+  if(Array.isArray(data.badges)) out.badges=[1,3,6,7,8,13,15].filter(n=>data.badges.includes(n))
   if(Array.isArray(data.books)) out.books=Array.from(new Set(data.books.filter(k=>Number.isInteger(k)&&k>=1&&k<=14)))
   if(Number.isInteger(data.last)&&data.last>=0&&data.last<42)out.last=data.last
   out.sound=data.sound===true; out.intro=data.intro===true

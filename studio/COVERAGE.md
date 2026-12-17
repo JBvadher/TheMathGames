@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Six bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in similarity criteria, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Seven bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Signal school](../sextant.js) and [Delay bureau](../ledger.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Junction detective](../junction.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js) and [Delay bureau](../ledger.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js). N06 means notes[5]. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -58,8 +58,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Distinguish similar figures, congruence and near misses | **Play** scaleModel matches two right triangles. **Shown** N06 discusses reflections and shadows. | **Gap** Sort rotated, reflected, identical and almost-proportional triangles. Include a counterexample with only one angle in common. |
-| Apply similarity criteria to a particular pair | **Play** scaleModel uses two legs and the included right angle. **Shown** N06 and **Guided** W08 use equal angles. | **Gap** Check all three side ratios for SSS and require a choice among AA, SSS and SAS. State criteria and justify an application. General proofs of the criteria are outside the required scope. |
+| Distinguish similar figures, congruence and near misses | **Play** scaleModel matches two right triangles. **Shown** N06 discusses reflections and shadows. **Bonus** Sign shop 1–5 require repairs of near misses, a reflected pair sharing one angle and a rotated congruent copy. | Identify matching vertices independently without the printed correspondence. |
+| Apply similarity criteria to a particular pair | **Play** scaleModel uses two legs and the included right angle. **Shown** N06 and **Guided** W08 use equal angles. **Bonus** Sign shop requires both a physical fit and a justified choice from AA, SSS and SAS using only the supplied measurements. | Try a non-included angle distractor and explain why a claimed SAS argument fails. |
 | Prove basic proportionality, apply the result and use its converse | **Play** rigging 2–3. **Guided** W06 compares triangle areas with common heights and applies the converse. **Bonus** Proof carriage 2 accepts all six orders of the three independent area facts before the conclusion. | Ask learners to add the construction lines, name equal areas and complete the proof from a blank diagram. Only the forward theorem requires a general proof. |
 
 ### 07 · Coordinate Geometry
