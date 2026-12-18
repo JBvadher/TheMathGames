@@ -1,0 +1,15 @@
+.br-film{container-type:inline-size;text-align:center}
+.br-film svg{display:block;width:100%;border-radius:17px;border:1px solid #d6b06e87;box-shadow:0 5px 15px #02092155}
+.br-film text{text-anchor:middle;font-family:var(--display);font-weight:400}
+.br-caption{padding-top:16px}
+.br-caption p{font-size:18px;line-height:1.35;font-weight:800;color:var(--paper);margin:5px 0 0;min-height:4.05em;text-wrap:balance}
+.br-scenes{display:flex;justify-content:center;gap:8px;width:100%}
+.br-scenes button{height:44px;width:20%;max-width:72px;display:grid;align-items:center;border-radius:8px}
+.br-scenes button::before{content:'';height:5px;background:#5881a8;border-radius:5px}
+.br-scenes button[aria-current=step]::before{background:var(--gold)}
+.br-controls{display:flex;justify-content:center;gap:14px;margin:0 0 6px}
+.br-controls button{min-width:108px}
+@container(max-width:300px){
+ .br-caption p{font-size:16px;min-height:4.05em}
+ .br-controls button{min-width:94px;padding-inline:12px}
+}

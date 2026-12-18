@@ -1,4 +1,5 @@
 import {testFoundry} from './foundry.mjs'
+import {testBooth} from './booth.mjs'
 import {testSegments} from './segments.mjs'
 import {testHarbour} from './harbour.mjs'
 import {testSurvey} from './survey.mjs'
@@ -79,8 +80,9 @@ export async function bonuses(page,click,state,fits){
  await testHarbour(page,click,state,fits)
  await testSegments(page,click,state,fits)
  await testFoundry(page,click,state,fits)
+ await testBooth(page,click,state,fits)
  const count=await page.locator('.detour').count()
- assert.equal(count,15)
+ assert.equal(count,16)
  assert.match(await page.textContent('[data-do=bonuses]'),new RegExp(count+'/'+count+'$'))
  await page.reload()
  await page.waitForSelector('[data-do=map]')

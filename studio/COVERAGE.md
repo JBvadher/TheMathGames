@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Fifteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Sixteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,7 +9,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [The duck’s express lift](../lift.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Skyline survey](../survey.js), [Harbour crane](../harbour.js), [Mooncake workshop](../segments.js), [Moon moulds](../foundry.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [The duck’s express lift](../lift.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Skyline survey](../survey.js), [Harbour crane](../harbour.js), [Mooncake workshop](../segments.js), [Moon moulds](../foundry.js), [Delay bureau](../ledger.js), [Signal photo booth](../booth.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js) and [travel journal](../passengers.js). N06 means notes[5]. The journal provides one unscored recall prompt per clue. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
@@ -116,8 +116,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. Journal 14 contrasts impossible and certain sums on two dice. **Bonus** Ticket mix-up alternates a red draw and the complementary event as percentages. | Ask which outcomes are equally likely before calculating. Include impossible and certain events as actual goals. |
-| Interpret simple events with unequal numbers of underlying outcomes | **Play** dice marks ordered pairs. **Guided** W14 compares two sums and their chances. | Give a fresh context without a prefilled grid. Ask for the sample space and a justification of the denominator. |
+| Count equally likely outcomes and use a complement | **Play** tickets 1–2 varies the favourable count and total. **Shown** N14 uses a spinner and calendar. Journal 14 contrasts impossible and certain sums on two dice. **Bonus** Ticket mix-up alternates a red draw and the complementary event as percentages. Signal photo booth checks which outcomes are equally likely, then asks for explicit impossible and certain events. | Try a single device with unequal sectors and explain why counting colours alone can fail. |
+| Interpret simple events with unequal numbers of underlying outcomes | **Play** dice marks ordered pairs. **Guided** W14 compares two sums and their chances. **Bonus** Signal photo booth builds all four ordered pairs from scratch, groups them into events and accepts equivalent probabilities. Optional simulated trials compare sample shares with theoretical probabilities. | Ask for a written sample space without four ready-made slots or a choice of denominators. |
 
 ## Original priorities and follow-up checks
 

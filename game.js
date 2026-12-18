@@ -19,6 +19,8 @@ import {mount as foundry} from './foundry.js'
 import {mount as survey} from './survey.js'
 import {mount as signal} from './sextant.js'
 import {mount as bureau} from './ledger.js'
+import {mount as booth} from './booth.js'
+import {mount as interlude} from './interlude.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
@@ -37,7 +39,8 @@ const extras={
  10:{name:'The harbour crane',description:'Route two cables to the shore of Mirror Lake',mount:harbour,badge:'Harbour engineer',end:'Two cables, one basket, dry sandwiches. The duck lifts the lid. “Who ordered soup?”'},
  11:{name:'Mooncake workshop',description:'Cut a mooncake and fit icing around its edges',mount:segments,badge:'Mooncake artist',end:'Biscuit asks for the smaller piece. He means the smaller of the two cakes.'},
  12:{name:'Moon moulds',description:'Shape a casting and paint every exposed face',mount:foundry,badge:'Master caster',end:'Biscuit leaves a perfect paw print in the casting. “Which surface is that?” asks the duck. “My signature.”'},
- 13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'}
+ 13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'},
+ 14:{name:'Signal photo booth',description:'Snap every signal pair and test the duck’s odds',mount:booth,badge:'Night photographer',end:'Four perfect photos. The duck frames them all. Biscuit points out that the duck is in precisely none of them.'}
 }
 const $=s=>document.querySelector(s)
 const game=$('#game'), pop=$('#pop'), header=$('header')
@@ -65,7 +68,30 @@ const portrait='<span class="portrait" aria-hidden="true"></span>'
 const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
 const small=(label)=>`<div class="caps">${label}</div>`
 let data=load(Object.keys(extras).map(Number)),persist=true,mode='',actions={},audio,cleanup
-const reduced=()=>data.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches
+const deviceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const reduced=()=>data.motion==='off'||deviceMotion.matches
+const voices=new Set()
+function silence(){
+ for(const osc of voices){try{osc.stop()}catch{}}
+ voices.clear()
+}
+let stopFilm
+function releaseFilm(){stopFilm?.();stopFilm=undefined}
+function followMotion(){
+ if(!reduced())return
+ const video=$('.cinema video')
+ if(video){video.autoplay=false;video.pause()}
+ const movie=$('#movie')
+ if(movie&&pop.open&&stopFilm){
+  const shot=movie.querySelector('[aria-current=step]')?.dataset.shot
+  releaseFilm()
+  stopFilm=interlude(movie,true)
+  if(shot)movie.querySelector('[data-shot="'+shot+'"]')?.click()
+  movie.querySelector('[data-transport]')?.focus()
+ }
+}
+deviceMotion.addEventListener('change',followMotion)
+pop.addEventListener('close',()=>{if(!pop.open)releaseFilm()})
 const store=()=>{persist=save(data)}
 function tone(notes){
  if(!data.sound||!window.AudioContext)return
@@ -75,7 +101,8 @@ function tone(notes){
   notes.forEach((n,i)=>{
    const at=audio.currentTime+i*.11,osc=audio.createOscillator(),g=audio.createGain()
    osc.frequency.value=n;osc.type='sine';g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.065,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+.33)
-   osc.connect(g).connect(audio.destination);osc.start(at);osc.stop(at+.36)
+   osc.onended=()=>voices.delete(osc)
+   osc.connect(g).connect(audio.destination);osc.start(at);voices.add(osc);osc.stop(at+.36)
   })
  }catch{}
 }
@@ -92,9 +119,14 @@ function view(name,html){
  game.focus({preventScroll:true});window.scrollTo(0,0)
 }
 function modal(title,html){
+ releaseFilm()
  pop.innerHTML=circle('close','Close')+`<h2 id="popTitle">${title}</h2>${html}`
  if(!pop.open)pop.showModal()
  pop.scrollTop=0
+}
+function film6(){
+ modal('The holiday stamp','<div id="movie"></div>')
+ stopFilm=interlude($('#movie'),reduced())
 }
 function settings(){
  modal('Settings',`
@@ -145,7 +177,7 @@ function journal(back){
   if(!data.pages[3*i+2])return []
   const [prompt,answer]=memories[i]
   return [`<details class="entry"><summary>${pad(i+1)} · ${place}</summary>
-  ${travel(i+1)}<p>${story}</p><div data-reaction="${i+1}">${remark(data.buddy,i+1)}</div>
+  ${travel(i+1)}${i===5?btn('film6',icon('play')+' The holiday stamp','glass'):''}<p>${story}</p><div data-reaction="${i+1}">${remark(data.buddy,i+1)}</div>
   ${small('From memory')}<p>${prompt}</p>
   <details class="reveal"><summary>Check my thinking</summary><p>${answer}</p></details></details>`]
  })
@@ -267,6 +299,7 @@ function play(id,review=false){
   ${small(assisted?'Solved with help':'Solved without a hint')}
   <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   <p class="lesson">${puzzle.lesson}</p>
+  ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair">${btn('forward',label+icon('next'),'gold')}
@@ -325,14 +358,14 @@ function finale(){
  <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved without a hint · ${data.books.length} workshops</p>
  <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)
 }
-const common={home,map,settings,intro,close:()=>pop.close(),sound:()=>{
- data.sound=!data.sound;store();tone([523,784]);nav()
+const common={home,map,settings,intro,film6,close:()=>pop.close(),sound:()=>{
+ data.sound=!data.sound;store();if(!data.sound)silence();tone([523,784]);nav()
  if(pop.open){settings();$('#pop [data-do=sound]').focus()}else $('header [data-do=sound]').focus()
-},motion:()=>{data.motion=data.motion==='auto'?'off':'auto';store();nav();settings();$('[data-do=motion]').focus()},
+},motion:()=>{data.motion=data.motion==='auto'?'off':'auto';store();followMotion();nav();settings();$('[data-do=motion]').focus()},
 about:()=>modal('The Math Games',`<p>A story in 14 stops inspired by CBSE Class 10 maths. Try the controls, ask for a hint or take a guided example. Revisit puzzles on the map to practise without help.</p>
  <p>Workshops let you follow a written solution. This independent game covers selected skills and makes no exam score guarantees.</p><p>No accounts or game analytics. Saves stay in this browser. GitHub Pages hosts the site.</p>${btn('settings','Back','gold')}`),
 erase:()=>modal('Start over?',`<p>Erase your puzzle progress, workshops and settings in this browser? This can’t be undone.</p><div class="pair">${btn('close','Keep playing','gold')}${btn('confirm','Erase progress')}</div>`),
-confirm:()=>{data=blank();store();home()}}
+confirm:()=>{silence();data=blank();store();home()}}
 document.addEventListener('click',e=>{
  const button=e.target.closest('button[data-do]')
  if(!button||button.disabled)return

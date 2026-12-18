@@ -1,4 +1,6 @@
+import {testInterlude} from './interlude.mjs'
 import {bonuses} from './bonuses.mjs'
+import {testComfort} from './comfort.mjs'
 import './math.mjs'
 import {serve} from './serve.mjs'
 import {chromium} from 'playwright'
@@ -24,6 +26,7 @@ let browser
 try{
  const url='http://127.0.0.1:'+server.address().port+'/TheMathGames/'
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ await testComfort(browser,url)
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
  page.setDefaultTimeout(15000)
  const errors=[]
@@ -68,6 +71,7 @@ try{
   if(id%3===2){
    assert.equal(await page.locator('.travel .passenger.owl').count(),1)
    assert.match(await page.textContent('.cabLine strong'),/^Golu$/)
+   if(id===17)await testInterlude(page,click,state,fits)
    if(id===23)assert.match(await page.textContent('.cabLine'),/hoot was mine/)
   }
   await click('forward')
@@ -88,6 +92,10 @@ try{
   assert.doesNotMatch(await entry.textContent(),/undefined/)
   await fits('Travel journal')
  }
+ await page.locator('.entry [data-do=film6]').tap()
+ assert.equal(await page.locator('#movie .br-film').getAttribute('data-format'),'stills')
+ await page.keyboard.press('Escape')
+ await state('journal')
  assert.match(await page.locator('.entry').last().locator('.reveal').textContent(),/probability 1/)
  assert.match(await page.locator('.entry').nth(13).locator('.cabLine').textContent(),/Nana/)
  assert.doesNotMatch(await page.textContent('main'),/undefined/)

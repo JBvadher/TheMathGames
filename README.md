@@ -10,7 +10,9 @@ Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons 
 
 After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
 
-The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and 15 bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
+After the third puzzle at **Whisker Bridge**, watch **The holiday stamp** to see Biscuit discover his mistake. You can replay the film in the travel journal. With reduced motion, step through the four captioned illustrations at your own pace.
+
+The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and 16 bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
 
 No sign-in, ads or game analytics. The app saves progress and preferences in this browser only. Settings lets you clear the save, change motion, replay the opening film and toggle sounds. Ordinary requests for the website go to GitHub Pages. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -34,6 +36,7 @@ Choose **Station map → Bonus games**. Every game is open from the start.
 | Mooncake workshop | Glaze a segment and trace its boundary. |
 | Moon moulds | Carve a hollow, then paint the exposed surfaces. |
 | The delay bureau | Investigate a grouped timetable using three methods. |
+| Signal photo booth | Photograph every possible pair of lamps and test the odds with simulated flashes. |
 | Ticket mix-up | Decide which method to use when two stories share the same numbers. |
 
 In **Ticket mix-up**, four sets rotate on completion, and the game tracks first tries without hints separately from the completion badge. The optional workshop scratchpad keeps your working on screen while you compare steps. It clears when you leave that workshop. See the [coverage audit](studio/COVERAGE.md) for what still needs practice.

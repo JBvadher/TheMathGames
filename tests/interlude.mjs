@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+
+export async function testInterlude(page,click,state,fits){
+ const before=page.viewportSize()
+ const movie=page.locator('dialog[open] #movie')
+ const caption=movie.locator('.br-caption')
+ const button=movie.locator('[data-transport]')
+ const current=movie.locator('[aria-current=step]')
+ const close=movie.locator('[data-do=close]')
+ await page.setViewportSize({width:320,height:568})
+ await click('film6')
+ assert.equal(await movie.locator('.br-film').getAttribute('data-format'),'stills')
+ assert.equal(await movie.locator('video,audio').count(),0)
+ assert.equal(await movie.locator('svg').count(),1)
+ const line=()=>caption.textContent()
+ for(const [i,re] of [/shift/,/one night off/,/ON holidays/,/Fourteen apologies/].entries()){
+  assert.match(await line(),re)
+  assert.equal(await current.getAttribute('data-shot'),String(i))
+  assert.equal(await button.textContent(),i===3?'Replay':'Next')
+  assert.ok(await movie.evaluate(el=>el.closest('dialog').scrollWidth<=el.closest('dialog').clientWidth+1))
+  await fits('Whisker Bridge still '+i)
+  await button.press('Enter')
+ }
+ assert.match(await line(),/shift/)
+ await movie.locator('[data-shot="2"]').tap()
+ assert.match(await line(),/ON holidays/)
+ assert.equal(await close.textContent(),'Skip')
+ await close.tap()
+ await state('win')
+ assert.equal(await movie.count(),0)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ try{
+  await click('film6')
+  assert.equal(await button.textContent(),'Pause')
+  await button.press('Enter')
+  assert.equal(await button.textContent(),'Resume')
+  await movie.locator('[data-shot="1"]').tap()
+  assert.match(await line(),/one night off/)
+  await button.press('Enter')
+  assert.equal(await button.textContent(),'Pause')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await movie.locator('[data-format="stills"]').waitFor()
+  assert.equal(await button.textContent(),'Next')
+  assert.equal(await current.getAttribute('data-shot'),'1')
+  assert.match(await line(),/one night off/)
+  await page.keyboard.press('Escape')
+  await state('win')
+  assert.equal(await movie.count(),0)
+ }finally{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize(before)
+ }
+}
