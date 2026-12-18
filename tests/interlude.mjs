@@ -29,6 +29,7 @@ export async function testInterlude(page,click,state,fits){
  await state('win')
  assert.equal(await movie.count(),0)
  await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.waitForFunction(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches)
  try{
   await click('film6')
   assert.equal(await button.textContent(),'Pause')

@@ -5,7 +5,7 @@ import {bonuses} from './bonuses.mjs'
 import {testComfort} from './comfort.mjs'
 import './math.mjs'
 import {serve} from './serve.mjs'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {blank,mark,due,next,count} from '../progress.js'
 import {workshops} from '../workshop.js'
@@ -27,7 +27,8 @@ const server=await serve()
 let browser
 try{
  const url='http://127.0.0.1:'+server.address().port+'/TheMathGames/'
- browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ const apple=process.env.ENGINE==='webkit'
+ browser=apple?await webkit.launch():await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
  await testDialog(browser,url)
  await testOptional(browser,url)
  await testComfort(browser,url)
@@ -36,7 +37,12 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
- page.on('request',r=>{if(!r.url().startsWith(url))errors.push('External request '+r.url())})
+ page.on('request',r=>{
+  const target=new URL(r.url())
+  // WebKit reports local, in-memory blobs for some browser resources.
+  if(target.protocol==='blob:'&&target.origin===new URL(url).origin)return
+  if(!r.url().startsWith(url))errors.push('External request '+r.url())
+ })
  const click=async(id)=>{
   await page.evaluate(op=>{
    const b=document.querySelector('dialog[open] [data-do="'+op+'"]')||document.querySelector('[data-do="'+op+'"]')
@@ -75,8 +81,17 @@ try{
  for(let id=1;id<42;id++){
   await state('play')
   await fits('Puzzle '+id)
+  assert.equal(await page.getAttribute('.voiceBox','data-clip'),'story-'+id)
+  await click('guide')
+  assert.equal(await page.getAttribute('.voiceBox','data-clip'),'guide-'+id)
+  assert.ok(await page.locator('#voiceTip').isVisible())
+  await fits('Guide '+id)
   await click('hint');await click('hint');await click('demo')
   await click('check');await state('win')
+  assert.equal(await page.getAttribute('.voiceBox','data-clip'),'maths-'+id)
+  await page.locator('.workingMath summary').evaluate(el=>el.click())
+  assert.ok(await page.locator('.lesson').isVisible())
+  await fits('Maths '+id)
   if(id%3===2){
    assert.equal(await page.locator('.travel .passenger.owl').count(),1)
    assert.match(await page.textContent('.cabLine strong'),/^Golu$/)
@@ -86,6 +101,7 @@ try{
   await click('forward')
  }
  await state('end')
+ assert.equal(await page.getAttribute('.voiceBox','data-clip'),'ending')
  assert.match(await page.textContent('main'),/14 stations cleared/)
  assert.match(await page.textContent('.cabLine'),/withdraw my complaint/)
  await click('map');await click('journal')
@@ -207,5 +223,5 @@ try{
  })
  assert.deepEqual(problems,[])
  assert.deepEqual(errors,[])
- console.log('Passed Chrome walkthrough, 42 puzzles, notebooks, all bonus games, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
+ console.log('Passed '+(apple?'WebKit':'Chrome')+' walkthrough, 42 puzzles, notebooks, all bonus games, all workshops, 504 playable variants including repeats, save recovery, review schedule, film and local assets.')
 }finally{await browser?.close();server.close()}

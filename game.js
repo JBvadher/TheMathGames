@@ -4,6 +4,8 @@ import {workshops} from './workshop.js'
 import {travel} from './journey.js'
 import {avatar,nameOf,remark,welcome,seating,memories} from './passengers.js'
 import {notes} from './notebook.js'
+import {opening,tracks} from './narration.js'
+import {voicePlayer} from './voice.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
@@ -51,10 +53,20 @@ const portrait='<span class="portrait" aria-hidden="true"></span>'
 const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
 const small=(label)=>`<div class="caps">${label}</div>`
 let data=load(Object.keys(extras).map(Number)),persist=true,mode='',actions={},audio,cleanup
-const deviceMotion=matchMedia('(prefers-reduced-motion: reduce)')
-const reduced=()=>data.motion==='off'||deviceMotion.matches
+const motionQuery='(prefers-reduced-motion: reduce)'
+const deviceMotion=matchMedia(motionQuery)
+// A retained MediaQueryList can still reflect the previous frame in WebKit.
+const reduced=()=>data.motion==='off'||matchMedia(motionQuery).matches
+const narrator=voicePlayer()
+const listen=(file,help=false)=>`<div class="voiceBox" data-clip="${file}">
+ <div class="voiceRow">
+ <button class="voiceControl" type="button" data-do="listen">${icon('sound')}<span data-voice-label>Listen</span></button>
+ ${help?'<button class="voiceGuide" type="button" data-do="guide" aria-controls="voiceTip" aria-expanded="false">How to solve</button>':''}
+ </div><div class="voiceStatus" role="status"></div>
+ </div>`
 const voices=new Set()
 function silence(){
+ narrator.stop()
  for(const osc of voices){try{osc.stop()}catch{}}
  voices.clear()
 }
@@ -92,16 +104,19 @@ function tone(notes){
 function nav(){
  document.documentElement.classList.toggle('still',data.motion==='off')
  header.innerHTML=btn('home','<img src="assets/engine.svg" alt="">The Math Games','brand','The Math Games home')+
- '<div class="navtools">'+(mode==='home'||mode==='map'?'':circle('map','Station map'))+circle('sound',data.sound?'Mute sound':'Enable sound',data.sound?'sound':'muted')+circle('settings','Settings')+'</div>'
+ '<div class="navtools">'+(mode==='home'||mode==='map'?'':circle('map','Station map'))+circle('sound',data.sound?'Mute sound and voices':'Enable sound and voices',data.sound?'sound':'muted')+circle('settings','Settings')+'</div>'
 }
 function view(name,html){
  if(cleanup){cleanup();cleanup=undefined}
  if(pop.open)pop.close()
  mode=name;actions={};document.body.dataset.view=name;nav()
  game.innerHTML=html
+ const player=game.querySelector('[data-clip]')
+ narrator.bind(player,player?.dataset.clip,data.sound,data.slow)
  game.focus({preventScroll:true});window.scrollTo(0,0)
 }
 function modal(title,html){
+ narrator.pause()
  releaseFilm()
  pop.innerHTML=circle('close','Close')+`<h2 id="popTitle" tabindex="-1">${title}</h2>${html}`
  const heading=$('#popTitle'),copy=pop.querySelector('p')
@@ -128,7 +143,8 @@ async function film6(){
 function settings(){
  modal('Settings',`
  <div class="rows">
- ${btn('sound',(data.sound?'Sound on':'Sound off')+icon(data.sound?'sound':'muted'))}
+ ${btn('sound',(data.sound?'Sound and voices on':'Sound and voices off')+icon(data.sound?'sound':'muted'))}
+ ${btn('speed',data.slow?'Voice speed · Slow':'Voice speed · Normal')}
  ${btn('motion',(data.motion==='off'?'Motion reduced':'Motion follows device')+icon('settings'))}
  ${btn('about','About this game'+icon('book'))}
  ${btn('intro','Opening film'+icon('play'))}
@@ -155,9 +171,13 @@ function intro(){
  view('intro',`<section class="panel cinema">
  ${small('Prologue · The night shift')}
  <h1>Where did the moon go?</h1>
- <video playsinline muted controls preload="auto" aria-label="Luna jumps behind the mountains as a little steam train crosses the bridge." src="assets/departure.webm" ${still?'':'autoplay'}></video>
- <p>Every night, the Moonlight Express carries Luna across the sky. Tonight, she’s jumped off early.</p>
+ <video playsinline muted controls poster="assets/express.jpg" preload="auto" aria-label="Luna jumps behind the mountains as a little steam train crosses the bridge." src="assets/departure.webm" ${still?'':'autoplay'}></video>
+ <p>${opening}</p>
+ ${listen('intro')}<div class="voiceNote">Listen turns on story voices until you mute the speaker.</div>
  ${btn('board','All aboard '+icon('next'),'gold')}</section>`)
+ // Start within the opening tap. Some mobile browsers leave a dynamically
+ // inserted muted video paused even with the autoplay attribute.
+ if(!still)game.querySelector('video').play().catch(()=>{})
  actions.board=()=>{data.intro=true;store();play(next(data,data.last)??0)}
 }
 function seatControls(){
@@ -306,7 +326,9 @@ function play(id,review=false){
  data.last=id;data.intro=true;store()
  view('play',`<section class="panel puzzle">
  <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${review?'Recall':(r+1)+' / 3'}</span></div>
- ${quote(lines[r])}
+ ${quote(lines[r]+' '+tracks[id][0])}
+ ${listen('story-'+id,true)}
+ <div id="voiceTip" hidden><strong>Try this</strong> ${tracks[id][1]}</div>
  <div class="problem">${small(topic)}<h1>${puzzle.title}</h1><p>${puzzle.task}</p></div>
  <div id="stage"></div>
  <div id="feedback" role="status"></div>
@@ -317,6 +339,17 @@ function play(id,review=false){
    const box=$('#feedback');box.className=positive?'ok':''
    box.textContent=line
    if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'center'})
+ }
+ actions.guide=()=>{
+  const tip=$('#voiceTip'),button=$('[data-do=guide]')
+  tip.hidden=!tip.hidden
+  assisted=true
+  button.setAttribute('aria-expanded',String(!tip.hidden))
+  button.textContent=tip.hidden?'How to solve':'Back to story'
+  const player=$('[data-clip]')
+  player.dataset.clip=(tip.hidden?'story-':'guide-')+id
+  narrator.bind(player,player.dataset.clip,data.sound,data.slow)
+  if(!tip.hidden&&tip.getBoundingClientRect().bottom>innerHeight)tip.scrollIntoView({block:'center'})
  }
  actions.reset=()=>{instance=puzzle.mount($('#stage'));tell('')}
  actions.hint=()=>{
@@ -340,7 +373,9 @@ function play(id,review=false){
   ${end?travel(ch,avatar(data.buddy)):'<div class="medal">'+icon('star')+'</div>'}
   ${small(assisted?'Solved with help':'Solved without a hint')}
   <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
-  <p class="lesson">${puzzle.lesson}</p>
+  <p class="simpleMath">${tracks[id][2]}</p>
+  ${listen('maths-'+id)}
+  <details class="workingMath"><summary>See the maths</summary><p class="lesson">${puzzle.lesson}</p></details>
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
@@ -400,13 +435,18 @@ function book(ch,back=map){
 }
 function finale(){
  view('end',`<section class="panel payoff"><img class="lastshot" src="assets/mirror-lake.jpg" alt="Biscuit, Luna and the duck share popcorn beside a golden moon reflected in Mirror Lake.">${small('The last stop')}
- <h1>A night off</h1><p class="story">${ending}</p>
+ <h1>A night off</h1><p class="story">${ending}</p>${listen('ending')}
  ${remark(data.buddy,15)}
  <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved without a hint · ${data.books.length} workshops</p>
  <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)
 }
-const common={home,map,settings,intro,film6,close:()=>pop.close(),sound:()=>{
- data.sound=!data.sound;store();if(!data.sound)silence();tone([523,784]);nav()
+const common={home,map,settings,intro,film6,listen:()=>{
+ if(!data.sound){data.sound=true;store();nav()}
+ narrator.toggle(data.slow)
+},speed:()=>{
+ data.slow=!data.slow;store();narrator.rate(data.slow);settings();$('#pop [data-do=speed]').focus()
+},close:()=>pop.close(),sound:()=>{
+ data.sound=!data.sound;store();if(!data.sound)silence();else if(!pop.open)narrator.play(data.slow);tone([523,784]);nav()
  if(pop.open){settings();$('#pop [data-do=sound]').focus()}else $('header [data-do=sound]').focus()
 },motion:()=>{data.motion=data.motion==='auto'?'off':'auto';store();followMotion();nav();settings();$('[data-do=motion]').focus()},
 about:()=>modal('The Math Games',`<p>A story in 14 stops inspired by CBSE Class 10 maths. Try the controls, ask for a hint or take a guided example. Revisit puzzles on the map to practise without help.</p>
@@ -417,7 +457,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button[data-do]')
  if(!button||button.disabled)return
  const op=button.dataset.do
- if(!['check','sound','confirm'].includes(op))tone([523])
+ if(!['check','sound','confirm','listen','guide'].includes(op))tone([523])
  ;(actions[op]||common[op])?.()
 })
 pop.addEventListener('click',e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)pop.close()}})

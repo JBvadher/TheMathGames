@@ -1,0 +1,107 @@
+import {chromium,webkit,devices} from 'playwright'
+import assert from 'node:assert/strict'
+import {serve} from './serve.mjs'
+import {tracks} from '../narration.js'
+const live=process.argv.includes('--live')
+const full=process.argv.includes('--full')
+const server=live?null:await serve()
+const url=live?'https://jbvadher.github.io/TheMathGames/':'http://127.0.0.1:'+server.address().port+'/TheMathGames/'
+assert.equal(tracks.length,42)
+for(const row of tracks)assert.ok(row.length===3&&row.every(line=>line.length>20))
+async function mobile(engine,model){
+ const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
+ try{
+  const p=await browser.newPage({...devices[model],reducedMotion:'reduce'})
+  p.setDefaultTimeout(20000)
+  const errors=[],audio=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
+  p.on('request',r=>{if(r.url().endsWith('.mp3'))audio.push(r.url())})
+  await p.addInitScript(()=>{
+   const AudioClass=window.Audio
+   window.Audio=class extends AudioClass{
+    constructor(...args){super(...args);window.narration=this}
+   }
+  })
+  const tap=op=>p.locator('[data-do="'+op+'"]:visible').last().tap()
+  const fits=async label=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' overflows')
+  const playing=async file=>{
+   await p.waitForFunction(name=>{
+    const player=window.narration
+    return player?.currentSrc.endsWith('/'+name+'.mp3')&&player.currentTime>0&&!player.paused&&document.querySelector('[data-state="playing"]')
+   },file)
+  }
+  const paused=()=>p.evaluate(()=>window.narration.paused)
+  const snap=async name=>{
+   if(!live&&process.env.SHOTS)await p.screenshot({path:'.tmp/'+engine.name()+'-'+name+'.jpg',quality:85,fullPage:true,scale:'css'})
+  }
+  await p.goto(url,{waitUntil:'domcontentloaded',timeout:90000})
+  await tap('play');await fits('Intro');await snap('intro')
+  assert.deepEqual(audio,[])
+  await p.locator('video').evaluate(v=>v.play())
+  await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
+  await tap('listen');await playing('intro')
+  await tap('listen');assert.ok(await paused())
+  await tap('listen');await playing('intro')
+  await tap('board');await playing('story-0')
+  await fits('First puzzle');await snap('story')
+  await tap('guide');await playing('guide-0')
+  assert.match(await p.innerText('#voiceTip'),/Tap plus/)
+  await snap('guide')
+  await tap('settings');assert.ok(await paused())
+  await tap('speed');await tap('close')
+  await tap('listen');await playing('guide-0')
+  assert.ok(Math.abs(await p.evaluate(()=>window.narration.playbackRate)-0.82)<0.01)
+  await tap('guide');await playing('story-0')
+  await p.getByRole('button',{name:/increase carriages/i}).tap()
+  await tap('check');await playing('maths-0')
+  assert.match(await p.innerText('main'),/Solved with help/i)
+  await p.locator('.workingMath summary').tap()
+  assert.match(await p.innerText('.lesson'),/HCF/)
+  await fits('Worked answer');await snap('maths')
+  await tap('sound');assert.ok(await paused())
+  const before=audio.length
+  await tap('forward');await fits('Second puzzle')
+  assert.equal(audio.length,before)
+  await tap('map');await tap('station14');await tap('round2')
+  await fits('Dice');await snap('dice')
+  if(full){
+   await tap('listen');await playing('story-41')
+   await tap('hint');assert.ok(await paused())
+   await tap('hint');await tap('demo');await tap('check');await playing('maths-41')
+   await tap('map');assert.ok(await paused())
+   await tap('bonuses')
+   for(let i=1;i<=16;i++){
+    await tap('extra'+i)
+    await p.locator('#extra button').first().waitFor()
+    assert.equal(await p.locator('[data-do=retryExtra]').count(),0)
+    await fits('Bonus '+i)
+    await tap('return')
+   }
+  }
+  if(!live){
+   await tap(full?'stations':'map')
+   await p.route('**/story-1.mp3',r=>r.abort())
+   await tap('station1');await tap('round1')
+   if(!full)await tap('listen')
+   await p.locator('.voiceBox[data-state=error]').waitFor()
+   await p.unroute('**/story-1.mp3')
+   await tap('listen');await playing('story-1')
+   await tap('map');assert.ok(await paused())
+   await tap('sound')
+   await p.setViewportSize({width:320,height:568})
+   for(let ch=1;ch<=14;ch++){
+    await tap('station'+ch);await tap('round0')
+    await fits('Station '+ch)
+    await tap('guide');await fits('Guide '+ch)
+    await tap('map')
+   }
+  }
+  assert.deepEqual(errors,[])
+  console.log(model,engine.name(),'passed',url)
+ }finally{await browser.close()}
+}
+try{
+ await mobile(chromium,'Pixel 7')
+ await mobile(webkit,'iPhone 13')
+}finally{server?.close()}

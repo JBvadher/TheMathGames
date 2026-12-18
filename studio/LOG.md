@@ -43,3 +43,8 @@ Chapter 14 now lets players build the sample space. Two fair independent lamps g
 
 ## Faster boarding and recovery
 Resumed publication at the player's request. In local cold Chrome runs at 320 px with 90 ms latency and 240 KiB/s, the median time to the first puzzle including two taps fell from about 3.28 s to 1.65 s. This is a synthetic observation. Only the selected bonus or film downloads. Tests cover an interrupted startup, failed styles and modules, retry, and leaving a pending scene. Keyboard checks cover dialog focus and workshop misses. The flying laddu's signed height now agrees with the graph and the model bridge enlargement keeps its orientation. The next pass adds voice guidance.
+
+## Biscuit speaks
+Added two locally generated voices and readable text for the prologue, 42 puzzle setups, 42 guides, 42 maths explanations including station clues, and the ending. Total decoded audio is approximately 20 minutes. The model and generation tools stay out of the browser. A player can listen, pause, replay, slow down and mute. Opening the solution guide counts as help. The written worked example uses the numbers on the current puzzle. The optional scenes and workshops keep their text instructions.
+
+Tested the opening, clip playback, help, progress, a simulated audio failure, a retry and layout in Chrome and WebKit phone profiles. Added a poster for the opening. WebKit required starting the film inside the tap and querying the current motion preference when opening a scene. The browser checks distinguish same-origin in-memory blobs from external requests. No physical handsets or learner study were available. Next, compare word clarity and comfort on a low-end Android speaker and an iPhone.
