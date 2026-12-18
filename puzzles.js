@@ -30,7 +30,7 @@ const control = (label, min, max, start, answer) => ({label, min, max, start, an
 // The art and the accessible status strip are derived from the same state as check().
 function game({title, task, hints, lesson, controls, draw, move, diagnose}) {
   const solution = controls.map(c=>c.answer)
-  function mount(container) {
+  function mount(container,onChange=()=>{}) {
     const values = controls.map(c=>c.start)
     container.innerHTML = `<div class="mx-stage">
       <svg class="mx-view${move?' mx-touch':''}" viewBox="0 0 520 174" aria-hidden="true">${starfield}<g class="mx-art"></g></svg>
@@ -73,6 +73,7 @@ function game({title, task, hints, lesson, controls, draw, move, diagnose}) {
       if (next===values[i]) return
       values[i] = next
       paint()
+      onChange()
     }
     if (move) {
       function point(event) {
@@ -284,7 +285,8 @@ function fireflies(r,k){
         `The sum must be ${p+q} and the product ${p*q}. Try ${p} as the smaller zero and add the other to get ${p+q}.`]:
       ['A zero is an x-value that makes the polynomial equal to 0. Tap the line near a crossing to move a firefly.',
         `${f} = ${fact(p)}${fact(q)}. Each bracket can be zero. Try x = ${p} and x = ${q}.`],
-    lesson:`At ground level, ${f} = 0.\nFactor it as ${fact(p)}${fact(q)} = 0. Either bracket can be zero, so x = ${p} or x = ${q}.\nCheck the sum ${p} + ${q} = ${p+q} and product ${p} × ${q} = ${p*q}. These match −b/a and c/a for ax² + bx + c.`,
+    lesson:r?`Expand (x − p)(x − q) to get x² − (p + q)x + pq. That minus sign flips the x coefficient. Here it’s ${b}, so the zeroes add to ${p+q}.\nThe constant ${c} is their product. We need opposite signs. Try factors ${-p} and ${q}. Give the bigger one the ${p+q<0?'minus':'plus'} sign to get a ${p+q<0?'negative':'positive'} sum.\n${p} + ${q} = ${p+q} and ${p} × ${q} = ${p*q}. Both fit! So ${f} = ${fact(p)}${fact(q)}.`:
+      `At ground level, ${f} = 0.\nFactor it as ${fact(p)}${fact(q)} = 0. Either bracket can be zero, so x = ${p} or x = ${q}.\nCheck the sum ${p} + ${q} = ${p+q} and product ${p} × ${q} = ${p*q}. These match −b/a and c/a for ax² + bx + c.`,
     controls:positionControls(lo,hi,p,q,['Left firefly','Right firefly']),
     move:movePair(invert),
     draw(i,j){
@@ -296,8 +298,8 @@ function fireflies(r,k){
           [status(`f(${i}) = ${val(i)}`,gold),status(`f(${j}) = ${val(j)}`,mint)])]
     },
     diagnose(i,j){
-      if(r && i+j!==p+q) return `Their sum is ${i+j}. Aim for ${p+q}, the opposite of the x coefficient.`
-      if(r && i*j!==p*q) return `Good sum! Keep it fixed and try a pair with product ${p*q}. One number must be negative.`
+      if(r && i+j!==p+q) return `${i} + ${j<0?'('+j+')':j} = ${i+j}. The sum needs to be ${p+q}, the opposite of the x coefficient ${b}.`
+      if(r && i*j!==p*q) return `The sum is right! Your product is ${i*j}. Try a negative and a positive number that multiply to ${p*q} and still add to ${p+q}.`
       return pairDiagnosis(i,j,p,q)
     }
   })

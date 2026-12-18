@@ -13,9 +13,10 @@ model = Path(sys.argv[1])
 out = root / 'assets' / 'voice'
 out.mkdir(exist_ok=True)
 script = """
-import {tracks,opening,practiceChats} from './narration.js'
+import {tracks,opening,duckStories,practiceChats} from './narration.js'
+import {foundations} from './foundations.js'
 import {stops,ending} from './story.js'
-console.log(JSON.stringify({tracks,opening,practiceChats,stops,ending}))
+console.log(JSON.stringify({tracks,opening,duckStories,practiceChats,stops,ending,foundations}))
 """
 book = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=root))
 options = ort.SessionOptions()
@@ -58,3 +59,11 @@ for i, (goal, tip, maths, question) in enumerate(book['tracks']):
     if i % 3 == 2:
         result.append((guide, stop[5]))
     render(f'maths-{i}', *result)
+
+for i, (hook, basic, bridge, stretch) in enumerate(book['foundations']):
+    render(f'basics-{i}', (guide, basic), (guide, bridge))
+    render(f'deeper-{i}', (guide, stretch))
+
+for i, scenes in book['duckStories'].items():
+    for j, (line, reply, payoff) in enumerate(scenes):
+        render(f'practice-duck-{i}-{j}', (biscuit, line), (guide, reply))

@@ -8,7 +8,7 @@ export function load(badgeIds=[]){
   for(let i=0;i<42;i++){
    const p=data.pages?.[i]
    if(p && [p.due,p.rank,p.plays].every(n=>Number.isSafeInteger(n)&&n>=0))
-    out.pages[i]={due:p.due,rank:Math.min(3,p.rank),plays:p.plays,solo:p.solo===true}
+    out.pages[i]={due:p.due,rank:Math.min(3,p.rank),plays:p.plays,challenges:Number.isSafeInteger(p.challenges)&&p.challenges>=0&&p.challenges<=p.plays?p.challenges:0,solo:p.solo===true}
   }
   if(Array.isArray(data.badges)) out.badges=badgeIds.filter(n=>data.badges.includes(n))
   if(Number.isSafeInteger(data.inspections)&&data.inspections>=0)out.inspections=data.inspections
@@ -28,7 +28,7 @@ export function mark(data,id,assisted,now=Date.now()){
  const old=data.pages[id]
  // Repeating immediately does not earn delayed-recall credit.
  const rank=assisted?0:Math.min(3,(old?.rank||0)+Number(!old||!old.rank||old.due<=now))
- data.pages[id]={plays:(old?.plays||0)+1,rank,solo:!!old?.solo||!assisted,due:now+[600000,86400000,259200000,604800000][rank]}
+ data.pages[id]={plays:(old?.plays||0)+1,challenges:old?.challenges||0,rank,solo:!!old?.solo||!assisted,due:now+[600000,86400000,259200000,604800000][rank]}
 }
 export const sequence=Array.from({length:42},(_,i)=>i)
 export const due=(data,now=Date.now())=>sequence.filter(i=>data.pages[i]?.due<=now).sort((a,b)=>data.pages[a].due-data.pages[b].due)

@@ -7,7 +7,10 @@ export async function testPractice(browser,url){
  try{
   await page.goto(url)
   await page.waitForSelector('[data-do=map]')
-  const failures=await page.evaluate(()=>{
+  const failures=await page.evaluate(async()=>{
+   const {duckStories}=await import('./narration.js')
+   const {mastery}=await import('./mastery.js')
+   const {foundations}=await import('./foundations.js')
    const issues=[]
    const get=selector=>document.querySelector(selector)
    const tap=action=>{
@@ -27,9 +30,37 @@ export async function testPractice(browser,url){
     tap('round'+id%3)
     const task=get('.problem p').textContent
     const title=get('.problem h1').textContent
+    const dialog=get('dialog')
+    const fitsLesson=()=>dialog.scrollWidth<=dialog.clientWidth+1
+    const stage=get('#stage').innerHTML
+    tap('understand')
+    check(fitsLesson()&&get('.tutor').textContent.includes(foundations[id][1]),'basics')
+    get('.tutor nav [data-step="1"]').click()
+    const preview=get('dialog .lesson').innerText
+    check(fitsLesson()&&visible('dialog .lesson'),'tutor working')
+    get('.tutor nav [data-step="2"]').click()
+    check(fitsLesson()&&get('.tutor').textContent.includes(foundations[id][3]),'extension')
+    const choose=(scope,item)=>{
+     const [question,right,wrong,,why]=item
+     const box=get(scope+' .duckQuiz')
+     const answers=Array.from(box.querySelectorAll('.answers button'))
+     check(box.querySelector('p').textContent===question&&answers.length===3,'wrong challenge')
+     answers.find(b=>b.textContent===wrong).click()
+     check(!box.classList.contains('solved')&&box.textContent.includes(why),'missed reasoning')
+     answers.find(b=>b.textContent===right).click()
+     check(box.classList.contains('solved')&&answers.every(b=>b.disabled),'correct choice')
+    }
+    choose('dialog',mastery[id][0])
+    check(fitsLesson(),'explanation overflow')
+    tap('close')
+    check(get('#stage').innerHTML===stage,'tutor changed puzzle')
     solve()
     const original=save()
     const example=get('main .lesson').innerText
+    check(preview===example,'tutor values differ')
+    tap('understand')
+    check(visible('.tutor'),'help after solve')
+    tap('close')
     check(visible('main .lesson li:last-child')&&fits(),'original working')
     tap('practice')
     check(visible('[data-clip^="practice-"]')&&fits(),'practice intro')
@@ -46,6 +77,17 @@ export async function testPractice(browser,url){
     const now=save()
     check(now.pages[id].plays===2&&now.pages[id].due===original.pages[id].due,'review scheduling')
     check(Object.keys(now.pages).length===id+1&&now.last===original.last,'unexpected progress')
+    for(let i=0;i<4;i++){
+     if(i){tap('practice');solve()}
+     check(get('[data-do=practice]').disabled,'advanced too early')
+     const item=i<3?mastery[id][i]:mastery[id-id%3+(id+1)%3][2]
+     choose('main',item)
+     const scene=duckStories[id]?.[i]
+     if(scene)check(get('main .reason p')?.textContent===scene[2],'missing story pay-off')
+     check(!get('[data-do=practice]').disabled&&fits(),'practice progression')
+     const latest=save().pages[id]
+     check(latest.challenges===i+1&&latest.due===original.pages[id].due,'challenge save or due date')
+    }
     tap('forward')
     if(id===41)check(document.body.dataset.view==='end','ending unavailable')
     else check(visible('[data-clip="story-'+(id+1)+'"]'),'next stop')
@@ -54,7 +96,11 @@ export async function testPractice(browser,url){
    return issues
   })
   assert.deepEqual(failures,[])
+  await page.reload()
+  await page.locator('[data-do=map]').first().waitFor()
+  const pages=await page.evaluate(()=>JSON.parse(localStorage.getItem('moonlight-express-v1')).pages)
+  assert.equal(Object.values(pages).filter(p=>p.challenges===4).length,42)
   assert.deepEqual(errors,[])
-  console.log('All 42 practice routes, worked examples and return paths passed at 320 px.')
+  console.log('42 tutor paths, 126 challenges, chapter mixes and return routes passed at 320 px.')
  }finally{await page.close()}
 }

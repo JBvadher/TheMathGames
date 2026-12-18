@@ -1,16 +1,18 @@
 # The Math Games • Moonlight Express
 
-[Board the train](https://jbvadher.github.io/TheMathGames/) · [Directing prompt](studio/MASTER_PROMPT.md) · [Class X field guide](studio/CURRICULUM.md) · [200 specialist briefs](studio/ROLES.json)
+[Board the train](https://jbvadher.github.io/TheMathGames/) · [Directing prompt](studio/MASTER_PROMPT.md) · [Class X field guide](studio/CURRICULUM.md) · [300 specialist briefs](studio/ROLES.json)
 
 Luna has taken the night off. Biscuit, the cat conductor, needs a co-driver. Pack laddus, set signal clocks, steer fireflies and rebuild a projector on the way to the last show at Mirror Lake.
 
 ## How to play
 
-Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. The game tracks whether you’ve finished each puzzle without opening Hint, How to solve or the previous example. The map offers optional reviews when due.
+Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. The game tracks whether you’ve finished each puzzle without opening Hint, How to solve, Did not understand or the previous example. The map offers optional reviews when due.
 
 Tap **Listen** to hear Biscuit and Mira talk through the problem. **How to solve** gives you a short, spoken guide when sound is on. After you finish, Biscuit asks a question and Mira explains the idea. Three worked steps appear automatically using your puzzle’s numbers. Use the speaker to mute the game or **Settings → Voice speed** for slower speech. All 42 story puzzles have [two free, pre-recorded synthetic voices](studio/VOICES.md). You can play silently using the same text.
 
-Choose **Try another** after any story puzzle to practise the same skill with a different task. **Review last solution** lets you compare the previous example without losing your current attempt. It counts as help. Extra practice keeps your scheduled review time and your place in the story. Each puzzle cycles through three or four versions.
+Tap **Did not understand** during a puzzle or after the answer. **Picture it** walks through a separate example. **Your puzzle** uses the current numbers. **Go further** adds a deeper idea and a quick check with a reason for the answer. The three Real Numbers puzzles and The missing pair include controls inside the explanation. Close it to return to your attempt.
+
+Choose **Try another** after any story puzzle to practise the same skill with a different task. **Review last solution** lets you compare the previous example without losing your current attempt. It counts as help. Extra practice keeps your scheduled review time and your place in the story. Each puzzle cycles through three or four versions. After each extra solve, Duck offers a challenge. Answer to advance through three levels of questions, then practise a mix from the chapter. You can always continue the story. The 126 questions have written explanations, and two routes have their own narrated side stories. Try the silent disco at The snack express or the vault at The missing pair.
 
 After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
 
@@ -58,14 +60,15 @@ Open [the local game](http://127.0.0.1:4173/TheMathGames/). The game uses browse
 
 ```sh
 node tests/math.mjs
+node tests/states.mjs
 npm test
 ```
 
-The first command independently recalculates generated answers from displayed inputs. The suite also uses Playwright with Chrome for a walkthrough and layout checks. The tests are software checks. They do not measure what a learner remembers. Recreate the original silent animated short with `node studio/film.mjs`.
+The first command independently recalculates generated answers from displayed inputs. The second checks control states and wrong-answer feedback. The suite also uses Playwright with Chrome for a walkthrough and layout checks. The tests are software checks. They do not measure what a learner remembers. Recreate the original silent animated short with `node studio/film.mjs`.
 
 Run `node tests/startup.mjs` for three cold starts in Chrome at 320 px with simulated 90 ms latency and 240 KiB/s downloads. This local benchmark includes automated taps. Actual phones and connections will vary.
 
-For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 133 clips.
+For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 223 clips.
 
 ```sh
 npx playwright install webkit
@@ -77,6 +80,6 @@ Append `--live` to either test command to check the public release.
 
 ## Continue production
 
-Read [the master prompt](studio/MASTER_PROMPT.md), [curriculum](studio/CURRICULUM.md), [log](studio/LOG.md) and [interface](studio/CONTRACT.md). In an agent environment use the master prompt with a new explicitly authorized time window. Inspect the role queue with `node studio/crew.mjs next 4`. Run `node studio/crew.mjs status` for evidence counts and `node studio/crew.mjs list` for the entire register. The queue is local bookkeeping. It uses no model credentials and launches no background services. Scheduling and actual worker capacity belong to the host session.
+Read [the master prompt](studio/MASTER_PROMPT.md), [curriculum](studio/CURRICULUM.md), [log](studio/LOG.md) and [interface](studio/CONTRACT.md). In an agent environment use the master prompt under the authorized production schedule. Inspect the role queue with `node studio/crew.mjs next 4` or rotate through the 100 new learning specialists with `node studio/crew.mjs cycle 4`. Run `node studio/crew.mjs status` for evidence counts and `node studio/crew.mjs list` for the entire register. The queue is local bookkeeping. It uses no model credentials and launches no background services. Scheduling and actual worker capacity belong to the host session.
 
 GitHub Pages serves the root of main. Review changes, test, and publish only intended project files. Verify the live site after deployment. All game URLs are relative to the project root. The opening illustration is documented in [art direction](studio/ART.md). [Lilita One](assets/lilita-license.txt) and [Nunito Sans](assets/nunito-license.txt) are bundled under their font licences.

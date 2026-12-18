@@ -10,7 +10,7 @@ try{
  const page=await browser.newPage()
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000})
  const result=await page.evaluate(async()=>{
-  const clips=['intro','ending',...Array.from({length:5},(_,i)=>'practice-'+i),...Array.from({length:42},(_,i)=>['story-'+i,'guide-'+i,'maths-'+i]).flat()]
+  const clips=['intro','ending',...[0,4].flatMap(i=>[0,1,2].map(j=>'practice-duck-'+i+'-'+j)),...Array.from({length:5},(_,i)=>'practice-'+i),...Array.from({length:42},(_,i)=>['story-'+i,'guide-'+i,'maths-'+i,'basics-'+i,'deeper-'+i]).flat()]
   const context=new OfflineAudioContext(1,1,24000)
   let seconds=0
   const pending=[...clips]
@@ -28,6 +28,6 @@ try{
   await Promise.all(Array.from({length:4},decode))
   return {count:clips.length,seconds:Math.round(seconds)}
  })
- assert.equal(result.count,133)
+ assert.equal(result.count,223)
  console.log('Decoded',result,url)
 }finally{await browser?.close();server?.close()}

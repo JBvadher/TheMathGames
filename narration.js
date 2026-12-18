@@ -263,3 +263,18 @@ export const practiceChats = [
   ['Can I give a hint?', 'Give them a moment, Biscuit. The last solution’s here if you want a peek.'],
   ['I remember the answer!', 'New question, mate. Let’s see if the same trick works again.']
 ]
+
+// Each extra round starts with a conversation. The final line is revealed
+// in print when the player gets Duck out of this particular jam.
+export const duckStories = {
+  0: [
+    ['Duck’s throwing a silent disco. Why is the floor shaking?', 'He gave the headphones to the speakers. Help him cut the music into equal clips after we pack.', 'The DJ starts the set. Three monkeys immediately request the banana song.'],
+    ['I made a disco poster. It’s mostly my face.', 'Of course it is. Once we’ve packed, let’s help Duck cover it with square stickers.', 'Six stickers later, you can still see a whisker. Biscuit calls it a teaser.'],
+    ['Why is everyone dancing in socks?', 'Duck put the dance floor through the wash. One last load of snacks, then help his robot sort the socks.', 'Two spare socks! Duck pulls one over each speaker. At last, a silent disco.']
+  ],
+  4: [
+    ['Duck hired two fireflies to guard a vault. They’ve already lost the keys.', 'They left us two clues. After this arch, find a new pair that fits both the sum and the product.', 'The fireflies light up a scoreboard. One number is hiding under a feather.'],
+    ['Duck, move your tail! We need that number.', 'He’s sitting on it. Let’s use the number we can see to figure out the missing one.', 'Duck stands up. Your number was underneath him the whole time. Now the vault wants a code.'],
+    ['What’s in this vault, anyway? Gold? Diamonds?', 'Duck just whispered, “Lunch.” After this arch, we’ll square the two numbers and add them to get inside.', 'Click! Inside is a single breadcrumb on a velvet cushion. Duck insists it’s a family heirloom.']
+  ]
+}

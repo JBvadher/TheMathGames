@@ -53,3 +53,13 @@ Tested the opening, clip playback, help, progress, a simulated audio failure, a 
 The 42 story puzzles now have two-voice opening and closing conversations. Each win shows three worked steps drawn from the puzzle values. The player can try a related task and compare the previous solution, which counts as help. The pond rail originally had a constant target angle. Later variants ask for the turn needed to make the tangent. Immediate practice preserves the scheduled review time.
 
 A narrow-screen check played all 42 practice routes through the ending, comparing task, previous example, progress and next destination. The audio check decoded 133 tracks. Spot listening covered the opening exchange and snack puzzle result. The pools cycle after three or four versions, and the clips explain the method while the printed solution shows the exact numbers. Longer term, test how well players explain each step without reopening the example.
+
+## Feedback follows the controls, and Duck raises the stakes
+
+Reproduced the stale sum after a wrong check in The missing pair. Every edit to a story puzzle now clears that attempt’s message. The polynomial check shows the calculation and compares both sign clues. The signed number line lets the player hold the product still while changing the sum. The other three interactive models cover the Real Numbers puzzles.
+
+All 42 puzzles gained a short cue, a three-part narrated explanation and a quick check. Duck offers three levels of extra questions after replays, then mixes the other two skills in that chapter. The silent disco and vault stories have their own spoken introductions and written payoffs. The 126 extra questions explain the answer in writing. The first quick check can recur at level two. A local challenge counter tracks completions separately from scheduled recall.
+
+Chrome and WebKit passed the 42 tutoring routes, 126 challenges, chapter mixes and save reload at 320 px. The signed-pair test checked 484 combinations. A separate Chrome sweep tested 6,663 control states for answer acceptance and feedback integrity, including 6,495 incorrect attempts. This samples the dice grid and does not establish that every hint is pedagogically sound. All 223 audio files decoded. Spot listening covered the signed example and the silent disco. Pixel 7 and iPhone 13 emulations passed the audio and mobile walkthroughs. No physical phones or learning outcomes were tested.
+
+Next, vary the quick check and make a wrong choice lead to a different demonstration. Build the sticker area model and add an independent check for units. Continue beyond the four interactive models and two practice stories. The 100 additional briefs rotate through small teams using the evidence register.

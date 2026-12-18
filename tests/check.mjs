@@ -1,3 +1,4 @@
+import {testFeedback} from './feedback.mjs'
 import {testPractice} from './practice.mjs'
 import {testDialog} from './dialog.mjs'
 import {testOptional} from './optional.mjs'
@@ -12,7 +13,7 @@ import {blank,mark,due,next,count} from '../progress.js'
 import {workshops} from '../workshop.js'
 import {readFile} from 'node:fs/promises'
 const roles=JSON.parse(await readFile(new URL('../studio/ROLES.json',import.meta.url)))
-assert.equal(new Set(roles.map(r=>r.name)).size,200)
+assert.equal(new Set(roles.map(r=>r.name)).size,300)
 const p=blank()
 mark(p,0,true,0)
 assert.equal(next(p),1)
@@ -33,6 +34,7 @@ try{
  await testDialog(browser,url)
  await testOptional(browser,url)
  await testComfort(browser,url)
+ await testFeedback(browser,url)
  await testPractice(browser,url)
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
  page.setDefaultTimeout(15000)

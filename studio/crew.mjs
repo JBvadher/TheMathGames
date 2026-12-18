@@ -65,8 +65,21 @@ const cross=[
 ]
 const roles=cross.map(row=>{const [name,task]=row.split('|');return {name,task,output:'evidence and a verified change or grounded decision'}})
 chapters.forEach(([topic,prop,trap],i)=>lenses.forEach(([job,brief,output])=>roles.push({chapter:i+1,name:topic+' / '+job,task:brief+' Context: '+prop+'. Check for '+trap+'.',output})))
+// Append-only IDs keep all existing review history meaningful.
+const extension=[
+ ['Analogy writer','Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks.','spoken example verified against the current values'],
+ ['Visual tutor','Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off.','phone-tested interactive model'],
+ ['Difficulty editor','Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example.','challenging variant and independent solution'],
+ ['Feedback auditor','Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units.','reproduction and regression test'],
+ ['Story and sound director','Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation.','auditioned dialogue and captions'],
+ ['Transfer examiner','Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative.','worked case and distractor audit'],
+ ['Comprehension coach','Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue.','miniature challenge and recovery path']
+]
+chapters.forEach(([topic,prop,trap],i)=>extension.forEach(([job,brief,output])=>roles.push({chapter:i+1,name:topic+' / '+job,task:brief+' Start with '+prop+'. Check for '+trap+'.',output})))
+roles.push({name:'Cross-chapter story editor',task:'Connect two otherwise unrelated scenes through a decision that changes a later puzzle. Review continuity, agency and replay.',output:'tested story fork and return path'})
+roles.push({name:'Learning cycle reviewer',task:'Read the last three reviews. Try to break a claimed improvement and define one more demanding check for the next round.',output:'independent release check and next experiment'})
 roles.forEach((r,i)=>r.id='R'+String(i+1).padStart(3,'0'))
-if (roles.length!==200 || new Set(roles.map(r=>r.name)).size!==200) throw Error('Invalid crew')
+if (roles.length!==300 || new Set(roles.map(r=>r.name)).size!==300) throw Error('Invalid crew')
 const file=new URL('./evidence.jsonl',import.meta.url)
 const log=fs.existsSync(file)?fs.readFileSync(file,'utf8').trim().split('\n').filter(Boolean).map(x=>JSON.parse(x)):[]
 const latest=id=>log.filter(x=>x.id===id).at(-1)
@@ -78,8 +91,8 @@ if(cmd==='record'){
  fs.appendFileSync(file,JSON.stringify({at:new Date().toISOString(),id:arg,evidence,next})+'\n')
 }else if(cmd==='list') console.log(JSON.stringify(roles,null,2))
 else if(cmd==='show'&&role) console.log(role,log.filter(x=>x.id===arg))
-else if(cmd==='next'){
- const ordered=roles.slice(1).sort((a,b)=>(latest(a.id)?.at||'').localeCompare(latest(b.id)?.at||''))
- console.log([roles[0],...ordered.slice(0,Math.min(199,Math.max(0,Number(arg)-1)))].map(r=>({...r,previous:latest(r.id)})))
-}else if(cmd==='status') console.log(roles.filter(r=>latest(r.id)).length+' / 200 roles with evidence, '+log.length+' reviews')
-else throw Error('Use list, next N, status, show R001, or record R001 "evidence" "next"')
+else if(cmd==='next'||cmd==='cycle'){
+ const ordered=roles.slice(cmd==='cycle'?200:1).sort((a,b)=>(latest(a.id)?.at||'').localeCompare(latest(b.id)?.at||''))
+ console.log([roles[0],...ordered.slice(0,Math.min(roles.length-1,Math.max(0,Number(arg)-1)))].map(r=>({...r,previous:latest(r.id)})))
+}else if(cmd==='status') console.log(roles.filter(r=>latest(r.id)).length+' / 300 roles with evidence, '+log.length+' reviews')
+else throw Error('Use list, next N, cycle N, status, show R001, or record R001 "evidence" "next"')

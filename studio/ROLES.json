@@ -1366,5 +1366,703 @@
     "task": "Try the misconception, boundary values and a correct alternative. Verify against an independent oracle. Context: the lottery drum. Check for treating sums as equiprobable.",
     "output": "regression test",
     "id": "R200"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "spoken example verified against the current values",
+    "id": "R201"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "phone-tested interactive model",
+    "id": "R202"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "challenging variant and independent solution",
+    "id": "R203"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "reproduction and regression test",
+    "id": "R204"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "auditioned dialogue and captions",
+    "id": "R205"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "worked case and distractor audit",
+    "id": "R206"
+  },
+  {
+    "chapter": 1,
+    "name": "Real Numbers / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with identical cargo and signal cycles. Check for confusing HCF and LCM.",
+    "output": "miniature challenge and recovery path",
+    "id": "R207"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "spoken example verified against the current values",
+    "id": "R208"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "phone-tested interactive model",
+    "id": "R209"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "challenging variant and independent solution",
+    "id": "R210"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "reproduction and regression test",
+    "id": "R211"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "auditioned dialogue and captions",
+    "id": "R212"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "worked case and distractor audit",
+    "id": "R213"
+  },
+  {
+    "chapter": 2,
+    "name": "Polynomials / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with firefly intercepts. Check for mistaking a y-intercept for a zero.",
+    "output": "miniature challenge and recovery path",
+    "id": "R214"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "spoken example verified against the current values",
+    "id": "R215"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "phone-tested interactive model",
+    "id": "R216"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "challenging variant and independent solution",
+    "id": "R217"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "reproduction and regression test",
+    "id": "R218"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "auditioned dialogue and captions",
+    "id": "R219"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "worked case and distractor audit",
+    "id": "R220"
+  },
+  {
+    "chapter": 3,
+    "name": "Pair of Linear Equations in Two Variables / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with crossing tracks and cargo rates. Check for assuming every pair has a unique solution.",
+    "output": "miniature challenge and recovery path",
+    "id": "R221"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "spoken example verified against the current values",
+    "id": "R222"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "phone-tested interactive model",
+    "id": "R223"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "challenging variant and independent solution",
+    "id": "R224"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "reproduction and regression test",
+    "id": "R225"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "auditioned dialogue and captions",
+    "id": "R226"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "worked case and distractor audit",
+    "id": "R227"
+  },
+  {
+    "chapter": 4,
+    "name": "Quadratic Equations / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with the flying laddu and the arch. Check for ignoring the physical domain of a root.",
+    "output": "miniature challenge and recovery path",
+    "id": "R228"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "spoken example verified against the current values",
+    "id": "R229"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "phone-tested interactive model",
+    "id": "R230"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "challenging variant and independent solution",
+    "id": "R231"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "reproduction and regression test",
+    "id": "R232"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "auditioned dialogue and captions",
+    "id": "R233"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "worked case and distractor audit",
+    "id": "R234"
+  },
+  {
+    "chapter": 5,
+    "name": "Arithmetic Progressions / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with a string of station lamps. Check for using n instead of n − 1 intervals.",
+    "output": "miniature challenge and recovery path",
+    "id": "R235"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "spoken example verified against the current values",
+    "id": "R236"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "phone-tested interactive model",
+    "id": "R237"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "challenging variant and independent solution",
+    "id": "R238"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "reproduction and regression test",
+    "id": "R239"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "auditioned dialogue and captions",
+    "id": "R240"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "worked case and distractor audit",
+    "id": "R241"
+  },
+  {
+    "chapter": 6,
+    "name": "Triangles / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with bridge cables. Check for mismatching corresponding vertices.",
+    "output": "miniature challenge and recovery path",
+    "id": "R242"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with location of the beacon. Check for reversing section weights.",
+    "output": "spoken example verified against the current values",
+    "id": "R243"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with location of the beacon. Check for reversing section weights.",
+    "output": "phone-tested interactive model",
+    "id": "R244"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with location of the beacon. Check for reversing section weights.",
+    "output": "challenging variant and independent solution",
+    "id": "R245"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with location of the beacon. Check for reversing section weights.",
+    "output": "reproduction and regression test",
+    "id": "R246"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with location of the beacon. Check for reversing section weights.",
+    "output": "auditioned dialogue and captions",
+    "id": "R247"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with location of the beacon. Check for reversing section weights.",
+    "output": "worked case and distractor audit",
+    "id": "R248"
+  },
+  {
+    "chapter": 7,
+    "name": "Coordinate Geometry / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with location of the beacon. Check for reversing section weights.",
+    "output": "miniature challenge and recovery path",
+    "id": "R249"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "spoken example verified against the current values",
+    "id": "R250"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "phone-tested interactive model",
+    "id": "R251"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "challenging variant and independent solution",
+    "id": "R252"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "reproduction and regression test",
+    "id": "R253"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "auditioned dialogue and captions",
+    "id": "R254"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "worked case and distractor audit",
+    "id": "R255"
+  },
+  {
+    "chapter": 8,
+    "name": "Introduction to Trigonometry / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with the searchlight. Check for confusing opposite with adjacent when the angle moves.",
+    "output": "miniature challenge and recovery path",
+    "id": "R256"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with height of a tower. Check for forgetting eye height.",
+    "output": "spoken example verified against the current values",
+    "id": "R257"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with height of a tower. Check for forgetting eye height.",
+    "output": "phone-tested interactive model",
+    "id": "R258"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with height of a tower. Check for forgetting eye height.",
+    "output": "challenging variant and independent solution",
+    "id": "R259"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with height of a tower. Check for forgetting eye height.",
+    "output": "reproduction and regression test",
+    "id": "R260"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with height of a tower. Check for forgetting eye height.",
+    "output": "auditioned dialogue and captions",
+    "id": "R261"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with height of a tower. Check for forgetting eye height.",
+    "output": "worked case and distractor audit",
+    "id": "R262"
+  },
+  {
+    "chapter": 9,
+    "name": "Some Applications of Trigonometry / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with height of a tower. Check for forgetting eye height.",
+    "output": "miniature challenge and recovery path",
+    "id": "R263"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "spoken example verified against the current values",
+    "id": "R264"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "phone-tested interactive model",
+    "id": "R265"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "challenging variant and independent solution",
+    "id": "R266"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "reproduction and regression test",
+    "id": "R267"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "auditioned dialogue and captions",
+    "id": "R268"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "worked case and distractor audit",
+    "id": "R269"
+  },
+  {
+    "chapter": 10,
+    "name": "Circles / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with the tangent rail. Check for measuring the radius to the wrong point.",
+    "output": "miniature challenge and recovery path",
+    "id": "R270"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "spoken example verified against the current values",
+    "id": "R271"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "phone-tested interactive model",
+    "id": "R272"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "challenging variant and independent solution",
+    "id": "R273"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "reproduction and regression test",
+    "id": "R274"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "auditioned dialogue and captions",
+    "id": "R275"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "worked case and distractor audit",
+    "id": "R276"
+  },
+  {
+    "chapter": 11,
+    "name": "Areas Related to Circles / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with a brass moon dial. Check for confusing an arc with an area.",
+    "output": "miniature challenge and recovery path",
+    "id": "R277"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "spoken example verified against the current values",
+    "id": "R278"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "phone-tested interactive model",
+    "id": "R279"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "challenging variant and independent solution",
+    "id": "R280"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "reproduction and regression test",
+    "id": "R281"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "auditioned dialogue and captions",
+    "id": "R282"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "worked case and distractor audit",
+    "id": "R283"
+  },
+  {
+    "chapter": 12,
+    "name": "Surface Areas and Volumes / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with the water tank. Check for double-counting a hidden joint.",
+    "output": "miniature challenge and recovery path",
+    "id": "R284"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "spoken example verified against the current values",
+    "id": "R285"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "phone-tested interactive model",
+    "id": "R286"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "challenging variant and independent solution",
+    "id": "R287"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "reproduction and regression test",
+    "id": "R288"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "auditioned dialogue and captions",
+    "id": "R289"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "worked case and distractor audit",
+    "id": "R290"
+  },
+  {
+    "chapter": 13,
+    "name": "Statistics / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with a delay distribution. Check for reading a frequency as the measured value.",
+    "output": "miniature challenge and recovery path",
+    "id": "R291"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Analogy writer",
+    "task": "Turn the hardest definition into a short scene from everyday life. Test it with the smallest example and name where the analogy breaks. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "spoken example verified against the current values",
+    "id": "R292"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Visual tutor",
+    "task": "Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "phone-tested interactive model",
+    "id": "R293"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Difficulty editor",
+    "task": "Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "challenging variant and independent solution",
+    "id": "R294"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Feedback auditor",
+    "task": "Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "reproduction and regression test",
+    "id": "R295"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Story and sound director",
+    "task": "Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "auditioned dialogue and captions",
+    "id": "R296"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Transfer examiner",
+    "task": "Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "worked case and distractor audit",
+    "id": "R297"
+  },
+  {
+    "chapter": 14,
+    "name": "Probability / Comprehension coach",
+    "task": "Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue. Start with the lottery drum. Check for treating sums as equiprobable.",
+    "output": "miniature challenge and recovery path",
+    "id": "R298"
+  },
+  {
+    "name": "Cross-chapter story editor",
+    "task": "Connect two otherwise unrelated scenes through a decision that changes a later puzzle. Review continuity, agency and replay.",
+    "output": "tested story fork and return path",
+    "id": "R299"
+  },
+  {
+    "name": "Learning cycle reviewer",
+    "task": "Read the last three reviews. Try to break a claimed improvement and define one more demanding check for the next round.",
+    "output": "independent release check and next experiment",
+    "id": "R300"
   }
 ]

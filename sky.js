@@ -34,7 +34,7 @@ const animateLine = (x1,y1,x2,y2) =>
   `<g class="sky-flow">${line(x1,y1,x2,y2,ink,2,'5 15')}</g>`
 function instrument({ title, task, hints, lesson, solution, label, unit='', min=1, max,
     step=1, start=min, draw, feedback, describe, drag, tokens=false }) {
-  return { title, task, hints, lesson, solution, mount(container) {
+  return { title, task, hints, lesson, solution, mount(container,onChange=()=>{}) {
     container.innerHTML = `<div class="sky-stage">
       <svg class="sky-view${drag?' sky-drag':''}" viewBox="0 0 360 180" role="img">${backdrop}<g data-sky-scene></g></svg>
       <div class="sky-label">${label}<output aria-live="polite"></output></div>
@@ -53,6 +53,7 @@ function instrument({ title, task, hints, lesson, solution, label, unit='', min=
     const set = request => {
       const v = Math.min(max,Math.max(min,min+Math.round((request-min)/step)*step))
       if(n===v) return
+      const changed=n!==undefined
       n=v
       range.value=String(n)
       minus.setAttribute('aria-disabled',String(n===min))
@@ -67,6 +68,7 @@ function instrument({ title, task, hints, lesson, solution, label, unit='', min=
       }
       scene.innerHTML=draw(n,selected)
       svg.setAttribute('aria-label',describe(n))
+      if(changed)onChange()
     }
     range.addEventListener('input',()=>set(Number(range.value)))
     minus.addEventListener('click',()=>set(n-step))
@@ -563,7 +565,7 @@ function dice(s) {
     hints:['Follow a diagonal. When the first die increases by one, the second must drop by one.',
       `Mark these pairs once each. ${winners.map(i=>'('+pairs[i].join(', ')+')').join(' · ')}.`],
     lesson,solution:winners.slice(),
-    mount(container){
+    mount(container,onChange=()=>{}){
       container.innerHTML=`<div class="sky-stage">
         <div class="sky-board" role="group" aria-label="Die pairs">
           <strong>+</strong>${repeat(6,i=>`<strong>${i+1}</strong>`)}
@@ -580,7 +582,10 @@ function dice(s) {
         buttons[i].setAttribute('aria-pressed', String(on))
         output.textContent=`${marked.size}/36`
       }
-      buttons.forEach((button,i)=>button.addEventListener('click',()=>mark(i,!marked.has(i))))
+      buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+        mark(i,!marked.has(i))
+        onChange()
+      }))
       return {
         solve(){buttons.forEach((_,i)=>mark(i,winners.includes(i)))},
         check(){

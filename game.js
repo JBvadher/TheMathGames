@@ -1,10 +1,12 @@
+import {foundations} from './foundations.js'
+import {challenge,quiz,tutor} from './learn.js'
 import {make as valley} from './puzzles.js'
 import {make as summit} from './sky.js'
 import {workshops} from './workshop.js'
 import {travel} from './journey.js'
 import {avatar,nameOf,remark,welcome,seating,memories} from './passengers.js'
 import {notes} from './notebook.js'
-import {opening,tracks,practiceChats} from './narration.js'
+import {opening,tracks,practiceChats,duckStories} from './narration.js'
 import {voicePlayer} from './voice.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
@@ -88,7 +90,15 @@ function followMotion(){
  }
 }
 deviceMotion.addEventListener('change',followMotion)
-pop.addEventListener('close',()=>{if(!pop.open)releaseFilm()})
+let teaching=false
+function restoreNarrator(){
+ if(!teaching)return
+ teaching=false
+ const player=game.querySelector('[data-clip]')
+ narrator.bind(player,player?.dataset.clip,false,data.slow)
+ pop.replaceChildren()
+}
+pop.addEventListener('close',()=>{if(!pop.open){releaseFilm();restoreNarrator()}})
 const store=()=>{persist=save(data)}
 function tone(notes){
  if(!data.sound||!window.AudioContext)return
@@ -109,6 +119,7 @@ function nav(){
  '<div class="navtools">'+(mode==='home'||mode==='map'?'':circle('map','Station map'))+circle('sound',data.sound?'Mute sound and voices':'Enable sound and voices',data.sound?'sound':'muted')+circle('settings','Settings')+'</div>'
 }
 function view(name,html){
+ restoreNarrator()
  if(cleanup){cleanup();cleanup=undefined}
  if(pop.open)pop.close()
  mode=name;actions={};document.body.dataset.view=name;nav()
@@ -118,6 +129,7 @@ function view(name,html){
  game.focus({preventScroll:true});window.scrollTo(0,0)
 }
 function modal(title,html){
+ restoreNarrator()
  narrator.pause()
  releaseFilm()
  pop.innerHTML=circle('close','Close')+`<h2 id="popTitle" tabindex="-1">${title}</h2>${html}`
@@ -325,26 +337,43 @@ function station(ch){
 }
 function play(id,review=false,previous=null){
  const ch=Math.floor(id/3)+1,r=id%3,[name,topic,...lines]=stops[ch-1],puzzle=activity(id)
+ const completed=data.pages[id]?.challenges||0
+ const round=challenge(id,completed)
+ const understand=btn('understand',icon('book')+' Did not understand','textbtn understand')
+ const explain=()=>tutor(id,puzzle,0,{modal,listen,worked,bind:(player,file)=>{
+  teaching=true
+  narrator.bind(player,file,data.sound,data.slow)
+ }})
  const chatIndex=previous?(id+data.pages[id].plays-1)%practiceChats.length:0
- const introClip=previous?'practice-'+chatIndex:'story-'+id
+ const scene=previous&&duckStories[id]?.[completed]
+ const introClip=scene?'practice-duck-'+id+'-'+completed:previous?'practice-'+chatIndex:'story-'+id
  if(!previous){data.last=id;data.intro=true;store()}
  view('play',`<section class="panel puzzle">
- <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${previous?'Practice':review?'Recall':(r+1)+' / 3'}</span></div>
- ${previous?chat(...practiceChats[chatIndex]):chat(lines[r],tracks[id][0])}
+ <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${previous?round.label:review?'Recall':(r+1)+' / 3'}</span></div>
+ ${previous?chat(...(scene||practiceChats[chatIndex])):chat(lines[r],tracks[id][0])}
  ${listen(introClip,true)}
  <div id="voiceTip" hidden><strong>Mira</strong> ${tracks[id][1]}</div>
- <div class="problem">${small(topic)}<h1>${puzzle.title}</h1><p>${puzzle.task}</p></div>
+ <div class="problem">${small(topic)}<h1>${puzzle.title}</h1><p>${puzzle.task}</p>
+ <span class="spotIt">${previous?'Solve this, then take on Duck’s challenge.':foundations[id][0]}</span></div>
  <div id="stage"></div>
- ${previous?btn('previous',icon('book')+' Review last solution','textbtn previous'):''}
+ <div class="teachLinks">${understand}${previous?btn('previous','Review last solution','textbtn previous'):''}</div>
  <div id="feedback" role="status"></div>
  <div class="bar">${circle('reset','Reset puzzle')}${btn('hint',icon('hint')+' Hint','glass')}${btn('check','Check '+icon('check'),'gold')}</div>
  </section>`)
- let instance=puzzle.mount($('#stage')),level=0,assisted=false,finished=false
+ // Check and Show me describe one exact attempt. Clear the message on
+ // edits without scrolling the controls out from under a finger.
+ const mountPuzzle=()=>puzzle.mount($('#stage'),()=>{
+   const box=$('#feedback')
+   box.textContent=''
+   box.className=''
+ })
+ let instance=mountPuzzle(),level=0,assisted=false,finished=false
  const tell=(line,positive=false)=>{
    const box=$('#feedback');box.className=positive?'ok':''
    box.textContent=line
    if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'center'})
  }
+ actions.understand=()=>{assisted=true;explain()}
  if(previous)actions.previous=()=>{
   assisted=true
   modal('Last solution',worked(previous)+btn('close','Back to practice','gold'))
@@ -360,7 +389,7 @@ function play(id,review=false,previous=null){
   narrator.bind(player,player.dataset.clip,data.sound,data.slow)
   if(!tip.hidden&&tip.getBoundingClientRect().bottom>innerHeight)tip.scrollIntoView({block:'center'})
  }
- actions.reset=()=>{instance=puzzle.mount($('#stage'));tell('')}
+ actions.reset=()=>{instance=mountPuzzle();tell('')}
  actions.hint=()=>{
   assisted=true;level=Math.min(2,level+1)
   actions.notes=()=>pocket(ch,()=>pop.close())
@@ -386,23 +415,41 @@ function play(id,review=false,previous=null){
  }
  function win(){
   const end=r===2,more=due(data),complete=next(data)===undefined
+  const pending=previous&&data.pages[id].challenges===completed
+  const nextRound=challenge(id,completed+Number(!!previous))
   const sideTrips=tripsFor(ch)
   const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
   view('win',`<section class="panel payoff">
   ${end?travel(ch,avatar(data.buddy)):'<div class="medal">'+icon('star')+'</div>'}
   ${small(assisted?'Solved with help':'Solved without a hint')}
-  <h1>${previous?'Practice complete!':end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
+  <h1>${previous?'Puzzle solved!':end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   ${chat(tracks[id][3],tracks[id][2])}
   ${listen('maths-'+id)}
   ${worked(puzzle)}
+  ${understand}
+  ${pending?'<section class="duckQuiz"></section>':''}
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair nextSteps">${btn('forward',label+icon('next'),'gold')}
-  ${btn('practice',icon('reset')+' Try another','glass','Try another puzzle like this')}</div>
+  ${btn('practice',icon('reset')+' Try another · '+nextRound.label,'glass')}</div>
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
   ${end?sideTrips.map(id=>btn('side'+id,icon('star')+' Bonus game · '+extras[id].name,'textbtn bonuslink')).join(''):''}
   </section>`)
+  actions.understand=explain
+  if(pending){
+   const again=game.querySelector('[data-do=practice]')
+   again.disabled=true
+   const label=again.innerHTML
+   again.textContent='Finish Duck’s challenge to level up'
+   quiz(game.querySelector('.duckQuiz'),{...round,payoff:scene?.[2]},()=>{
+    data.pages[id].challenges++
+    store()
+    again.disabled=false
+    again.innerHTML=label
+    tone([659,784,1047])
+   })
+  }
   if(id===0&&!review)seatControls()
   actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
   for(const trip of sideTrips)actions['side'+trip]=()=>arcade(Number(trip),win)
