@@ -13,6 +13,9 @@ import {mount as lanterns} from './lanterns.js'
 import {mount as lift} from './lift.js'
 import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
+import {mount as harbour} from './harbour.js'
+import {mount as segments} from './segments.js'
+import {mount as foundry} from './foundry.js'
 import {mount as survey} from './survey.js'
 import {mount as signal} from './sextant.js'
 import {mount as bureau} from './ledger.js'
@@ -31,6 +34,9 @@ const extras={
  7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
  8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},
  9:{name:'Skyline survey',description:'Aim the camera and stretch tape between the markers',mount:survey,badge:'Cloudpost surveyor',end:'The duck crosses the ribbon. Biscuit blows both whistles. “What race did I win?” asks the duck. “Lunch,” says Biscuit.'},
+ 10:{name:'The harbour crane',description:'Route two cables to the shore of Mirror Lake',mount:harbour,badge:'Harbour engineer',end:'Two cables, one basket, dry sandwiches. The duck lifts the lid. “Who ordered soup?”'},
+ 11:{name:'Mooncake workshop',description:'Cut a mooncake and fit icing around its edges',mount:segments,badge:'Mooncake artist',end:'Biscuit asks for the smaller piece. He means the smaller of the two cakes.'},
+ 12:{name:'Moon moulds',description:'Shape a casting and paint every exposed face',mount:foundry,badge:'Master caster',end:'Biscuit leaves a perfect paw print in the casting. “Which surface is that?” asks the duck. “My signature.”'},
  13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'}
 }
 const $=s=>document.querySelector(s)

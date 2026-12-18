@@ -23,7 +23,7 @@ try{
  assert.equal(await page.locator('[data-seat=firefly]').getAttribute('aria-pressed'),'true')
  await tap('back')
  await tap('bonuses')
- for(const id of [2,3,4,5,6,8,9,13,15,16]){
+ for(const id of [2,3,4,5,6,8,9,10,11,12,13,15,16]){
   await tap('extra'+id)
   await page.waitForSelector('#extra button')
   await tap('return')

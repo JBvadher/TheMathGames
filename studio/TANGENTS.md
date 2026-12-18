@@ -4,7 +4,7 @@
 
 [CBSE Class X Mathematics, Unit IV.2, PDF page 6](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf#page=6) requires proofs of perpendicularity at contact and equality of tangent lengths from one exterior point. [NCERT Chapter 10, pp. 144–149](https://ncert.nic.in/textbook/pdf/jemh110.pdf) also distinguishes line intersections from the number of possible tangents through a point. Both 2026–27 sources were checked on 18 December 2026.
 
-The [main puzzles](../sky.js) rotate a rail about a fixed point on the shore, extend one tangent and balance two algebraic lengths. The fixed pivot prevents a complete miss. [Workshop 10](../workshop.js) and [Proof carriage 3](../proofs.js) guide the proofs. [Notebook 10](../notebook.js) splits a combined length. Missing actions include constructing both contacts and testing whether the equal-length rule transfers to a second post.
+The [main puzzles](../sky.js) rotate a rail about a fixed point on the shore, extend one tangent and balance two algebraic lengths. The fixed pivot prevents a complete miss. [Workshop 10](../workshop.js) and [Proof carriage 3](../proofs.js) guide the proofs. [Notebook 10](../notebook.js) splits a combined length. The [harbour crane](../harbour.js) adds a guided construction of both contacts and tests whether the equal-length rule transfers to a second post.
 
 ## Scene choice
 
@@ -30,4 +30,4 @@ For the rail, substitute y into x² = 144 − y². At y = 0, 10, 12, 13 and −1
 | −20 | −36/5 | ±48/5 | 16 |
 | −15 | −48/5 | ±36/5 | 9 |
 
-Exact fraction checks passed for all six contacts. Each satisfies x² + y² = 144, x(x − d) + y² = 0, (x − d/2)² + y² = d²/4 and (x − d)² + y² = length². Reject duplicate pins. Use equal axis scales and snap to the analytic targets. This is a design note. The controls and learners’ independent proofs remain untested.
+Exact fraction checks passed for all six contacts. Each satisfies x² + y² = 144, x(x − d) + y² = 0, (x − d/2)² + y² = d²/4 and (x − d)² + y² = length². Reject duplicate pins. Use equal axis scales and snap to the analytic targets. The [browser checks](../tests/harbour.mjs) verify painted lengths, contacts, perpendicularity, both pin orders and the two sliders. The implemented crane uses the upper shore and offers marked pins. Independent construction and written proof remain untested.

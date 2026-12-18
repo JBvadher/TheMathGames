@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Twelve bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Fifteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -9,12 +9,12 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Evidence | What the player does | Where to look |
 |---|---|---|
 | **Play** | Manipulates a model, selects objects or plots a point. The game checks a resulting state. | [Valley puzzles](../puzzles.js) for 01–07, [summit puzzles](../sky.js) for 08–14. Numbers after a function name identify rounds **1–3** in play order. Code uses indices 0–2. |
-| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [The duck’s express lift](../lift.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Skyline survey](../survey.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
+| **Bonus** | Makes checked decisions in a separate optional game. | [Shunting yard](../siding.js) jobs 1–3, [Lantern patrol](../lanterns.js), [Junction detective](../junction.js), [Fountain orchestra](../fountain.js), [The duck’s express lift](../lift.js), [Star atlas](../starlight.js) charts 1–3, [Proof carriage](../proofs.js), [Sign shop](../signs.js), [Signal school](../sextant.js), [Skyline survey](../survey.js), [Harbour crane](../harbour.js), [Mooncake workshop](../segments.js), [Moon moulds](../foundry.js), [Delay bureau](../ledger.js) and [Ticket mix-up](../inspector.js). |
 | **Guided** | Chooses one of three next steps and sees the reasoning. | [Exam workshops](../workshop.js). W06 means workshops[5], for example. |
 | **Shown** | Reads a hint, a worked result or a self-check with a revealable answer. | [Pocket notebook](../notebook.js) and [travel journal](../passengers.js). N06 means notes[5]. The journal provides one unscored recall prompt per clue. Also covers puzzle feedback and workshop explanations. |
 | **Gap** | No matching learner activity, or the required reasoning is still supplied by the game. | The last column names the missing aspect even when part of the skill is present. |
 
-[Progress](../progress.js) records guided and solo puzzle finishes, workshop completion and bonus badges separately. A player can reach the ending with help on all main puzzles. The notebook’s recall questions have no answer checker. Repeating a control sequence, selecting the right statement and writing a justification supply different evidence.
+[Progress](../progress.js) records whether a puzzle was ever finished without opening Hint, workshop completion and bonus badges separately. A player can reach the ending with help on all main puzzles. The notebook’s recall questions have no answer checker. Repeating a control sequence, selecting the right statement and writing a justification supply different evidence.
 
 ### 01 · Real Numbers
 
@@ -88,22 +88,22 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Identify tangency and prove the radius is perpendicular | **Play** tangents 1–2 rotate a rail and use the right triangle. **Guided** W10 identifies the nearest point. **Bonus** Proof carriage 3 orders the nearest-point and perpendicular deductions. **Shown** N10 uses a ruler and coaster. | Ask for a written reason why every other point on the tangent lies farther from the centre. Contrast a secant. [Cable shop](TANGENTS.md) remains a design note. |
-| Prove and use equal tangent lengths from a common external point | **Play** tangents 3 balances expressions. **Guided** W10 and **Bonus** Proof carriage 3 use right angle–hypotenuse–side congruence. | Require a fresh construction and proof. Include lengths from different external points to challenge overgeneralisation. |
+| Identify tangency and prove the radius is perpendicular | **Play** tangents 1–2 rotate a rail and use the right triangle. **Guided** W10 identifies the nearest point. **Bonus** Proof carriage 3 orders the nearest-point and perpendicular deductions. **Shown** N10 uses a ruler and coaster. **Bonus** Harbour crane 1–2 contrasts secants, tangents and misses with the number of tangent lines through a moving point. | Ask for a written reason why every other point on the tangent lies farther from the centre. |
+| Prove and use equal tangent lengths from a common external point | **Play** tangents 3 balances expressions. **Guided** W10 and **Bonus** Proof carriage 3 use right angle–hypotenuse–side congruence. **Bonus** [Harbour crane 3–4](TANGENTS.md) places a compass centre, pins both contacts, checks a congruence reason and tries reels at three post positions. | Construct without marked points and give an independent written proof. |
 
 ### 11 · Areas Related to Circles
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Relate central angle to sector area, arc length and perimeter | **Play** dial 1–2 invert the area and arc calculations. **Shown** N11 explains adding the two straight sides. **Bonus** Ticket mix-up checks a quarter-circle arc and a full perimeter with the same radius. | Trace a less familiar mixed boundary before calculating. |
-| Calculate segment areas and perimeters | **Play** dial 3 uses a 90° minor segment. **Guided** W11 derives a 120° segment and its chord. | **Gap** A 60° example and the complementary major segment. Restrict segment-area questions to the three specified angles. |
+| Relate central angle to sector area, arc length and perimeter | **Play** dial 1–2 invert the area and arc calculations. **Shown** N11 explains adding the two straight sides. **Bonus** Ticket mix-up checks a quarter-circle arc and a full perimeter with the same radius. Mooncake workshop 5 traces a curved roof and three outer edges. | Compare a different mixed outline without a list of edges. |
+| Calculate segment areas and perimeters | **Play** dial 3 uses a 90° minor segment. **Guided** W11 derives a 120° segment and its chord. **Bonus** Mooncake workshop 1–4 checks a 60° cut, glazes minor and major segments, checks exact area coefficients and traces the major perimeter. | Vary the radius and ask learners to generate the full expression. |
 
 ### 12 · Surface Areas and Volumes
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Find capacity and exposed area of two joined solids | **Play** boiler 1–3 uses a cylinder and a hemispherical cap. **Guided** W12 combines a cone and cylinder and finds slant height. **Shown** N12 joins two cubes. | **Gap** Check cube, cuboid and full-sphere reasoning. Ask which faces disappear when the contact area covers only part of a face. |
-| Subtract material and include exposed interior surfaces | **Shown** the general distinction between paint and capacity appears in N12. | **Gap** Make a conical or hemispherical recess. Check separately the removed volume, lost face and newly exposed surface. Keep each object to two permitted solids. |
+| Find capacity and exposed area of two joined solids | **Play** boiler 1–3 uses a cylinder and a hemispherical cap. **Guided** W12 combines a cone and cylinder and finds slant height. **Shown** N12 joins two cubes. **Bonus** Moon moulds adds a hemispherical lid to a cube and checks the area hidden by the joint. | Add a full sphere in a fresh context. |
+| Subtract material and include exposed interior surfaces | **Shown** the general distinction between paint and capacity appears in N12. **Bonus** Moon moulds 1 and 3 subtract a hemispherical or conical hollow. Each requires the volume removed, original surface, missing disc, exposed lining and signs. | Use different dimensions and accept independent algebraic expressions. |
 
 ### 13 · Statistics
 

@@ -10,11 +10,33 @@ Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons 
 
 After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
 
-The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and twelve bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
+The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and 15 bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
 
 No sign-in, ads or game analytics. The app saves progress and preferences in this browser only. Settings lets you clear the save, change motion, replay the opening film and toggle sounds. Ordinary requests for the website go to GitHub Pages. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-Under **Station map → Bonus games**, switch a train onto the right track, place lanterns at polynomial zeroes, plot intersecting and parallel rails, tune fountain bells with quadratics, repair a lift’s erratic stops, assemble a proof, repair a railway sign, trace constellations, build trigonometric ratios, survey distances from a lookout, decode a grouped timetable or inspect mixed tickets. **Ticket mix-up** pairs the same numbers with different questions. Four sets rotate on completion, and the game tracks first tries without hints separately from the completion badge. The optional workshop scratchpad keeps your working on screen while you compare steps. It clears when you leave that workshop. See the [coverage audit](studio/COVERAGE.md) for what still needs practice.
+## Bonus games
+
+Choose **Station map → Bonus games**. Every game is open from the start.
+
+| Game | What you do |
+|---|---|
+| The shunting yard | Switch tracks to load factors and multiples. |
+| Lantern patrol | Guide fireflies to the zeroes of a polynomial. |
+| Junction detective | Plot two lines and investigate where they meet. |
+| Fountain orchestra | Place bells where a jet of water reaches them. |
+| The duck’s express lift | Repair the floor log and find a skipped stop. |
+| The proof carriage | Put a mathematical argument together. |
+| The sign shop | Match and repair triangular signs. |
+| The star atlas | Trace a constellation on a coordinate grid. |
+| Signal school | Build the six trigonometric ratios. |
+| Skyline survey | Aim a camera and measure the gap between lunchboxes. |
+| The harbour crane | Route two tangent cables to a circular shore. |
+| Mooncake workshop | Glaze a segment and trace its boundary. |
+| Moon moulds | Carve a hollow, then paint the exposed surfaces. |
+| The delay bureau | Investigate a grouped timetable using three methods. |
+| Ticket mix-up | Decide which method to use when two stories share the same numbers. |
+
+In **Ticket mix-up**, four sets rotate on completion, and the game tracks first tries without hints separately from the completion badge. The optional workshop scratchpad keeps your working on screen while you compare steps. It clears when you leave that workshop. See the [coverage audit](studio/COVERAGE.md) for what still needs practice.
 
 ## Run locally
 

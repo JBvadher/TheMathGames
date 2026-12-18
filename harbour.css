@@ -1,0 +1,20 @@
+.hb{container-type:inline-size;text-align:center;line-height:1.36;font-size:16px}
+.hb h2{font-size:24px;color:var(--gold)}
+.hb-scale{margin:7px auto;color:var(--ice);font-size:15px}
+.hb-layout{display:grid;gap:14px;align-items:center}
+.hb svg{display:block;width:100%;max-width:440px;margin:auto}
+.hb-task{font-weight:850;font-size:17px;margin:6px auto 14px;max-width:45ch;scroll-margin:18px}
+.hb-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center}
+.hb-actions button{min-width:50px;padding:10px 15px;min-height:46px}
+.hb-actions [aria-pressed=true]{color:#10264c;background:var(--teal)}
+.hb-actions .textbtn{color:var(--gold)}
+.hb-status:not(:empty){background:#071c39;color:#d8ecff;margin:14px auto 0;padding:12px;border-radius:14px;max-width:45ch}
+.hb-explore{flex-basis:100%;color:var(--teal);font-weight:800}
+.hb-explore input{display:block;margin:auto;width:90%;max-width:325px;height:44px;accent-color:var(--gold)}
+.hb-cable{stroke-dasharray:170;animation:hb-unroll .4s ease-out}
+.hb-duck{animation:hb-paddle 1.7s ease-in-out 2 alternate}
+.hb-mark{cursor:pointer}
+@keyframes hb-unroll{from{stroke-dashoffset:170}to{stroke-dashoffset:0}}
+@keyframes hb-paddle{to{transform:translate(7px,-4px) rotate(7deg)}}
+@container(min-width:600px){.hb-layout{grid-template-columns:1.2fr 1fr;gap:18px}}
+@container(max-width:330px){.hb-actions{gap:8px}.hb-actions button{padding:9px 11px}}
