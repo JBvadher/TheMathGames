@@ -1,3 +1,5 @@
+import {testDialog} from './dialog.mjs'
+import {testOptional} from './optional.mjs'
 import {testInterlude} from './interlude.mjs'
 import {bonuses} from './bonuses.mjs'
 import {testComfort} from './comfort.mjs'
@@ -26,6 +28,8 @@ let browser
 try{
  const url='http://127.0.0.1:'+server.address().port+'/TheMathGames/'
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ await testDialog(browser,url)
+ await testOptional(browser,url)
  await testComfort(browser,url)
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
  page.setDefaultTimeout(15000)
@@ -33,11 +37,16 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
  page.on('request',r=>{if(!r.url().startsWith(url))errors.push('External request '+r.url())})
- const click=async(id)=>page.evaluate(op=>{
-  const b=document.querySelector('dialog[open] [data-do="'+op+'"]')||document.querySelector('[data-do="'+op+'"]')
-  if(!b||b.disabled)throw Error('Unavailable action '+op+' in '+document.body.dataset.view)
-  b.click()
- },id)
+ const click=async(id)=>{
+  await page.evaluate(op=>{
+   const b=document.querySelector('dialog[open] [data-do="'+op+'"]')||document.querySelector('[data-do="'+op+'"]')
+   if(!b||b.disabled)throw Error('Unavailable action '+op+' in '+document.body.dataset.view)
+   b.click()
+  },id)
+  if(/^(extra|side|inspect|again|film6)/.test(id)){
+   await page.waitForFunction(()=>!document.querySelector('#extra[aria-busy],#movie[aria-busy]'))
+  }
+ }
  const state=async view=>assert.equal(await page.getAttribute('body','data-view'),view)
  const fits=async context=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),context+' overflows')
  await page.goto(url)
@@ -175,6 +184,21 @@ try{
    const game=x.mount(div)
    const tag=[c,r,s].join('-')
    if(game.check().ok)bad.push('Initially solved '+tag)
+   if(c===4&&r===1){
+    const equation=x.task.match(/−\(x² − (\d+)x \+ (\d+)\)/)
+    if(!equation)bad.push('Missing height sign '+tag)
+    else{
+     const knob=div.querySelector('input[type=range]')
+     for(let t=0;t<=8;t++){
+      knob.value=t
+      knob.dispatchEvent(new Event('input'))
+      const shown=div.querySelector('.mx-info span').textContent
+      const expected=-(t*t-Number(equation[1])*t+Number(equation[2]))
+      if(shown!=='Height at '+t+'s · '+expected)bad.push('Height mismatch '+tag+' at '+t)
+     }
+    }
+   }
+   if(c===6&&r===0&&!x.task.includes('without turning'))bad.push('Missing orientation '+tag)
    game.solve()
    if(!game.check().ok||div.innerHTML.match(/NaN|undefined|Infinity/))bad.push('Cannot solve '+tag)
    if(div.scrollWidth>div.clientWidth+1)bad.push('Overflows '+tag)

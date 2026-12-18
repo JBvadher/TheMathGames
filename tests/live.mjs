@@ -26,9 +26,15 @@ try{
  for(const id of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]){
   await tap('extra'+id)
   await page.waitForSelector('#extra button')
+  assert.equal(await page.locator('#extra [data-do=retryExtra]').count(),0,'Could not load game '+id)
   await tap('return')
  }
  await tap('stations')
+ await tap('station6');await tap('round2')
+ await tap('hint');await page.locator('dialog [data-do=hint]').tap()
+ await tap('demo');await tap('check');await tap('film6')
+ await page.waitForSelector('#movie [data-transport]')
+ await page.keyboard.press('Escape');await tap('map')
  await tap('station14');await tap('round2')
  assert.match(await page.textContent('main'),/Roll for moonlight/i)
  assert.deepEqual(errors,[])

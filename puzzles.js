@@ -415,8 +415,8 @@ function catchSnack(k){
   const X=t=>28+t*58, h=t=>(t-p)*(q-t), Y=t=>111-12*h(t)
   return game({
     title:'A flying laddu',
-    task:`The curve shows a laddu’s height above the hatch. Mark both times x in seconds when ${poly(1,-sum,prod)} = 0.`,
-    hints:[`Try factor pairs of ${prod}. Which two numbers add up to ${sum}? Their product is positive and both times must be positive.`,
+    task:`The laddu’s height relative to the hatch is −(${poly(1,-sum,prod)}). Mark both times x in seconds when the height is zero.`,
+    hints:[`Multiplying both sides by −1 leaves zero unchanged. Which two factors of ${prod} add up to ${sum}?`,
       `${poly(1,-sum,prod)} = ${fact(p)}${fact(q)}. The laddu crosses the hatch when either bracket equals zero.`],
     lesson:`By the quadratic formula, x = (${sum} ± √(${sum*sum} − ${4*prod}))/2 = (${sum} ± ${q-p})/2. The two times are ${p} and ${q} seconds.`,
     controls:positionControls(0,8,p,q,['Earlier second','Later second']),
@@ -522,7 +522,7 @@ function scaleModel(k){
   }
   return game({
     title:'The scale model',
-    task:`Make the bridge support similar to a right triangle 3 m high and 4 m wide. The real height is ${height} m. Stretch its base to fit.`,
+    task:`Enlarge the triangular support without turning it. It starts 3 m high and 4 m wide. Set the new width for a height of ${height} m.`,
     hints:[`The height changed from 3 to ${height}. Find the scale factor by division.`,
       `${height} ÷ 3 = ${scale}. Scale the width by that same factor, so it becomes 4 × ${scale}.`],
     lesson:`The two legs are in the same ratio, ${height}/3 = ${width}/4, and both included angles are 90°. This is side-angle-side (SAS) similarity.`,

@@ -12,29 +12,29 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="puzzles.css">
   <link rel="stylesheet" href="sky.css">
-  <link rel="stylesheet" href="siding.css">
-  <link rel="stylesheet" href="starlight.css">
-  <link rel="stylesheet" href="proofs.css">
-  <link rel="stylesheet" href="sextant.css">
-  <link rel="stylesheet" href="ledger.css">
-  <link rel="stylesheet" href="junction.css">
-  <link rel="stylesheet" href="signs.css">
-  <link rel="stylesheet" href="inspector.css">
-  <link rel="stylesheet" href="fountain.css">
-  <link rel="stylesheet" href="lanterns.css">
-  <link rel="stylesheet" href="lift.css">
-  <link rel="stylesheet" href="survey.css">
-  <link rel="stylesheet" href="harbour.css">
-  <link rel="stylesheet" href="segments.css">
-  <link rel="stylesheet" href="foundry.css">
-  <link rel="stylesheet" href="booth.css">
-  <link rel="stylesheet" href="interlude.css">
 </head>
 <body>
   <div id="backdrop" aria-hidden="true"></div>
   <header></header>
-  <main id="game" tabindex="-1"><noscript>Please enable JavaScript to play Moonlight Express.</noscript></main>
+  <main id="game" tabindex="-1">
+    <section class="boarding">
+      <img src="assets/engine.svg" width="72" height="72" alt="">
+      <h1>Moonlight Express</h1>
+      <noscript>Please enable JavaScript to play.</noscript>
+      <p id="boardingStatus" role="status">Biscuit is warming up the engine…</p>
+      <a class="gold" href="./" hidden>Try again</a>
+    </section>
+  </main>
   <dialog id="pop" aria-labelledby="popTitle"></dialog>
-  <script type="module" src="game.js"></script>
+  <script>
+    function boardingDelay() {
+      const status = document.getElementById('boardingStatus')
+      if (!status) return
+      status.textContent = 'The train is delayed. Check your connection and try again.'
+      status.nextElementSibling.hidden = false
+    }
+    setTimeout(boardingDelay, 12000)
+  </script>
+  <script type="module" src="game.js" onerror="boardingDelay()"></script>
 </body>
 </html>

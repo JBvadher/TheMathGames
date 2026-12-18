@@ -59,6 +59,8 @@ npm test
 
 The first command independently recalculates generated answers from displayed inputs. The suite also uses Playwright with Chrome for a walkthrough and layout checks. The tests are software checks. They do not measure what a learner remembers. Recreate the original silent animated short with `node studio/film.mjs`.
 
+Run `node tests/startup.mjs` for three cold starts in Chrome at 320 px with simulated 90 ms latency and 240 KiB/s downloads. This local benchmark includes automated taps. Actual phones and connections will vary.
+
 ## Continue production
 
 Read [the master prompt](studio/MASTER_PROMPT.md), [curriculum](studio/CURRICULUM.md), [log](studio/LOG.md) and [interface](studio/CONTRACT.md). In an agent environment use the master prompt with a new explicitly authorized time window. Inspect the role queue with `node studio/crew.mjs next 4`. Run `node studio/crew.mjs status` for evidence counts and `node studio/crew.mjs list` for the entire register. The queue is local bookkeeping. It uses no model credentials and launches no background services. Scheduling and actual worker capacity belong to the host session.

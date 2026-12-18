@@ -4,43 +4,26 @@ import {workshops} from './workshop.js'
 import {travel} from './journey.js'
 import {avatar,nameOf,remark,welcome,seating,memories} from './passengers.js'
 import {notes} from './notebook.js'
-import {mount as yard} from './siding.js'
-import {mount as atlas} from './starlight.js'
-import {mount as junction} from './junction.js'
-import {mount as fountain} from './fountain.js'
-import {mount as inspector} from './inspector.js'
-import {mount as lanterns} from './lanterns.js'
-import {mount as lift} from './lift.js'
-import {mount as signs} from './signs.js'
-import {mount as proof} from './proofs.js'
-import {mount as harbour} from './harbour.js'
-import {mount as segments} from './segments.js'
-import {mount as foundry} from './foundry.js'
-import {mount as survey} from './survey.js'
-import {mount as signal} from './sextant.js'
-import {mount as bureau} from './ledger.js'
-import {mount as booth} from './booth.js'
-import {mount as interlude} from './interlude.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
- 16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',mount:inspector,badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
- 15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',mount:signs,badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
- 1:{name:'The shunting yard',description:'Switch tracks and collect cargo',mount:yard,badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
- 2:{name:'Lantern patrol',description:'Find the hidden stops along a glowing graph',mount:lanterns,badge:'Keeper of the fireflies',end:'Every firefly finds a seat. Biscuit switches off the carriage lights. Nobody notices.'},
- 3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',mount:junction,badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
- 4:{name:'Fountain orchestra',description:'Build a water arch and tune the bells',mount:fountain,badge:'Fountain conductor',end:'The duck awards you a golden baton. Biscuit asks if it comes in a waterproof case.'},
- 5:{name:'The duck’s express lift',description:'Fix a dodgy logbook and deliver chai between floors',mount:lift,badge:'Lift engineer',end:'The duck delivers the last cup of chai on foot. “Good news! I’ve invented a lift with no buttons.” Biscuit points to the sign. “Those are stairs.”'},
- 6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
- 7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
- 8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},
- 9:{name:'Skyline survey',description:'Aim the camera and stretch tape between the markers',mount:survey,badge:'Cloudpost surveyor',end:'The duck crosses the ribbon. Biscuit blows both whistles. “What race did I win?” asks the duck. “Lunch,” says Biscuit.'},
- 10:{name:'The harbour crane',description:'Route two cables to the shore of Mirror Lake',mount:harbour,badge:'Harbour engineer',end:'Two cables, one basket, dry sandwiches. The duck lifts the lid. “Who ordered soup?”'},
- 11:{name:'Mooncake workshop',description:'Cut a mooncake and fit icing around its edges',mount:segments,badge:'Mooncake artist',end:'Biscuit asks for the smaller piece. He means the smaller of the two cakes.'},
- 12:{name:'Moon moulds',description:'Shape a casting and paint every exposed face',mount:foundry,badge:'Master caster',end:'Biscuit leaves a perfect paw print in the casting. “Which surface is that?” asks the duck. “My signature.”'},
- 13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'},
- 14:{name:'Signal photo booth',description:'Snap every signal pair and test the duck’s odds',mount:booth,badge:'Night photographer',end:'Four perfect photos. The duck frames them all. Biscuit points out that the duck is in precisely none of them.'}
+ 16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',file:'inspector',badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
+ 15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',file:'signs',badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
+ 1:{name:'The shunting yard',description:'Switch tracks and collect cargo',file:'siding',badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
+ 2:{name:'Lantern patrol',description:'Find the hidden stops along a glowing graph',file:'lanterns',badge:'Keeper of the fireflies',end:'Every firefly finds a seat. Biscuit switches off the carriage lights. Nobody notices.'},
+ 3:{name:'Junction detective',description:'Plot two rails and rescue a delivery',file:'junction',badge:'Signal detective',end:'“Parcel delivered!” Biscuit unfolds the receipt. It’s a bill for six cups of chai and one extremely patient kettle.'},
+ 4:{name:'Fountain orchestra',description:'Build a water arch and tune the bells',file:'fountain',badge:'Fountain conductor',end:'The duck awards you a golden baton. Biscuit asks if it comes in a waterproof case.'},
+ 5:{name:'The duck’s express lift',description:'Fix a dodgy logbook and deliver chai between floors',file:'lift',badge:'Lift engineer',end:'The duck delivers the last cup of chai on foot. “Good news! I’ve invented a lift with no buttons.” Biscuit points to the sign. “Those are stairs.”'},
+ 6:{name:'The proof carriage',description:'Build a watertight argument',file:'proofs',badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
+ 7:{name:'The star atlas',description:'Trace constellations in the night sky',file:'starlight',badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
+ 8:{name:'Signal school',description:'Master the angles of a beam of light',file:'sextant',badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},
+ 9:{name:'Skyline survey',description:'Aim the camera and stretch tape between the markers',file:'survey',badge:'Cloudpost surveyor',end:'The duck crosses the ribbon. Biscuit blows both whistles. “What race did I win?” asks the duck. “Lunch,” says Biscuit.'},
+ 10:{name:'The harbour crane',description:'Route two cables to the shore of Mirror Lake',file:'harbour',badge:'Harbour engineer',end:'Two cables, one basket, dry sandwiches. The duck lifts the lid. “Who ordered soup?”'},
+ 11:{name:'Mooncake workshop',description:'Cut a mooncake and fit icing around its edges',file:'segments',badge:'Mooncake artist',end:'Biscuit asks for the smaller piece. He means the smaller of the two cakes.'},
+ 12:{name:'Moon moulds',description:'Shape a casting and paint every exposed face',file:'foundry',badge:'Master caster',end:'Biscuit leaves a perfect paw print in the casting. “Which surface is that?” asks the duck. “My signature.”'},
+ 13:{name:'The delay bureau',description:'Decode the station timetable',file:'ledger',badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'},
+ 14:{name:'Signal photo booth',description:'Snap every signal pair and test the duck’s odds',file:'booth',badge:'Night photographer',end:'Four perfect photos. The duck frames them all. Biscuit points out that the duck is in precisely none of them.'}
 }
 const $=s=>document.querySelector(s)
 const game=$('#game'), pop=$('#pop'), header=$('header')
@@ -75,7 +58,7 @@ function silence(){
  for(const osc of voices){try{osc.stop()}catch{}}
  voices.clear()
 }
-let stopFilm
+let stopFilm,interlude
 function releaseFilm(){stopFilm?.();stopFilm=undefined}
 function followMotion(){
  if(!reduced())return
@@ -120,13 +103,27 @@ function view(name,html){
 }
 function modal(title,html){
  releaseFilm()
- pop.innerHTML=circle('close','Close')+`<h2 id="popTitle">${title}</h2>${html}`
+ pop.innerHTML=circle('close','Close')+`<h2 id="popTitle" tabindex="-1">${title}</h2>${html}`
+ const heading=$('#popTitle'),copy=pop.querySelector('p')
+ if(copy){
+  copy.id||='popCopy'
+  heading.setAttribute('aria-describedby',copy.id)
+ }
  if(!pop.open)pop.showModal()
+ heading.focus({preventScroll:true})
  pop.scrollTop=0
 }
-function film6(){
- modal('The holiday stamp','<div id="movie"></div>')
- stopFilm=interlude($('#movie'),reduced())
+async function film6(){
+ modal('The holiday stamp','<div id="movie" aria-busy="true"><p role="status">Loading film…</p></div>')
+ const movie=$('#movie')
+ try{
+  interlude=await optionalScene('interlude')
+  if(!movie.isConnected||!pop.open)return
+  stopFilm=interlude(movie,reduced())
+ }catch{
+  if(!movie.isConnected||!pop.open)return
+  movie.innerHTML='<p role="status">The film didn’t load. You can still follow the story in the journal.</p>'+btn('film6','Try again','gold')
+ }finally{movie.removeAttribute('aria-busy')}
 }
 function settings(){
  modal('Settings',`
@@ -214,12 +211,57 @@ function map(bonus=false){
  for(const ch of Object.keys(extras))actions['extra'+ch]=()=>arcade(Number(ch),()=>map(true))
  actions.review=()=>play(list[0],true)
 }
-function arcade(ch,back=map){
+// Only fixed filenames from the game registry reach this loader. A rejected
+// module import can stay cached by the browser, so a retry needs a fresh URL.
+const scenes=new Map(),attempts=new Map()
+function optionalScene(file){
+ if(scenes.has(file))return scenes.get(file)
+ const attempt=attempts.get(file)||0
+ const suffix=attempt?'?retry='+attempt:''
+ const style=document.createElement('link')
+ style.rel='stylesheet';style.href='./'+file+'.css'+suffix
+ const ready=new Promise((resolve,reject)=>{
+  style.onload=resolve;style.onerror=reject
+  document.head.append(style)
+ })
+ let timer
+ const deadline=new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error('Download timed out')),20000)
+ })
+ const both=Promise.all([ready,import('./'+file+'.js'+suffix)])
+ const request=Promise.race([both,deadline])
+  .then(([,module])=>{
+   if(typeof module.mount!=='function')throw Error('Scene unavailable')
+   return module.mount
+  })
+  .catch(error=>{
+   style.remove();scenes.delete(file);attempts.set(file,attempt+1)
+   throw error
+  }).finally(()=>clearTimeout(timer))
+ scenes.set(file,request)
+ return request
+}
+async function arcade(ch,back=map){
  const extra=extras[ch]
  view('arcade',`<section class="panel arcade"><div class="railhead">${btn('return',icon('back')+' Back','textbtn')}${small('Bonus game')}</div>
- <h1>${extra.name}</h1><div id="extra"></div></section>`)
+ <h1>${extra.name}</h1><div id="extra" aria-busy="true"><p class="load-note" role="status">Loading the game…</p></div></section>`)
  actions.return=back
- cleanup=extra.mount($('#extra'),result=>{
+ const host=$('#extra')
+ let mount
+ try{
+  mount=await optionalScene(extra.file)
+ }catch{
+  if(!host.isConnected)return
+  host.removeAttribute('aria-busy')
+  host.innerHTML='<div class="load-note"><p role="status">This bonus game didn’t load. You can try again or go back and keep playing.</p>'+btn('retryExtra','Try again','gold')+'</div>'
+  actions.retryExtra=()=>arcade(ch,back)
+  return
+ }
+ // The player may have gone back, even to another copy of the same game.
+ if(!host.isConnected)return
+ host.replaceChildren()
+ host.removeAttribute('aria-busy')
+ cleanup=mount(host,result=>{
   if(ch===16){
    data.inspections++
    data.bestInspection=Math.max(data.bestInspection,result.solo)
@@ -339,7 +381,12 @@ function book(ch,back=map){
   q.choices.forEach((_,i)=>actions['opt'+i]=()=>{
    const b=$('[data-do=opt'+i+']')
    if(i!==q.answer){
-    b.disabled=true;$('#explain').textContent='Try another step. Use the information above.';return
+    b.disabled=true
+    $('#explain').textContent='Try another step. Use the information above.'
+    const choices=[...b.parentElement.querySelectorAll('button')]
+    const nextChoice=choices.slice(i+1).concat(choices.slice(0,i)).find(el=>!el.disabled)
+    nextChoice?.focus()
+    return
    }
    b.classList.add('right')
    document.querySelectorAll('.rows button').forEach(el=>el.disabled=true)

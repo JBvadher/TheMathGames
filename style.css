@@ -10,6 +10,9 @@ button:not(:disabled){transition:transform .18s,background-color .18s,box-shadow
 button:not(:disabled):active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #7ff7e4;outline-offset:4px}
 #game:focus{outline:none}
+.boarding{text-align:center;padding:20svh 16px 30px}
+.boarding p{margin:16px auto;max-width:32ch}
+.boarding [hidden]{display:none}
 h1,h2,p{margin:0}
 h1,h2{font:400 clamp(32px,4vw,46px)/1.07 var(--display);letter-spacing:-.018em;text-wrap:balance}
 h2{font-size:clamp(25px,3vw,32px)}
@@ -98,7 +101,7 @@ video::-webkit-media-controls-fullscreen-button{display:none}
 .moon{width:98px;aspect-ratio:1;border-radius:50%;margin:10px auto 36px;background:radial-gradient(circle at 69% 77%,#f3cb80 10%,transparent 11%),radial-gradient(circle at 19% 36%,#f3cb80 9%,transparent 10%),#ffedb5;box-shadow:0 0 50px #ffde72a6}
 dialog{width:min(92%,480px);color:var(--paper);padding:30px;max-height:92svh}
 dialog::backdrop{background:#010e29b3;backdrop-filter:blur(6px)}
-dialog h2{padding-right:42px;margin-bottom:18px}
+dialog h2{margin:0 50px 18px 0}
 dialog .round{position:absolute;top:16px;right:16px;min-height:42px;width:42px}
 dialog p,.workshop p{margin:16px 0;color:#d8eaff}
 .rows{display:grid;gap:12px;margin:16px 0}
@@ -265,3 +268,6 @@ dialog p,.workshop p{margin:16px 0;color:#d8eaff}
  .cabLine{font-size:15px;gap:9px;padding:10px}
  .cabReply{font-size:14px}
 }
+.load-note{text-align:center;color:var(--ice);padding:22px 10px}
+.load-note button{margin-top:20px}
+#popTitle:focus-visible{outline-offset:2px;border-radius:6px}
