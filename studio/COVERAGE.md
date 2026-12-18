@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**18 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Sixteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**19 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Seventeen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -21,7 +21,7 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Subskill | Evidence | What still needs work |
 |---|---|---|
 | Identify factors, use prime multiplicities and explain unique factorisation | **Bonus** yard job 1 checks divisibility. **Play** primeLock adjusts exponents. **Shown** its lesson states uniqueness up to order. | **Gap** Build the prime factorisation from a composite number and compare two different factor trees. |
-| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. **Bonus** Ticket mix-up pairs cutting fabric and synchronising music with the same two numbers. | Explain the method without a menu of choices. |
+| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. **Bonus** Ticket mix-up pairs cutting fabric and synchronising music with the same two numbers. **Bonus** [Duck’s silent disco](../disco.js) checks maximum square size, sticker count and the first joint flash, rejecting later coincidences. | Explain the method without a menu of choices. |
 | Irrationality of √2, √3 and √5 and simple consequences | **Guided** W01 builds a contradiction for √5 and extends it to 3 + 2√5. **Bonus** Proof carriage 1 and 4 require a contradiction for √2 and 2 + √3 using divisibility of squares. | Repeat on blank paper without statement tiles. |
 
 ### 02 · Polynomials
@@ -135,4 +135,4 @@ For **Basic practice**, start with a labelled diagram and small numbers, model o
 
 ### Verification and maintenance
 
-Run `node tests/math.mjs` for [independent arithmetic checks](../tests/math.mjs). The audit run passed 504 comparisons across 42 puzzle templates and 12 seed positions, including repeats. The same script checked the structure of 63 workshop steps. [Browser checks](../tests/check.mjs) cover navigation, assisted completions, notebook access and bonus paths. These checks cannot establish a learner’s retention, independent written fluency or likely examination result. At the next release, update the affected row only after identifying the actual player action, what is checked and what still requires a supplied explanation.
+Run `node tests/math.mjs` for [independent arithmetic checks](../tests/math.mjs). The audit run passed 504 comparisons across 42 puzzle templates and 12 seed positions, including repeats. The [Real Numbers tests](../tests/real-numbers.mjs) cover nine challenges and 208 feedback states. The maths script checked the structure of 63 workshop steps. [Browser checks](../tests/check.mjs) cover navigation, assisted completions, notebook access and bonus paths. These checks cannot establish a learner’s retention, independent written fluency or likely examination result. At the next release, update the affected row only after identifying the actual player action, what is checked and what still requires a supplied explanation.

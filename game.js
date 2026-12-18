@@ -12,6 +12,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 17:{chapter:1,featured:true,name:'Duck’s silent disco',description:'Cover a poster and sync two lights with the same numbers',file:'disco',badge:'Disco director',end:'Duck hands you a tiny gold record. Biscuit tries to eat it. “I was told there’d be a biscuit on the cover.”'},
  16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',file:'inspector',badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
  15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',file:'signs',badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
  1:{name:'The shunting yard',description:'Switch tracks and collect cargo',file:'siding',badge:'Master of the rails',end:'Biscuit pins a brass whistle to your coat. “Use it wisely. Especially at snack time.”'},
@@ -231,7 +232,7 @@ function map(bonus=false){
  ${!bonus&&[1,5,11,14].every(c=>count(data,c)>0)?btn('inspect',icon('star')+' Try mixed tickets','glass review'):''}
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
  <div class="routes">${btn('stations',icon('map')+' Stations','routeTab '+(!bonus?'chosen':''))}${btn('bonuses',icon('star')+' Bonus games · '+data.badges.length+'/'+Object.keys(extras).length,'routeTab '+(bonus?'chosen':''))}</div>
- <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
+ <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).sort(([,a],[,b])=>Number(!!b.featured)-Number(!!a.featured)).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
  <div class="stops" ${bonus?'hidden':''}>${stops.map(([name,topic],i)=>{
  const ch=i+1,n=count(data,ch)
  return btn('station'+ch,`<span class="stopnum">${n===3?icon('check'):pad(ch)}</span><span class="stationcopy"><b>${name}</b><span>${topic}</span></span><span class="beads" aria-hidden="true">${[0,1,2].map(r=>`<i class="${data.pages[i*3+r]?'lit':''}"></i>`).join('')}</span>`,'stop '+(n===3?'done':''),name+' · '+topic+' · '+n+' of 3 puzzles')
@@ -296,6 +297,7 @@ async function arcade(ch,back=map){
  host.replaceChildren()
  host.removeAttribute('aria-busy')
  cleanup=mount(host,result=>{
+  if(ch===17)data.discos++
   if(ch===16){
    data.inspections++
    data.bestInspection=Math.max(data.bestInspection,result.solo)
@@ -307,7 +309,10 @@ async function arcade(ch,back=map){
   ${ch===16?'<p>First try without a clue · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
   actions.return=back;actions.again=()=>arcade(ch,back)
- },data.inspections,tone)
+ },ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
+  panel.innerHTML=chat(...lines)+listen(file)
+  narrator.bind(panel.querySelector('[data-clip]'),file,data.sound&&!pop.open,data.slow)
+ })
 }
 function pocket(ch,back){
  const n=notes[ch-1]
@@ -431,6 +436,7 @@ function play(id,review=false,previous=null){
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair nextSteps">${btn('forward',label+icon('next'),'gold')}
   ${btn('practice',icon('reset')+' Try another · '+nextRound.label,'glass')}</div>
+  ${id===0||id===1?btn('side17',icon('star')+' Play Duck’s silent disco','textbtn bonuslink'):''}
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}

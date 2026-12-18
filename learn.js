@@ -1,3 +1,4 @@
+import {checks} from './checks.js'
 import {mastery} from './mastery.js'
 import {foundations} from './foundations.js'
 import {mountModel} from './models.js'
@@ -20,6 +21,26 @@ const duck=`<svg class="quizDuck" aria-hidden="true" viewBox="0 0 84 80">
  <g class="shades" fill="#081938" stroke="#081938" stroke-width="3"><path d="M18 29h54M29 29q3 20 17 8l2-8m7 0q4 20 14 4v-4"/>
  <path stroke="#93dfed" d="m36 34 3-3m21 3 3-3"/></g></svg>`
 
+// Give a different next move for each distractor. The question object is
+// shared with chapter mixes, so the nudge follows it there as well.
+const nudges=new Map([
+ [checks[0],['More bags than badges? Put at least one badge in each bag.', 'One bag works. Try splitting it into two equal piles, then try again.']],
+ [checks[1],['Four minutes is too soon for even one spray. Count forwards by eights.', 'Both happen at minute 96. Look for an earlier meeting.']],
+ [checks[2],['That block has 36 dots. It needs to fit inside the shorter strip.', 'A block of 12 leaves six dots on the 18-dot strip. Check which prime you copied twice.']],
+ [mastery[0][0],['Three seconds fits. Can you join pairs of those clips without leaving any out?', 'A 72-second clip is longer than either loop. We need a length that fits inside both.']],
+ [mastery[0][1],['18 cm is the side of one square. Count the stars in one row, then count the rows.', 'Adding rows and columns misses some squares. How many stars are in two rows of three?']],
+ [mastery[0][2],['Seven fits both piles after the leftovers. Try joining two bags of each colour.', 'Two works. Do the remaining bag counts, 21 and 28, share a factor?']],
+ [mastery[1][0],['On beat 2 neither drummer has played a second hit. Count up in sixes.', 'They do play together then. Did they also meet halfway there?']],
+ [mastery[1][1],['Did you count the attack already happening? Start with the next one.', 'The attacks keep repeating. Add the same interval until you pass minute 100.']],
+ [mastery[1][2],['The cat started two seconds late. Does 24 minus that delay divide evenly by 8?', 'The cat meows at 10, but 10 is between beats 6 and 12. Try the next meow.']],
+ [mastery[2][0],['200 is bigger than both passwords. Look for powers they can both spare.', 'Both have a 5. Is there a 2 in each password too?']],
+ [mastery[2][1],['18 divides both numbers. The lock wants a number both can divide into.', '720 is divisible by both. Does half of it work too?']],
+ [mastery[2][2],['That matches the product. Now check whether 12 divides 72 exactly.', '144 gives the right LCM. What is the greatest factor it shares with 12?']],
+ [mastery[4][0],['7 + (−2) gives positive 5. Flip the signs and check both clues.', 'The sum works! Two negatives multiply to a positive. We need opposite signs.']],
+ [mastery[4][1],['The leading coefficient is 2. Divide 7 by 2 before subtracting the known zero.', 'The product is 3 divided by 2. Can 3 times 1 give that?']],
+ [mastery[4][2],['Each square is positive and one zero is already 1. Add the other square too.', 'Squaring the sum counts an extra 2pq. Remember that pq is negative.']]
+])
+
 export function quiz(el,{label,item,payoff},onSolve){
  const [prompt,right,a,b,why]=item
  el.innerHTML=`<div class="quizHeading">${duck}<div><strong>${label}</strong><span>Duck’s challenge</span></div></div>
@@ -39,11 +60,23 @@ export function quiz(el,{label,item,payoff},onSolve){
   answers.append(button)
   button.onclick=()=>{
    const correct=answer===right
-   button.setAttribute('aria-pressed','true')
+   button.setAttribute('aria-label',answer+(correct?' · correct':' · try again'))
    button.classList.add(correct?'hit':'miss')
    button.disabled=true
    const reply=correct?(missed?'Got it on the rebound!':'Nailed it!'):'One more go?'
-   reason.textContent=reply+' '+why
+   if(correct||missed)reason.textContent=reply+' '+why
+   else{
+    const hint=document.createElement('details')
+    const summary=document.createElement('summary')
+    summary.textContent='Explain the answer'
+    hint.append(summary,why)
+    const nudge=nudges.get(item)?.[answer===a?0:1]
+    reason.replaceChildren(reply+' '+(nudge||'Try another choice or open the explanation.'),hint)
+    if(item===mastery[0][1]){
+     hint.insertAdjacentHTML('beforebegin','<div class="tileHint" role="img" aria-label="Two rows of three square stickers. Each side measures 18 centimetres.">'+
+      '<span aria-hidden="true">★</span>'.repeat(6)+'</div>')
+    }
+   }
    if(correct){
     if(payoff){
      const ending=document.createElement('p')
@@ -80,7 +113,7 @@ export function tutor(id,puzzle,step,{modal,listen,worked,bind}){
  for(const next of panel.querySelectorAll('[data-step]')){
   next.onclick=()=>tutor(id,puzzle,Number(next.dataset.step),{modal,listen,worked,bind})
  }
- if(step===2)quiz(panel.querySelector('.duckQuiz'),{label:'Quick check',item:mastery[id][0]})
+ if(step===2)quiz(panel.querySelector('.duckQuiz'),{label:'Quick check',item:checks[id]})
  else if(step===(id===4?1:0))mountModel(panel.querySelector('.model'),id,puzzle)
  bind(panel.querySelector('[data-clip]'),file)
 }

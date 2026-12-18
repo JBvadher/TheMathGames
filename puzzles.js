@@ -130,13 +130,14 @@ function splitCargo(k) {
     draw(c){
       const width=Math.min(147,494/c), left=(520-width*c)/2
       const spare=a%c+b%c
+      const count=(n,item)=>n+' '+item+(n===1?'':'s')
       return [hills+line(0,150,520,150,'#7f9db1',5)+times(22,i=>rect(i*25,153,16,6,2,'#8b6243'))+
         line(left+10,122,510-left,122,deep,9)+
         group(times(c,i=>carriage(left+width*i+3,width-6,Math.floor(a/c),Math.floor(b/c))),'mx-arrive')+
         at(128,25,laddu,1.35)+text(148,32,`${a} laddus`,gold,21,'start')+
         at(282,25,bottle,1.25)+text(302,32,`${b} bottles`,ice,21,'start'),
-        status(`Each · ${Math.floor(a/c)} laddus + ${Math.floor(b/c)} bottles`),
-        status(spare?`Left over · ${a%c} laddus, ${b%c} bottles`:'Nothing left over',spare?coral:mint)]
+        status(`Each · ${count(Math.floor(a/c),'laddu')} + ${count(Math.floor(b/c),'bottle')}`),
+        status(spare?`Left over · ${count(a%c,'laddu')}, ${count(b%c,'bottle')}`:'Nothing left over',spare?coral:mint)]
     },
     diagnose(c){
       if (!(a%c+b%c)) return 'A fair split! Can you use even more carriages and still leave nothing behind?'

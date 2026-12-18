@@ -63,3 +63,13 @@ All 42 puzzles gained a short cue, a three-part narrated explanation and a quick
 Chrome and WebKit passed the 42 tutoring routes, 126 challenges, chapter mixes and save reload at 320 px. The signed-pair test checked 484 combinations. A separate Chrome sweep tested 6,663 control states for answer acceptance and feedback integrity, including 6,495 incorrect attempts. This samples the dice grid and does not establish that every hint is pedagogically sound. All 223 audio files decoded. Spot listening covered the signed example and the silent disco. Pixel 7 and iPhone 13 emulations passed the audio and mobile walkthroughs. No physical phones or learning outcomes were tested.
 
 Next, vary the quick check and make a wrong choice lead to a different demonstration. Build the sticker area model and add an independent check for units. Continue beyond the four interactive models and two practice stories. The 100 additional briefs rotate through small teams using the evidence register.
+
+## Duck’s silent disco
+
+Reproduced the repeated DJ clip question on the live tutor and first replay, plus the singular unit error at seven carriages. The 42 tutor checks now have their own questions. The first miss gives a chance to revise and an immediate option to see the reasoning. The Real Numbers challenges and the three missing-pair challenges give specific prompts for each wrong choice. A small grid separates sticker side length from the number of stickers.
+
+The seventeenth bonus game uses the same two numbers for a poster and two lights. The player first fits squares, then counts them and turns two decks to find a simultaneous flash. This lets the student see uncovered strips and overshoot a valid meeting. A second multiple-choice task alone would hide both of those mistakes. The reveal compares the two calculations. A review caught an unavailable move in an early hint, and the count step gained its own dialogue after checking the first mobile screenshots.
+
+Chrome and WebKit walked all four sets, checked 90 sticker positions, counted the squares, rejected the second coincidence and verified badge persistence. All 208 Real Numbers control states and nine challenge keys passed independent checks. The 42 tutor paths and 126 practice tasks passed at 320 px. Both phone simulations played the four new recordings, and all 227 audio files decoded. Physical phones, classroom transfer and retention remain unverified.
+
+Next, try an offset beat where the first shared hit differs from the interval between hits. Compare the resulting hints with the solved 18-second cat problem. Extend the choice-specific feedback to neighbouring polynomial skills.

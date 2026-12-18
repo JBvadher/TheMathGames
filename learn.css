@@ -34,3 +34,6 @@
  .tutor nav button{font-size:14px}
 }
 .reason p{margin-top:10px;color:var(--paper)}
+.reason summary{cursor:pointer;color:var(--teal);font-weight:900;line-height:1.35;padding:12px 0;min-height:44px}
+.tileHint{display:grid;grid-template-columns:repeat(3,38px);justify-content:center;margin:10px 0 0}
+.tileHint span{display:grid;place-items:center;height:38px;color:var(--gold);background:#7941b9;border:1px solid #e6acff;border-radius:5px}

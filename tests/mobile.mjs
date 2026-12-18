@@ -61,7 +61,7 @@ async function mobile(engine,model){
   assert.match(await p.innerText('#pop .lesson'),/HCF\(8, 12\) = 4/)
   await p.locator('.tutor nav [data-step="2"]').tap();await playing('deeper-0')
   await snap('deeper')
-  await p.locator('#pop .answers button').getByText('6 s',{exact:true}).tap()
+  await p.locator('#pop .answers button').getByText('4 bags',{exact:true}).tap()
   await tap('close')
   await p.waitForFunction(()=>window.narration.paused)
   await tap('listen');await playing('story-0')
@@ -97,11 +97,29 @@ async function mobile(engine,model){
    await tap('hint');await tap('demo');await tap('check');await playing('maths-41')
    await tap('map');assert.ok(await paused())
    await tap('bonuses')
-   for(let i=1;i<=16;i++){
+   for(let i=1;i<=17;i++){
     await tap('extra'+i)
     await p.locator('#extra button').first().waitFor()
     assert.equal(await p.locator('[data-do=retryExtra]').count(),0)
     await fits('Bonus '+i)
+    if(i===17){
+     const dj=id=>p.locator('[data-dj="'+id+'"]').tap()
+     await playing('disco-0')
+     await snap('disco-start')
+     await dj('cover')
+     assert.match(await p.innerText('.djNote'),/uncovered/)
+     await dj('less')
+     assert.equal(await p.innerText('.djNote'),'')
+     await dj('cover');await playing('disco-1');await dj('count18')
+     await snap('stickers')
+     await dj('count6');await playing('disco-2')
+     await dj('next0');await dj('next1');await dj('next1')
+     await snap('turntables')
+     await dj('sync');await playing('disco-3')
+     await snap('reveal')
+     await dj('finish')
+     assert.match(await p.innerText('main'),/Disco director/)
+    }
     await tap('return')
    }
   }

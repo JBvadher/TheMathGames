@@ -2,7 +2,7 @@
 
 Biscuit uses `am_fenrir`. Mira, the guide and narrator, uses `af_heart`. Both are synthetic English voices from [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M), whose model card lists Apache 2.0 for the weights. We used the [Kokoro ONNX v1.0 release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) for local generation. Only the finished audio ships to players. No recorded student audio, microphone permission, voice cloning, API keys or speech service are involved.
 
-The [original script](../narration.js) has three parts per puzzle. Biscuit delivers a line from [the story](../story.js) and Mira responds with the goal. An optional tip suggests a way to explore. After a solve, Biscuit asks about the result and Mira explains the idea. She also reads the next story clue when one is earned. The exact calculation appears automatically in three steps. Practice rounds rotate through five short opening conversations. The prologue and finale have their own recordings. The 16 bonus games, journal, workshops and optional film remain text-led.
+The [original script](../narration.js) has three parts per puzzle. Biscuit delivers a line from [the story](../story.js) and Mira responds with the goal. An optional tip suggests a way to explore. After a solve, Biscuit asks about the result and Mira explains the idea. She also reads the next story clue when one is earned. The exact calculation appears automatically in three steps. Practice rounds rotate through five short opening conversations. The prologue and finale have their own recordings. Four [silent disco exchanges](../discoLines.js) cover the poster, the count, the lights and the reveal. The other 16 bonus games, journal, workshops and optional film remain text-led.
 
 The [extra lessons](../foundations.js) use Mira’s voice for a separate example, a common stumbling block and a deeper insight. The middle tab reuses the guide clip. The exact steps and Duck’s challenges are written. In two practice routes, Biscuit and Mira also introduce the silent disco or the vault over three rounds.
 
@@ -19,4 +19,4 @@ uv pip install --python .tmp/speech/.venv/bin/python kokoro-onnx==0.6.1 lameenc=
 node tests/audio.mjs
 ```
 
-Append individual names such as `guide-0 maths-12` to the Python command to replace only those clips. Puzzle numbers begin at zero. Check pronunciation after any change. The decoder test verifies that all 223 recordings contain an audible signal and have reasonable durations. It cannot evaluate the words or teaching quality.
+Append individual names such as `guide-0 maths-12` to the Python command to replace only those clips. Puzzle numbers begin at zero. Check pronunciation after any change. The decoder test verifies that all 227 recordings contain an audible signal and have reasonable durations. It cannot evaluate the words or teaching quality.
