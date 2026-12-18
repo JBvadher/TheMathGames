@@ -1,3 +1,4 @@
+import {testPractice} from './practice.mjs'
 import {testDialog} from './dialog.mjs'
 import {testOptional} from './optional.mjs'
 import {testInterlude} from './interlude.mjs'
@@ -32,6 +33,7 @@ try{
  await testDialog(browser,url)
  await testOptional(browser,url)
  await testComfort(browser,url)
+ await testPractice(browser,url)
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
  page.setDefaultTimeout(15000)
  const errors=[]
@@ -89,7 +91,7 @@ try{
   await click('hint');await click('hint');await click('demo')
   await click('check');await state('win')
   assert.equal(await page.getAttribute('.voiceBox','data-clip'),'maths-'+id)
-  await page.locator('.workingMath summary').evaluate(el=>el.click())
+  assert.equal(await page.locator('.lesson li').count(),3)
   assert.ok(await page.locator('.lesson').isVisible())
   await fits('Maths '+id)
   if(id%3===2){
@@ -200,6 +202,8 @@ try{
    const game=x.mount(div)
    const tag=[c,r,s].join('-')
    if(game.check().ok)bad.push('Initially solved '+tag)
+   const next=modules[Number(c>7)].make(c,r,s+1)
+   if(x.task===next.task||x.lesson===next.lesson)bad.push('Identical practice round '+tag)
    if(c===4&&r===1){
     const equation=x.task.match(/−\(x² − (\d+)x \+ (\d+)\)/)
     if(!equation)bad.push('Missing height sign '+tag)

@@ -13,9 +13,9 @@ model = Path(sys.argv[1])
 out = root / 'assets' / 'voice'
 out.mkdir(exist_ok=True)
 script = """
-import {tracks,opening} from './narration.js'
+import {tracks,opening,practiceChats} from './narration.js'
 import {stops,ending} from './story.js'
-console.log(JSON.stringify({tracks,opening,stops,ending}))
+console.log(JSON.stringify({tracks,opening,practiceChats,stops,ending}))
 """
 book = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=root))
 options = ort.SessionOptions()
@@ -48,11 +48,13 @@ def render(name, *lines):
 
 render('intro', (guide, book['opening']))
 render('ending', (guide, book['ending']))
-for i, (goal, tip, maths) in enumerate(book['tracks']):
+for i, (line, reply) in enumerate(book['practiceChats']):
+    render(f'practice-{i}', (biscuit, line), (guide, reply))
+for i, (goal, tip, maths, question) in enumerate(book['tracks']):
     stop = book['stops'][i // 3]
-    render(f'story-{i}', (biscuit, stop[2 + i % 3]), (biscuit, goal))
+    render(f'story-{i}', (biscuit, stop[2 + i % 3]), (guide, goal))
     render(f'guide-{i}', (guide, tip))
-    result = [(guide, maths)]
+    result = [(biscuit, question), (guide, maths)]
     if i % 3 == 2:
         result.append((guide, stop[5]))
     render(f'maths-{i}', *result)

@@ -6,9 +6,11 @@ Luna has taken the night off. Biscuit, the cat conductor, needs a co-driver. Pac
 
 ## How to play
 
-Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. The game tracks whether you’ve finished each puzzle without opening Hint or How to solve. The map offers optional reviews when due.
+Choose **Start adventure**. Use the sliders, arrow keys, plus and minus buttons or the handles on interactive diagrams. Try **Check** whenever you want. **Hint** gives a clue, then a worked nudge, then a demonstration. There are no lives or time limits. The station map lets you visit any chapter, replay a puzzle with different values and try an optional exam workshop. The game tracks whether you’ve finished each puzzle without opening Hint, How to solve or the previous example. The map offers optional reviews when due.
 
-Tap **Listen** to hear Biscuit introduce the problem. **How to solve** gives you a short, spoken guide when sound is on. After you finish, the narrator explains the idea in everyday English. Open **See the maths** to connect it to the exact numbers you played with. Use the speaker to mute the game or **Settings → Voice speed** for slower speech. All 42 story puzzles have [two free, pre-recorded synthetic voices](studio/VOICES.md). You can play silently using the same text.
+Tap **Listen** to hear Biscuit and Mira talk through the problem. **How to solve** gives you a short, spoken guide when sound is on. After you finish, Biscuit asks a question and Mira explains the idea. Three worked steps appear automatically using your puzzle’s numbers. Use the speaker to mute the game or **Settings → Voice speed** for slower speech. All 42 story puzzles have [two free, pre-recorded synthetic voices](studio/VOICES.md). You can play silently using the same text.
+
+Choose **Try another** after any story puzzle to practise the same skill with a different task. **Review last solution** lets you compare the previous example without losing your current attempt. It counts as help. Extra practice keeps your scheduled review time and your place in the story. Each puzzle cycles through three or four versions.
 
 After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
 
@@ -63,7 +65,7 @@ The first command independently recalculates generated answers from displayed in
 
 Run `node tests/startup.mjs` for three cold starts in Chrome at 320 px with simulated 90 ms latency and 240 KiB/s downloads. This local benchmark includes automated taps. Actual phones and connections will vary.
 
-For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 128 clips.
+For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 133 clips.
 
 ```sh
 npx playwright install webkit

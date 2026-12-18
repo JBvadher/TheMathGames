@@ -4,7 +4,7 @@ import {workshops} from './workshop.js'
 import {travel} from './journey.js'
 import {avatar,nameOf,remark,welcome,seating,memories} from './passengers.js'
 import {notes} from './notebook.js'
-import {opening,tracks} from './narration.js'
+import {opening,tracks,practiceChats} from './narration.js'
 import {voicePlayer} from './voice.js'
 import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
@@ -50,7 +50,9 @@ const circle=(id,desc,symbol=id)=>btn(id,icon(symbol),'round',desc)
 const pad=n=>String(n).padStart(2,'0')
 const chapters=()=>stops.filter((_,i)=>count(data,i+1)===3).length
 const portrait='<span class="portrait" aria-hidden="true"></span>'
-const quote=line=>`<div class="quote">${portrait}<div><strong>Biscuit</strong> ${line}</div></div>`
+const chat=(biscuit,mira)=>`<div class="quote">${portrait}<div><div><strong>Biscuit</strong> ${biscuit}</div><div class="reply"><strong>Mira</strong> ${mira}</div></div></div>`
+const worked=puzzle=>`<section class="workingMath"><h2>${puzzle.title}</h2>
+ <ol class="lesson">${puzzle.lesson.split('\n').map(step=>'<li>'+step+'</li>').join('')}</ol></section>`
 const small=(label)=>`<div class="caps">${label}</div>`
 let data=load(Object.keys(extras).map(Number)),persist=true,mode='',actions={},audio,cleanup
 const motionQuery='(prefers-reduced-motion: reduce)'
@@ -321,16 +323,19 @@ function station(ch){
  actions.notes=()=>pocket(ch,()=>station(ch))
  modal(name,`<p>${topic}</p><div class="rows">${opts}${btn('notes','Pocket notebook '+icon('book'))}${btn('workshop','Exam workshop '+icon(data.books.includes(ch)?'check':'book'))}${games?small('Bonus games')+games:''}</div>`)
 }
-function play(id,review=false){
+function play(id,review=false,previous=null){
  const ch=Math.floor(id/3)+1,r=id%3,[name,topic,...lines]=stops[ch-1],puzzle=activity(id)
- data.last=id;data.intro=true;store()
+ const chatIndex=previous?(id+data.pages[id].plays-1)%practiceChats.length:0
+ const introClip=previous?'practice-'+chatIndex:'story-'+id
+ if(!previous){data.last=id;data.intro=true;store()}
  view('play',`<section class="panel puzzle">
- <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${review?'Recall':(r+1)+' / 3'}</span></div>
- ${quote(lines[r]+' '+tracks[id][0])}
- ${listen('story-'+id,true)}
- <div id="voiceTip" hidden><strong>Try this</strong> ${tracks[id][1]}</div>
+ <div class="railhead">${btn('map',icon('map')+pad(ch)+' · '+name,'textbtn')}<span>${previous?'Practice':review?'Recall':(r+1)+' / 3'}</span></div>
+ ${previous?chat(...practiceChats[chatIndex]):chat(lines[r],tracks[id][0])}
+ ${listen(introClip,true)}
+ <div id="voiceTip" hidden><strong>Mira</strong> ${tracks[id][1]}</div>
  <div class="problem">${small(topic)}<h1>${puzzle.title}</h1><p>${puzzle.task}</p></div>
  <div id="stage"></div>
+ ${previous?btn('previous',icon('book')+' Review last solution','textbtn previous'):''}
  <div id="feedback" role="status"></div>
  <div class="bar">${circle('reset','Reset puzzle')}${btn('hint',icon('hint')+' Hint','glass')}${btn('check','Check '+icon('check'),'gold')}</div>
  </section>`)
@@ -340,6 +345,10 @@ function play(id,review=false){
    box.textContent=line
    if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'center'})
  }
+ if(previous)actions.previous=()=>{
+  assisted=true
+  modal('Last solution',worked(previous)+btn('close','Back to practice','gold'))
+ }
  actions.guide=()=>{
   const tip=$('#voiceTip'),button=$('[data-do=guide]')
   tip.hidden=!tip.hidden
@@ -347,7 +356,7 @@ function play(id,review=false){
   button.setAttribute('aria-expanded',String(!tip.hidden))
   button.textContent=tip.hidden?'How to solve':'Back to story'
   const player=$('[data-clip]')
-  player.dataset.clip=(tip.hidden?'story-':'guide-')+id
+  player.dataset.clip=tip.hidden?introClip:'guide-'+id
   narrator.bind(player,player.dataset.clip,data.sound,data.slow)
   if(!tip.hidden&&tip.getBoundingClientRect().bottom>innerHeight)tip.scrollIntoView({block:'center'})
  }
@@ -357,12 +366,22 @@ function play(id,review=false){
   actions.notes=()=>pocket(ch,()=>pop.close())
   modal('A clue from Biscuit',`<p>${puzzle.hints[level-1]}</p><div class="pair">${btn('close','Try it','gold')}${level===1?btn('hint','Another clue'):btn('demo','Show me')}</div><div>${btn('notes',icon('book')+' Pocket notebook','textbtn')}</div>`)
  }
- actions.demo=()=>{pop.close();instance.solve();tell(puzzle.lesson+' Press Check to finish with help.',true)}
+ actions.demo=()=>{pop.close();instance.solve();tell('Mira set the controls for you. Press Check to walk through the maths together.',true)}
  actions.check=()=>{
    if(finished)return
    const result=instance.check()
    if(!result.ok){tell(result.feedback);tone([330,294]);return}
-   finished=true;mark(data,id,assisted);data.last=next(data,id+1)??id;store()
+   finished=true
+   // Extra attempts rotate the values without counting as delayed recall.
+   if(previous){
+    const record=data.pages[id]
+    record.plays++
+    if(!assisted){record.solo=true;record.rank=Math.max(1,record.rank)}
+   }else{
+    mark(data,id,assisted)
+    data.last=next(data,id+1)??id
+   }
+   store()
    tone([523,659,784,1047]);win()
  }
  function win(){
@@ -372,23 +391,23 @@ function play(id,review=false){
   view('win',`<section class="panel payoff">
   ${end?travel(ch,avatar(data.buddy)):'<div class="medal">'+icon('star')+'</div>'}
   ${small(assisted?'Solved with help':'Solved without a hint')}
-  <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
-  <p class="simpleMath">${tracks[id][2]}</p>
+  <h1>${previous?'Practice complete!':end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
+  ${chat(tracks[id][3],tracks[id][2])}
   ${listen('maths-'+id)}
-  <details class="workingMath"><summary>See the maths</summary><p class="lesson">${puzzle.lesson}</p></details>
+  ${worked(puzzle)}
+  ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
+  <div class="pair nextSteps">${btn('forward',label+icon('next'),'gold')}
+  ${btn('practice',icon('reset')+' Try another','glass','Try another puzzle like this')}</div>
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
-  ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
-  <div class="pair">${btn('forward',label+icon('next'),'gold')}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
-  ${assisted?btn('again','Try without hints','glass'):''}</div>
   ${end?sideTrips.map(id=>btn('side'+id,icon('star')+' Bonus game · '+extras[id].name,'textbtn bonuslink')).join(''):''}
   </section>`)
   if(id===0&&!review)seatControls()
   actions.forward=()=>review?(more.length?play(more[0],true):map()):complete?finale():id===41?map():play(id+1)
   for(const trip of sideTrips)actions['side'+trip]=()=>arcade(Number(trip),win)
   actions.workshop=()=>book(ch,win)
-  actions.again=()=>play(id,review)
+  actions.practice=()=>play(id,review,puzzle)
  }
 }
 function book(ch,back=map){

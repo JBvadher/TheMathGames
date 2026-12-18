@@ -283,13 +283,32 @@ dialog p,.workshop p{margin:16px 0;color:#d8eaff}
 .puzzle .voiceBox~.problem{margin-top:9px}
 #voiceTip{background:#083646;border-left:3px solid var(--teal);margin-top:8px;padding:10px 14px;border-radius:4px 15px 15px 4px;line-height:1.36}
 #voiceTip strong{color:var(--teal);margin-right:5px}
-.workingMath{border-radius:16px;background:#061a37a6;padding:0 12px;margin:14px auto}
-.workingMath summary{padding:13px 0;cursor:pointer;color:var(--gold);font-weight:900}
-.workingMath .lesson{margin:0 auto;padding-bottom:15px;overflow-wrap:anywhere}
+.quote{text-align:left}
+.quote .reply{margin-top:6px}
+.quote .reply strong{color:var(--teal)}
+[data-view=win] .panel{margin-top:0;padding:22px}
+[data-view=win] .medal{height:48px;width:48px;font-size:21px;margin-bottom:10px}
+[data-view=win] .quote{margin:14px 0 10px}
+.workingMath{border:1px solid #6195cc63;border-radius:18px;background:#061a37a6;padding:16px 19px;margin:14px 0;text-align:left}
+.workingMath h2{color:var(--gold);font-size:23px}
+.workingMath .lesson{display:grid;gap:11px;list-style:none;counter-reset:maths;margin:14px 0 0;padding:0;color:#e6f2ff;overflow-wrap:anywhere}
+.lesson li{position:relative;padding-left:36px;counter-increment:maths}
+.lesson li:before{content:counter(maths);position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;font-size:14px;width:25px;height:25px;color:var(--sky);background:#133864;font-weight:1000}
+.lesson li:last-child{color:var(--teal);font-weight:800}
+.lesson li:last-child:before{color:#052640;background:var(--teal)}
+.nextSteps{display:flex;margin:15px auto;gap:10px}
+.nextSteps button{flex:1 1 180px}
+.previous{display:flex;margin:10px auto 0}
+#feedback{white-space:pre-line}
 .payoff .voiceBox{margin-bottom:14px}
 @media(max-width:420px){
  .voiceRow{gap:4px}
  .voiceControl,.voiceGuide{font-size:15px;padding:0 8px}
  #voiceTip{font-size:15px}
- .payoff .simpleMath,.payoff .lesson{font-size:17px}
+ [data-view=win] .panel{padding:14px 12px}
+ .workingMath{padding:14px 12px}
+ .workingMath .lesson{font-size:15px;line-height:1.42}
+ .lesson li{padding-left:31px}
+ .nextSteps button{font-size:15px;gap:5px;flex-basis:135px;padding:9px 8px}
+ .nextSteps{gap:7px}
 }

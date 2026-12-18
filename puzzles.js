@@ -123,7 +123,7 @@ function splitCargo(k) {
     task:`Split ${a} laddus and ${b} milk bottles across as many carriages as possible. Give each carriage the same load with nothing left over.`,
     hints:['Move the slider. A spare laddu or bottle means the carriage count does not divide both totals.',
       `${a} = 2 × ${n} and ${b} = 3 × ${n}. Try ${n} carriages. Can 2 and 3 be divided into any smaller identical loads?`],
-    lesson:`Each of ${n} carriages gets 2 laddus and 3 bottles. Since 2 and 3 share no factor above 1, the highest common factor (HCF) of ${a} and ${b} is ${n}.`,
+    lesson:`Split the sweets. ${a} ÷ ${n} = 2 laddus each.\nSplit the milk. ${b} ÷ ${n} = 3 bottles each.\n2 and 3 share only 1 as a factor. So ${n} is the most carriages we can fill. HCF(${a}, ${b}) = ${n}.`,
     controls:[control('Carriages',1,8,n===3?2:3,n)],
     move(x,y,v,set){set(0,1+7*(x-30)/460)},
     draw(c){
@@ -152,7 +152,7 @@ function signalSync(k) {
     task:`Two signals flash together now. Gold flashes every ${a} minutes and green every ${b}. Set the clock to their first shared flash after now.`,
     hints:[`Tap along the timeline. Look for two lights directly above one another after minute 0.`,
       `Multiples of ${a} begin ${Array.from({length:n/a},(_,i)=>(i+1)*a).join(', ')}. Which is the first multiple of ${b} too?`],
-    lesson:`The least common multiple (LCM) of ${a} and ${b} is ${n}. After ${n/a} gold intervals and ${n/b} green intervals, both clocks line up again.`,
+    lesson:`Gold flashes every ${a} min. Its times are ${Array.from({length:n/a},(_,i)=>(i+1)*a).join(", ")}.\nGreen flashes every ${b} min. Its times are ${Array.from({length:n/b},(_,i)=>(i+1)*b).join(", ")}.\nFirst match after zero? Minute ${n}. So LCM(${a}, ${b}) = ${n}.`,
     controls:[control('Minutes',1,24,a,n)],
     move(x,y,v,set){set(0,(x-62)/18)},
     draw(t){
@@ -183,7 +183,7 @@ function primeLock(k) {
     task:`The lock needs the largest gear size dividing both ${a} and ${b}. Turn the dials to choose the powers of 2 and 3 in that size.`,
     hints:['Each dial counts copies of a prime. Fit as many of each as both numbers contain.',
       `${a} = ${product(x+1,y)} and ${b} = ${product(x,y+1)}. Take the smaller exponent in each pair.`],
-    lesson:`Prime factorisation is unique up to order. The HCF uses exactly the shared copies of each prime, so HCF(${a}, ${b}) = ${product(x,y)} = ${target}.`,
+    lesson:`Break both sizes into primes. ${a} = ${product(x+1,y)} and ${b} = ${product(x,y+1)}.\nKeep the smaller power of each prime. The power of 2 is ${x}, and the power of 3 is ${y}.\nHCF = ${product(x,y)} = ${target}. That gear fits ${a/target} times in ${a} and ${b/target} times in ${b}.`,
     controls:[control('Power of 2',0,4,1,x),control('Power of 3',0,3,0,y)],
     draw(i,j){
       const g=2**i*3**j
@@ -262,7 +262,7 @@ function fireflies(r,k){
       task:`Build the arch 2x² + bx + c. Its two zeroes must be ${p} and ${q}. Adjust b and c until both fireflies land on it.`,
       hints:[`Zeroes add to −b/2 and multiply to c/2. The leading 2 matters.`,
         `b = −2 × (${p} + ${q}) = ${b}. Then c = 2 × (${p}) × ${q} = ${c}.`],
-      lesson:`The arch is 2${fact(p)}${fact(q)} = ${f}. Each factor vanishes at its own zero.`,
+      lesson:`Make a bracket for each zero. ${fact(p)} becomes 0 at ${p}, and ${fact(q)} at ${q}.\nThe leading number is 2, so multiply both brackets together and double. 2${fact(p)}${fact(q)} = ${f}.\nMatch the terms. b = ${b} and c = ${c}.`,
       controls:[control('Coefficient b',-8,8,0,b),control('Constant c',-20,4,0,c)],
       draw(i,j){
         const value=x=>2*x*x+i*x+j, Y=x=>88-2.1*value(x)
@@ -284,7 +284,7 @@ function fireflies(r,k){
         `The sum must be ${p+q} and the product ${p*q}. Try ${p} as the smaller zero and add the other to get ${p+q}.`]:
       ['A zero is an x-value that makes the polynomial equal to 0. Tap the line near a crossing to move a firefly.',
         `${f} = ${fact(p)}${fact(q)}. Each bracket can be zero. Try x = ${p} and x = ${q}.`],
-    lesson:`${f} = ${fact(p)}${fact(q)}. Its zeroes ${p} and ${q} add to ${p+q} and multiply to ${p*q}. For ax² + bx + c, the sum is −b/a and the product is c/a.`,
+    lesson:`At ground level, ${f} = 0.\nFactor it as ${fact(p)}${fact(q)} = 0. Either bracket can be zero, so x = ${p} or x = ${q}.\nCheck the sum ${p} + ${q} = ${p+q} and product ${p} × ${q} = ${p*q}. These match −b/a and c/a for ax² + bx + c.`,
     controls:positionControls(lo,hi,p,q,['Left firefly','Right firefly']),
     move:movePair(invert),
     draw(i,j){
@@ -321,7 +321,7 @@ function crossing(k) {
     task:`The gold rail follows y = x + ${d}. The green one follows x + y = ${n}. Tap their meeting point or move the beacon with the sliders.`,
     hints:[`At the junction, both rails use the same x and y. Replace y by x + ${d} in the green rule.`,
       `x + x + ${d} = ${n}, so 2x = ${2*p}. Use x = ${p} in y = x + ${d}.`],
-    lesson:`Substitution gives 2x + ${d} = ${n}. The rails meet once at (${p}, ${q}). One intersection means exactly one solution.`,
+    lesson:`Replace y in the green rule with the gold rule. x + (x + ${d}) = ${n}.\nSubtract ${d} to get 2x = ${2*p}. Halve it to get x = ${p}.\nThen y = ${p} + ${d} = ${q}. Both trains meet at (${p}, ${q}).`,
     controls:[control('Beacon x',0,8,1,p),control('Beacon y',0,8,1,q)],
     move:moveGrid,
     draw(i,j){
@@ -345,7 +345,7 @@ function freight(k){
     task:`Pack ${n} parcels weighing ${weight} kg altogether. Gold parcels weigh 2 kg each and green ones weigh 3 kg each.`,
     hints:[`Imagine all ${n} parcels weigh 2 kg. Each switch from gold to green adds 1 kg.`,
       `${n} gold parcels weigh ${2*n} kg. You need ${weight-2*n} extra kg. Switch that many to green.`],
-    lesson:`Let x and y count gold and green parcels. Subtract 2(x + y) = ${2*n} from 2x + 3y = ${weight}. That leaves y = ${q}, so x = ${p}. This is elimination.`,
+    lesson:`If all ${n} parcels were gold, they’d weigh ${n} × 2 = ${2*n} kg.\nWe need ${weight} − ${2*n} = ${q} more kg. Each green swap adds 3 − 2 = 1 kg, so ${q} parcels are green.\nThat leaves ${n} − ${q} = ${p} gold. Check the weight. 2 × ${p} + 3 × ${q} = ${weight} kg.`,
     controls:[control('Gold parcels',0,n,1,p),control('Green parcels',0,n,1,q)],
     move(x,y,v,set){
       const slot=clamp((x-86)/48+1,0,n)
@@ -370,7 +370,7 @@ function reroute(k) {
     task:`Make two route maps agree at every point. Gold shows y = x + ${d}. Green shows ${a}y = mx + b. Set m and b.`,
     hints:[`One meeting point will not do. Multiply every term of the gold rule by ${a} to get the same line.`,
       `${a} × (x + ${d}) = ${a}x + ${c}. Match the coefficient and constant.`],
-    lesson:`With m = ${a} and b = ${c}, dividing the second equation by ${a} gives the first. Coincident lines have infinitely many common points.`,
+    lesson:`Start with the gold route, y = x + ${d}.\nMultiply both sides by ${a}. Then ${a}y = ${a}x + ${c}.\nCompare with ${a}y = mx + b. Set m = ${a} and b = ${c}. The lines match at every point.`,
     controls:[control('Multiplier m',1,5,1,a),control('Offset b',0,10,0,c)],
     draw(i,j){
       const y=j/a, end=Math.min(8,(8*a-j)/i)
@@ -393,7 +393,7 @@ function garden(k){
     task:`Stretch the garden to cover ${n} square metres. Its length must stay ${d} m longer than its width. Each tile covers 1 m².`,
     hints:[`Call the width x. Then length = x + ${d} and area = x(x + ${d}).`,
       `Find two factors of ${n} that differ by ${d}. Try ${p} × ${p+d}. The shorter side is the width.`],
-    lesson:`${poly(1,d,-n)} = 0 factors as (x − ${p})(x + ${p+d}) = 0. Only ${p} m works as a width. The other root, −${p+d}, is negative.`,
+    lesson:`Call the width x. Length is x + ${d}, so x(x + ${d}) = ${n}.\nMove ${n} to the left. ${poly(1,d,-n)} = (x − ${p})(x + ${p+d}) = 0.\nThe roots are ${p} and −${p+d}. Only ${p} m is a possible width. Check the area. ${p} × ${p+d} = ${n} m².`,
     controls:[control('Width in metres',1,8,2,p)],
     move(x,y,v,set){set(0,Math.abs(x-210)/9-d)},
     draw(i){
@@ -418,7 +418,7 @@ function catchSnack(k){
     task:`The laddu’s height relative to the hatch is −(${poly(1,-sum,prod)}). Mark both times x in seconds when the height is zero.`,
     hints:[`Multiplying both sides by −1 leaves zero unchanged. Which two factors of ${prod} add up to ${sum}?`,
       `${poly(1,-sum,prod)} = ${fact(p)}${fact(q)}. The laddu crosses the hatch when either bracket equals zero.`],
-    lesson:`By the quadratic formula, x = (${sum} ± √(${sum*sum} − ${4*prod}))/2 = (${sum} ± ${q-p})/2. The two times are ${p} and ${q} seconds.`,
+    lesson:`At the hatch the height is zero. Dropping the outside minus still gives ${poly(1,-sum,prod)} = 0.\nWe need two numbers that add to ${sum} and multiply to ${prod}. They’re ${p} and ${q}, so ${fact(p)}${fact(q)} = 0.\nEach bracket gives a time. The laddu went up past the hatch at ${p} s and back down at ${q} s.`,
     controls:positionControls(0,8,p,q,['Earlier second','Later second']),
     move:movePair(x=>(x-28)/58),
     draw(i,j){
@@ -437,7 +437,7 @@ function tangent(k){
     task:`Lift the cable y = x² − ${-b}x + c until it just touches the rail y = 0 once. Set the constant c.`,
     hints:['A quadratic just touches the axis when its discriminant b² − 4ac is zero.',
       `Here (−${-b})² − 4c = 0, so c = ${b*b} ÷ 4.`],
-    lesson:`At c = ${c}, the discriminant is zero. ${poly(1,b,c)} = ${fact(p)}², so the two real roots coincide at x = ${p}.`,
+    lesson:`One touch means the quadratic must have a repeated root. Set its discriminant b² − 4ac to zero.\n(−${-b})² − 4 × 1 × c = 0, so c = ${b*b} ÷ 4 = ${c}.\nThe height is now ${fact(p)}². It reaches zero only at x = ${p}.`,
     controls:[control('Cable lift c',0,28,1,c)],
     move(x,y,v,set){set(0,c+(82-y)/2.7)},
     draw(j){
@@ -462,19 +462,19 @@ function lamps(r,k) {
       task:`The first lamp is ${a} m tall. Lamp ${n} must reach ${last} m. Set the same rise between neighbouring lamps to reach the gold line.`,
       hints:[`Count the gaps, not the lamps. There are ${n-1} equal rises between the first and last lamps.`,
         `The total rise is ${last} − ${a} = ${last-a} m. Divide that by ${n-1} gaps.`],
-      lesson:`The common difference is ${d} m. In an arithmetic progression (AP), term n is a + (n − 1)d. Here ${a} + ${n-1} × ${d} = ${last}.`,
+      lesson:`The climb is ${last} − ${a} = ${last-a} m.\nThere are ${n} lamps and ${n} − 1 = ${n-1} gaps. The common difference is ${last-a} ÷ ${n-1} = ${d} m.\nCheck with the AP rule a + (n − 1)d. That gives ${a} + ${n-1} × ${d} = ${last} m.`,
       controls:[control('Rise in metres',0,6,1,d)]},
     {title:'Follow the lights',
       task:`Strings of lights carry ${givens} bulbs, adding the same number each time. Stop at the string with exactly ${last} bulbs.`,
       hints:[`Every new string gets ${term(2)} − ${a} = ${d} more bulbs. Work out how many steps it takes to reach ${last}.`,
         `(${last} − ${a}) ÷ ${d} gives ${n-1} steps. Count the first string too.`],
-      lesson:`Solve ${a} + (n − 1) × ${d} = ${last}. This takes ${n-1} steps after string 1, landing on string ${n}.`,
+      lesson:`Each jump adds ${term(2)} − ${a} = ${d} bulbs.\nTo go from ${a} to ${last}, take (${last} − ${a}) ÷ ${d} = ${n-1} jumps.\nStart on string 1. The target is string 1 + ${n-1} = ${n}.`,
       controls:[control('String number',1,10,3,n)]},
     {title:'The festival budget',
       task:`Spend all ${sum} bulbs. The first arch uses ${a} and every next arch uses ${d} more than the last. How many complete arches can you light?`,
       hints:['The total matters now. The first and last arches together have the same number of bulbs as the second and second-last together.',
         `Try ${n} arches. The last needs ${last} bulbs. Multiply the average, (${a} + ${last}) ÷ 2, by ${n}.`],
-      lesson:`For n terms, the sum is n × (first + last)/2. Here ${n} × (${a} + ${last})/2 = ${sum} bulbs.`,
+      lesson:`With ${n} arches, the last one uses ${a} + ${n-1} × ${d} = ${last} bulbs.\nAverage the ends. (${a} + ${last}) ÷ 2 = ${(a+last)/2} bulbs per arch.\nAP sum = number × average. ${n} × ${(a+last)/2} = ${sum} bulbs. Nothing left for another arch.`,
       controls:[control('Number of arches',1,10,2,n)]}
   ]
   return game({
@@ -525,7 +525,7 @@ function scaleModel(k){
     task:`Enlarge the triangular support without turning it. It starts 3 m high and 4 m wide. Set the new width for a height of ${height} m.`,
     hints:[`The height changed from 3 to ${height}. Find the scale factor by division.`,
       `${height} ÷ 3 = ${scale}. Scale the width by that same factor, so it becomes 4 × ${scale}.`],
-    lesson:`The two legs are in the same ratio, ${height}/3 = ${width}/4, and both included angles are 90°. This is side-angle-side (SAS) similarity.`,
+    lesson:`The height scale is ${height} ÷ 3 = ${scale}.\nUse the same scale for the width. 4 × ${scale} = ${width} m.\nBoth pairs of sides have ratio ${scale} to 1. The angle between them stays 90°. That’s SAS similarity.`,
     controls:[control('Base in metres',3,24,5,width)],
     move(x,y,v,set){set(0,(x-249)/9)},
     draw(i){
@@ -558,8 +558,8 @@ function rigging(r,k){
       [`Use the fraction of the whole cable above the brace. The left fraction is ${b}/${a+b}.`,
        `Multiply ${full} by ${b}/${a+b}. That puts the right end at the same fraction of its cable.`],
     lesson:r===1?
-      `By the basic proportionality theorem, ${a}/${b} = ${p}/${q}. The missing length is ${p} × ${b} ÷ ${a} = ${q} m.`:
-      `The splits match, ${b}/${a} = ${q}/${p}. By the converse of the basic proportionality theorem, the brace is parallel to the deck.`,
+      `The upper cable grows by a factor of ${p} ÷ ${a} = 2.\nThe brace is parallel, so the lower length grows by the same factor. ${b} × 2 = ${q} m.\nCompare upper to lower. ${a}/${b} = ${p}/${q}. That’s the basic proportionality theorem.`:
+      `On the left, ${b} of ${b+a} metres sit above the brace.\nTake the same share of the right side. ${full} × ${b}/${b+a} = ${q} m.\nThat leaves ${full} − ${q} = ${p} m below. Since ${b}/${a} = ${q}/${p}, the converse of the basic proportionality theorem gives parallel lines.`,
     controls:[control(label+' (m)',1,r===1?12:full-1,2,expected)],
     move(x,y,v,set){
       const f=Math.max(.08,Math.min(.92,(y-14)/137))
@@ -591,7 +591,7 @@ function distance(k){
     task:`Set the shortest beacon range that reaches B(${u}, ${v}) from A(${x}, ${y}). Each grid step is 1 km.`,
     hints:[`Subtract coordinates to find the horizontal and vertical changes. Square them, add and take the square root.`,
       `The changes are ${dx} and ${dy}. The distance is √(${dx*dx} + ${dy*dy}) = √${d*d}.`],
-    lesson:`AB = √[(${u} − ${x})² + (${v} − ${y})²] = ${d} km. The circle just reaches B when its radius equals AB.`,
+    lesson:`Horizontal change = ${u} − ${x} = ${dx} km. Vertical change = ${v} − ${y} = ${dy} km.\nSquare and add. AB² = (${dx})² + (${dy})² = ${dx*dx} + ${dy*dy} = ${d*d}.\nTake the positive square root. AB = √${d*d} = ${d} km. Any smaller range misses B.`,
     controls:[control('Range in km',1,8,2,d)],
     move(i,j,values,set){set(0,Math.hypot(i-sx(x),j-sy(y))/17)},
     draw(i){
@@ -623,8 +623,8 @@ function beacon(r,k){
       `x = (${x} + ${u}) ÷ 2 = ${p}. Now halve the sum ${y} + ${v} for y.`]:
       [`Divide the route into ${m+n} equal steps. Start at A and take ${m} of them towards B.`,
       `One step changes x by ${(u-x)/3} and y by ${(v-y)/3}. Take ${m} step${m===1?'':'s'} from (${x}, ${y}).`],
-    lesson:r===1?`The midpoint is ((${x} + ${u})/2, (${y} + ${v})/2) = (${p}, ${q}). It divides AB internally in the ratio 1 to 1.`:
-      `For AP to PB of ${m} to ${n}, P is ${m}/${m+n} of the way from A. The section formula gives (${n}A + ${m}B)/${m+n} = (${p}, ${q}) coordinate by coordinate.`,
+    lesson:r===1?`Average the horizontal coordinates. (${x} + ${u}) ÷ 2 = ${p}.\nAverage the vertical coordinates. (${y} + ${v}) ÷ 2 = ${q}.\nThe midpoint is (${p}, ${q}). The two parts of the route have the same length.`:
+      `The ratio ${m} to ${n} gives ${m+n} equal steps. Take ${m} from A towards B.\nx = ${x} + ${m}/${m+n} × (${u} − ${x}) = ${p}.\ny = ${y} + ${m}/${m+n} × (${v} − ${y}) = ${q}. The section formula puts the relay at (${p}, ${q}).`,
     controls:[control('Relay x',0,8,0,p),control('Relay y',0,8,0,q)],
     move:moveGrid,
     draw(i,j){

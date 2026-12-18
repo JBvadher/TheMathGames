@@ -131,9 +131,9 @@ function searchlight(r,s) {
        `sin² θ = (${c*c} − ${a*a})/${c*c} = ${b*b}/${c*c}. Multiply sin θ = ${b}/${c} by ${c} m.`]
     ][r],
     lesson:[
-      `Sine = opposite ÷ hypotenuse. A rise of ${target} m on a ${beam} m beam gives ${target}/${beam} = 3/5. A scaled-up triangle keeps this ratio.`,
-      `Tangent = opposite ÷ adjacent = ${target}/${base} = 3/2. A tangent above 1 means the rise exceeds the run.`,
-      `sin² θ + cos² θ = 1 follows from Pythagoras. The beam is ${c} m and the run is ${a} m, so rise = √(${c}² − ${a}²) = ${b} m.`
+      `Sine = rise ÷ beam length. The target is 3/5.\nSplit the ${beam} m beam into 5 equal parts. Each part is ${beam} ÷ 5 = ${k} m.\nThe rise is 3 parts, or 3 × ${k} = ${target} m. Check that ${target}/${beam} = 3/5.`,
+      `Tangent = rise ÷ horizontal distance. The target is 3/2.\nFor every 2 m across, climb 3 m. There are ${2*k} ÷ 2 = ${k} groups.\nRise = ${k} × 3 = ${target} m. Check that ${target}/${2*k} = 3/2.`,
+      `Cosine = run ÷ beam, so the run is ${a}/${c} × ${c} = ${a} m.\nThe beam is the longest side. Rise² = ${c}² − ${a}² = ${b*b}.\nRise = √${b*b} = ${b} m. Divide the squared lengths by ${c}² to get sin² θ + cos² θ = 1.`
     ][r],
     label:'Rise',unit:' m',max,solution:target,start:2,
     drag:(_x,y)=>(154-y)/scale,
@@ -190,9 +190,9 @@ function survey(r,s) {
        `x√3 = (x + ${2*k}√3)/√3. Then 2x = ${2*k}√3, so x = ${k}√3 and height = ${h} m.`]
     ][r],
     lesson:[
-      `Height = run × tan 45° = ${distance} × 1 = ${h} m. Angles of elevation start at the horizontal.`,
-      `The sight line rises ${distance} × tan 60° = ${3*k} m above the platform. Add the platform's 2 m to get ${h} m.`,
-      `At 60° the run is height/√3. At 30° it's height × √3. The far run is triple the near one. Half the gap gives the near run, ${k}√3 m, so height = ${h} m.`
+      `The angle starts at the horizontal. Here the run is ${distance} m.\ntan 45° = height ÷ run = 1.\nHeight = ${distance} × 1 = ${h} m. We started at ground level, so that’s the full height.`,
+      `From eye level, rise = run × tan 60°.\nThat gives ${distance} × √3 = ${k} × 3 = ${3*k} m above the platform.\nAdd the platform. Total height = ${3*k} + 2 = ${h} m.`,
+      `Call the near distance x. The height is x × tan 60° = x√3.\nFar distance = height ÷ tan 30° = x√3 × √3 = 3x. The gap is 3x − x = 2x.\nSo x = ${2*k}√3 ÷ 2 = ${k}√3 m. Height = ${k}√3 × √3 = ${h} m.`
     ][r],
     label:'Tower height',unit:' m',min:start,max,solution:h,
     drag:(_x,y)=>(151-y)/scale,
@@ -238,19 +238,26 @@ function tangents(r,s) {
   const k=2+s%3
   const R=a*k, D=c*k, L=b*k
   const offset=3+s%4, x0=4+s%4, long=offset+x0
-  const answer=[90,L,x0][r]
+  // First set the angle, then practise correcting a tilted rail by a given turn.
+  const turn=r===0 && s%4!==0
+  const initial=[70,110,80,105][s%4]
+  const direction=initial<90?1:-1
+  const railAngle=n=>turn?initial+direction*n:n
+  const answer=[turn?Math.abs(90-initial):90,L,x0][r]
   const scale=Math.min(136/L,51/R)
   const vr=R*scale
   const angle=n=>(90-n)*rad
   return instrument({
     title:['Skim the shore','One dry track','The twin sidings'][r],
     task:[
+      turn?`The rail starts at ${initial}° to the radius. By how many degrees must you ${direction>0?'increase':'decrease'} that angle so the rail just touches the pond at T?`:
       'Swing the rail through T until it just touches the round pond. Set the angle between radius TO and the right-hand rail.',
       `Track PT grazes the pond at T. From centre O, the station P is ${D} m away. Radius OT is ${R} m. Extend the rail from T to P.`,
       `Two tracks from P touch the same pond at A and B. PA = (2x + ${offset}) m and PB = (x + ${long}) m. Set x so both reach P exactly.`
     ][r],
     hints:[
       ['A rail cutting through the pond meets the circle twice. A tangent touches once.',
+       turn?`A tangent makes a 90° angle with the radius. Find the difference between ${initial}° and 90°.`:
        'The tangent is perpendicular to the radius at T. Make a square corner of 90°.'],
       ['The radius to the point of contact is perpendicular to the track. OP is the hypotenuse.',
        `PT² = OP² − OT² = ${D}² − ${R}² = ${L*L}. The positive length is ${L} m.`],
@@ -258,27 +265,33 @@ function tangents(r,s) {
        `2x + ${offset} = x + ${long}. Subtract x and then ${offset} from both sides. This gives x = ${x0}.`]
     ][r],
     lesson:[
-      'A tangent meets a circle at exactly one point. The radius to that point makes a 90° angle with the tangent.',
-      `OT ⟂ PT, so PT² + ${R}² = ${D}². The track measures ${L} m. Always use OP, the longest side, as the hypotenuse.`,
-      `Radii OA and OB are equal. The right triangles share hypotenuse OP, so they are congruent by RHS. Both tracks are ${2*x0+offset} m long.`
+      turn?`The angle starts at ${initial}°. We need 90° between the radius and the tangent.\nThe gap is ${Math.max(90,initial)}° − ${Math.min(90,initial)}° = ${answer}°.\nTurn the rail by ${answer}°. Check that ${initial}° ${direction>0?'+':'−'} ${answer}° = 90°.`:
+      'The rail must touch the circle only at T.\nThe radius OT is perpendicular to a tangent at T.\nSet the angle at T to 90°. A tilt either way would cut through the water.',
+      `At T the radius and track form a right angle. OP is the longest side.\nBy Pythagoras, PT² = OP² − OT² = ${D}² − ${R}² = ${L*L}.\nTrack length PT = √${L*L} = ${L} m. A length must be positive.`,
+      `Tangents from P are equal. Set 2x + ${offset} = x + ${long}.\nSubtract x from both sides. Then x + ${offset} = ${long}, so x = ${long} − ${offset} = ${x0}.\nCheck both lengths. PA = 2 × ${x0} + ${offset} = ${2*x0+offset} m. PB = ${x0} + ${long} = ${x0+long} m.`
     ][r],
-    label:['Rail angle','Track length','Value of x'][r],unit:['°',' m',''][r],
-    min:r===0?70:1,max:[110,L+5,x0+4][r],step:r===0?5:1,solution:answer,
-    start:r===0?[70,110,80,100][s%4]:1,
-    drag:r===0?(x,y)=>(Math.atan2(x-180,y-44)/rad+180)%180:
+    label:[turn?'Turn by':'Rail angle','Track length','Value of x'][r],unit:['°',' m',''][r],
+    min:turn?0:r===0?70:1,max:[turn?30:110,L+5,x0+4][r],step:r===0?5:1,solution:answer,
+    start:turn?0:r===0?initial:1,
+    drag:r===0?(x,y)=>{
+      const degrees=(Math.atan2(x-180,y-44)/rad+180)%180
+      return turn?(degrees-initial)*direction:degrees
+    }:
       r===1?(x)=>(x-128)/scale:undefined,
     feedback:n=>[
+      turn?`The angle is now ${railAngle(n)}°. Turn ${n<answer?'a bit more':'a little less'} to reach a square corner.`:
       `The rail cuts into the ${n<90?'right':'left'} bank. Rotate toward a right angle at T.`,
       `${n}² + ${R}² = ${n*n+R*R}, ${n<L?'less':'more'} than ${D}². Try a ${n<L?'longer':'shorter'} rail.`,
       `PA is ${2*n+offset} m and PB is ${n+long} m. The upper track grows twice as fast. Try ${n<x0?'increasing':'decreasing'} x.`
     ][r],
     describe:n=>[
-      `Angle between radius and rail ${n} degrees.`,
+      `Angle between radius and rail ${railAngle(n)} degrees.`,
       `Right triangle with radius ${R} m and hypotenuse ${D} m. Rail built ${n} m.`,
       `Top track PA is ${2*n+offset} m. Bottom track PB is ${n+long} m.`
     ][r],
     draw(n) {
       if(r===0) {
+        n=railAngle(n)
         const dx=112*Math.cos(angle(n)), dy=112*Math.sin(angle(n))
         return pond(180,102,58)+line(180,44,180,102,mint,3)+
           circle(180,102,4,ink)+text(180,123,'O')+
@@ -339,9 +352,9 @@ function dial(r,s) {
        `πr²/4 − r²/2 = 2r²/7. Set 2r²/7 = ${cut}. Then r² = ${radius**2} and r = ${radius} cm.`]
     ][r],
     lesson:[
-      `Sector area = (θ/360°) × πr². Here ${angle}/360 of ${whole} cm² lights up ${fmt(area)} cm².`,
-      `Arc length = (θ/360°) × 2πr = ${arc} cm. A sector's perimeter also includes the two straight radii.`,
-      `Quarter circle ${area} cm² minus triangle ${radius*radius/2} cm² leaves ${cut} cm². A segment ends at a chord. A sector runs to the centre.`
+      `Whole area = πr² = (22/7) × ${radius}² = ${whole} cm².\nThe lit area is ${fmt(area)}/${whole} of the circle. That’s ${fraction(area,whole)} of a turn.\nThe angle is ${fraction(area,whole)} × 360° = ${angle}°.`,
+      `Full rim = 2πr = 2 × (22/7) × ${radius} = ${edge} cm.\nThe gold covers ${arc}/${edge} of the rim, or ${fraction(arc,edge)} of a turn.\nThe angle is ${fraction(arc,edge)} × 360° = ${angle}°. Only the curved edge gets gold.`,
+      `Quarter circle = πr²/4. The right triangle inside it has area r²/2.\nSubtract. With π = 22/7, the segment is 2r²/7 = ${cut} cm². So r² = ${cut} × 7 ÷ 2 = ${radius*radius}.\nRadius = ${radius} cm. Check the areas. ${area} − ${radius*radius/2} = ${cut} cm².`
     ][r],
     label:r===2?'Radius':'Central angle',unit:r===2?' cm':'°',solution:answer,start:r===2?12:30,
     min:r===2?5:15,step:r===2?1:15,max:r===2?24:345,
@@ -402,9 +415,9 @@ function boiler(r,s) {
        `2πr(${h} + r) = ${wall+roof}π. Find factors of ${(wall+roof)/2} that differ by ${h}, namely ${R} and ${R+h}. Take r = ${R} m.`]
     ][r],
     lesson:[
-      `Cylinder volume = πr²h = π × ${R}² × ${h} = ${cylinder}π m³. Doubling the depth doubles the water volume.`,
-      `The two solids share a face but no interior. Add cylinder volume ${cylinder}π and hemisphere volume ${dome}π to get ${cylinder+dome}π m³.`,
-      `The wall needs ${wall}π m² and the dome needs ${roof}π m². No paint touches the hidden circular join or floor.`
+      `Base area = πr² = π × ${R}² = ${base}π m².\nVolume = base area × depth. So ${base}π × depth = ${cylinder}π.\nDivide both sides by ${base}π. Depth = ${cylinder} ÷ ${base} = ${h} m.`,
+      `Dome volume = 2πr³/3 = 2π × ${R}³ ÷ 3 = ${dome}π m³.\nCylinder volume = ${cylinder+dome}π − ${dome}π = ${cylinder}π m³.\nBase area = π × ${R}² = ${base}π m². Cylinder height = ${cylinder}π ÷ (${base}π) = ${h} m.`,
+      `Wall plus dome = 2πr × ${h} + 2πr² = ${wall+roof}π.\nDivide by 2π. We need r(r + ${h}) = ${(wall+roof)/2}. The positive factors ${R} and ${R+h} differ by ${h}.\nRadius = ${R} m. Check the paint. ${wall}π + ${roof}π = ${wall+roof}π m².`
     ][r],
     solution:target,label:['Water depth','Cylinder height','Shared radius'][r],unit:' m',max,start:r===2?5:2,
     drag:(x,y)=>r===2?Math.abs(x-134)/scale:(145-y)/scale,
@@ -461,9 +474,9 @@ function timetable(r,s) {
        `Left gap = ${left}, right gap = ${right}. Start at ${peak*10} and add 10 × ${left}/(${left} + ${right}) = ${answer-peak*10} min.`]
     ][r],
     lesson:[
-      `Grouped mean = Σfx/Σf using class midpoints x. The weighted sum is ${weighted}, shared among ${total} trains. That gives an estimated ${answer} min.`,
-      `Grouped median = lower limit + [(N/2 − prior cumulative count)/class frequency] × width. Here ${10*mid} + [(${total/2} − ${cf})/${f[mid]}] × 10 = ${answer} min.`,
-      `The modal group is ${10*peak}–${10*peak+10} min. Its position estimate uses both neighbours, giving ${10*peak} + 10 × ${left}/(${left} + ${right}) = ${answer} min.`
+      `Use 5, 15, 25 and 35 minutes as the middle times of the four groups.\nMultiply each time by its train count. ${rows} = ${weighted} minutes.\nEstimated mean = total minutes ÷ trains = ${weighted} ÷ ${total} = ${answer} min.`,
+      `Half of ${total} trains is ${total/2}. Before the ${10*mid}–${10*mid+10} min group, we have ${cf}.\nWe need ${total/2} − ${cf} = ${total/2-cf} of the ${f[mid]} trains in that group. Move ${total/2-cf}/${f[mid]} of the way across its 10 minutes.\nEstimated median = ${10*mid} + (${total/2-cf}/${f[mid]}) × 10 = ${answer} min.`,
+      `The tallest bar has ${f[peak]} trains in the ${10*peak}–${10*peak+10} min group.\nCompare it to its neighbours. Left gap = ${f[peak]} − ${f[peak-1]} = ${left}. Right gap = ${f[peak]} − ${f[peak+1]} = ${right}.\nMove the left gap’s share across the group. Estimated mode = ${10*peak} + 10 × ${left}/(${left} + ${right}) = ${answer} min.`
     ][r],
     label:['Mean delay','Median delay','Mode estimate'][r],unit:' min',min:0,max:40,start:5,solution:answer,
     drag:x=>(x-40)/7,
@@ -511,8 +524,8 @@ function tickets(r,s) {
       ['Every non-gold ticket is teal. Its count stays fixed, while the total grows as you add gold.',
        `${fixed} ÷ total = ${target}, so total = ${total}. Add ${total} − ${fixed} = ${count} gold tickets.`],
     lesson:r===0 ?
-      `All tickets are equally likely. Gold appears on ${count} of ${total} tickets, so P(gold) = ${count}/${total} = ${target}.`:
-      `P(non-gold) = 1 − P(gold) = 1 − ${fraction(count,total)} = ${target}. Adding gold changes the denominator too.`,
+      `The target is ${target}. Split ${total} tickets into ${total/gcd(count,total)} equal groups of ${gcd(count,total)}.\nMake ${count/gcd(count,total)} of those groups gold. That’s ${count/gcd(count,total)} × ${gcd(count,total)} = ${count} gold tickets.\nP(gold) = gold ÷ total = ${count}/${total} = ${target}.`:
+      `The ${fixed} teal tickets must be ${target} of the total.\nTotal tickets = ${fixed} ÷ (${target}) = ${total}. Add ${total} − ${fixed} = ${count} gold tickets.\nCheck the complement. P(teal) = 1 − P(gold) = 1 − ${fraction(count,total)} = ${target}.`,
     label:'Gold tickets',min:0,max,solution:count,tokens:true,
     describe:n=>`${n} gold, ${pool(n)-n} teal. Current chance of ${r?'teal':'gold'} is ${chance(n)}.`,
     feedback:n=>`P(${r?'teal':'gold'}) is ${chance(n)}. ${n<count?'Add':'Remove'} gold to ${r?(n<count?'lower':'raise'):(n<count?'raise':'lower')} it.`,
@@ -543,7 +556,7 @@ function dice(s) {
   const goal=[7,8,9,6][s%4]
   const pairs=Array.from({length:36},(_,i)=>[Math.floor(i/6)+1,i%6+1])
   const winners=pairs.map(([a,b],i)=>a+b===goal?i:-1).filter(i=>i>=0)
-  const lesson=`Two independent fair dice give 6 × 6 = 36 equally likely ordered pairs. ${winners.length} sum to ${goal}. The chance is ${winners.length}/36 = ${fraction(winners.length,36)}.`
+  const lesson=`Each of 6 first rolls can pair with 6 second rolls. That gives 6 × 6 = 36 equally likely pairs.\nThese ${winners.length} pairs make ${goal}. ${winners.map(i=>"("+pairs[i].join(", ")+")").join(" · ")}.\nProbability = winning pairs ÷ all pairs = ${winners.length}/36${fraction(winners.length,36)===winners.length+"/36"?"":" = "+fraction(winners.length,36)}.`
   return {
     title:'Roll for moonlight',
     task:`Two fair dice roll independently. Tap every pair that adds to ${goal}. Gold rows show die one, teal columns show die two. Each square shows their sum.`,

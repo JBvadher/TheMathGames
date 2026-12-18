@@ -59,6 +59,9 @@ function grouped(task, answer, round) {
 
 function verify(ch, round, puzzle) {
   const {task, solution} = puzzle
+  const steps=puzzle.lesson.split('\n')
+  assert.equal(steps.length,3)
+  assert.ok(steps.every(line=>line.length>10&&!/undefined|NaN|Infinity/.test(line)))
   const values = [solution].flat()
   requireMatch(values.length > 0 && values.every(Number.isInteger),
     'A solution is unavailable on integer controls or the dice grid')
@@ -136,7 +139,10 @@ function verify(ch, round, puzzle) {
       break
     }
     case 10:
-      if (round === 0) close(x, 90, 'Radius–tangent angle')
+      if (round === 0) {
+        const end = task.includes('increase')?a+x:task.includes('decrease')?a-x:x
+        close(end, 90, 'Radius–tangent angle')
+      }
       if (round === 1) close(Math.hypot(x,b), a, 'Distance to pond centre')
       if (round === 2) close(a*x+b, x+c, 'Twin tangents from P')
       break
