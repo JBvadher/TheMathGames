@@ -1,6 +1,6 @@
 # Cloudpost · Finding the missing span
 
-Four original survey orders for a future Chapter 9 game. [The current survey](../sky.js) adjusts tower height. [Workshop 09](../workshop.js) works through two observations from one side. The new action is to mark the horizontal, place the targets and stretch a measuring tape between the requested endpoints. Let the player predict whether the tape crosses the mast before revealing its length.
+Four original survey orders in [Skyline survey](../survey.js), a Chapter 9 bonus game. [The current survey](../sky.js) adjusts tower height. [Workshop 09](../workshop.js) works through two observations from one side. The new action is to mark the horizontal, place the targets and stretch a measuring tape between the requested endpoints. The tape shows when a proposed length would cross the mast.
 
 ## Ground rules
 
@@ -40,4 +40,4 @@ The red triangle has equal legs, each 10√2/√2 = 10 m. The blue run is 10√3
 
 - Keep a common scale on both axes. Start each angle arc at the observer’s horizontal ray pointing towards its target. Offer the same endpoint choices through labelled buttons and keyboard controls.
 - Accept equivalent exact values, including 12/√3 and 4√3 in order 1, and 10√3 − 10 in order 4. Avoid grading rounded pixel positions.
-- The seven sight lines were checked independently using atan2(vertical separation, positive run). The largest discrepancy from the stated angles was below 10⁻⁹ degrees. These are design examples. Gameplay, diagram layout and learning outcomes remain unverified.
+- The seven sight lines were checked independently using atan2(vertical separation, positive run). The largest discrepancy from the stated angles was below 10⁻⁹ degrees. [Browser tests](../tests/survey.mjs) check the rendered directions, angles and uniform scale of the seven sight lines. They also exercise both equivalent forms of the hat distance and the final ribbon length. The checks do not measure independent transfer or retention.

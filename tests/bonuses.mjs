@@ -1,3 +1,4 @@
+import {testSurvey} from './survey.mjs'
 import {testLanterns} from './lanterns.mjs'
 import {testLift} from './lift.mjs'
 import {testFountain} from './fountain.mjs'
@@ -71,8 +72,9 @@ export async function bonuses(page,click,state,fits){
  await testFountain(page,click,state,fits)
  await testLanterns(page,click,state,fits)
  await testLift(page,click,state,fits)
+ await testSurvey(page,click,state,fits)
  const count=await page.locator('.detour').count()
- assert.equal(count,11)
+ assert.equal(count,12)
  assert.match(await page.textContent('[data-do=bonuses]'),new RegExp(count+'/'+count+'$'))
  await page.reload()
  await page.waitForSelector('[data-do=map]')

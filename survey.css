@@ -1,0 +1,23 @@
+.survey{container-type:inline-size;line-height:1.35;text-align:center;font-size:16px}
+.survey h2{font-size:24px;color:var(--gold);scroll-margin-block:15px}
+.survey #survey-task{max-width:53ch;margin:10px auto 13px;color:var(--ice)}
+.survey-layout{display:grid;align-items:center;gap:13px}
+.survey svg{display:block;width:100%;max-width:430px;margin:auto;overflow:hidden;border-radius:18px}
+.survey-edit{cursor:ew-resize;touch-action:pan-y}
+.survey-edit.survey-up{cursor:ns-resize;touch-action:pan-x}
+.survey-readout{color:var(--teal);font-weight:950;margin-top:7px}
+.survey-saved{color:var(--gold);font-size:15px;font-weight:850}
+.survey-saved:not(:empty){margin-top:3px}
+.survey-question{padding:3px;font-size:17px;font-weight:800;margin:0 auto 8px;max-width:43ch;scroll-margin:15px}
+.survey-question:focus-visible{outline:2px solid #75e8de;outline-offset:2px;border-radius:8px}
+.survey-unit{font-size:15px;color:var(--ice)}
+.survey-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px auto;max-width:352px}
+.survey-options button{min-width:0;min-height:46px;padding:8px 4px;font-size:18px}
+.survey-options [aria-pressed=true]{background:#75eed3;color:#0a2a43;box-shadow:0 3px #248095}
+.survey-row{display:flex;align-items:center;justify-content:center;gap:14px}
+.survey-row .textbtn{color:var(--gold);min-height:44px;padding:0 8px}
+.survey-status:not(:empty){margin:12px auto 0;color:#daecff;background:#071935;padding:10px 12px;border-radius:14px;max-width:46ch}
+.survey-tape{stroke-dasharray:400;animation:survey-unroll .45s ease-out}
+@keyframes survey-unroll{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@container(min-width:630px){.survey-layout{grid-template-columns:1.1fr 1fr;gap:20px}}
+@container(max-width:320px){.survey-options button{font-size:16px}.survey-readout{font-size:15px}.survey-saved{font-size:14px}}

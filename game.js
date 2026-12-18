@@ -13,6 +13,7 @@ import {mount as lanterns} from './lanterns.js'
 import {mount as lift} from './lift.js'
 import {mount as signs} from './signs.js'
 import {mount as proof} from './proofs.js'
+import {mount as survey} from './survey.js'
 import {mount as signal} from './sextant.js'
 import {mount as bureau} from './ledger.js'
 import {stops,ending} from './story.js'
@@ -29,6 +30,7 @@ const extras={
  6:{name:'The proof carriage',description:'Build a watertight argument',mount:proof,badge:'Proof detective',end:'Biscuit pins the evidence to the wall. “Can you prove the dog ate my homework next?”'},
  7:{name:'The star atlas',description:'Trace constellations in the night sky',mount:atlas,badge:'Star cartographer',end:'Biscuit looks up at his whiskers in the stars. “Best portrait I’ve ever sat still for.”'},
  8:{name:'Signal school',description:'Master the angles of a beam of light',mount:signal,badge:'Keeper of the light',end:'The beam sweeps over a sign on the next peak. PLEASE TURN THAT DOWN. Signed, the owls.'},
+ 9:{name:'Skyline survey',description:'Aim the camera and stretch tape between the markers',mount:survey,badge:'Cloudpost surveyor',end:'The duck crosses the ribbon. Biscuit blows both whistles. “What race did I win?” asks the duck. “Lunch,” says Biscuit.'},
  13:{name:'The delay bureau',description:'Decode the station timetable',mount:bureau,badge:'Chief timekeeper',end:'The clerk hands you an engraved watch. It’s five minutes late. On average.'}
 }
 const $=s=>document.querySelector(s)
@@ -188,7 +190,7 @@ function arcade(ch,back=map){
   store();tone([392,523,659,784,1047])
   view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${extra.badge}</h1>
   <p>${extra.end}</p>
-  ${ch===16?'<p>First try without help · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
+  ${ch===16?'<p>First try without a clue · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
   actions.return=back;actions.again=()=>arcade(ch,back)
  },data.inspections,tone)
@@ -213,7 +215,7 @@ function station(ch){
  const opts=[0,1,2].map(r=>{
   const id=3*ch-3+r,p=data.pages[id]
   actions['round'+r]=()=>play(id)
-  return btn('round'+r,`<span>${r+1}. ${activity(id).title}</span><small>${p?p.rank>=2?'Recalled':p.rank?'Solo':'Guided':'Play'} ${icon('next')}</small>`)
+  return btn('round'+r,`<span>${r+1}. ${activity(id).title}</span><small>${p?p.rank>=2?'Reviewed':p.rank?'No hint':'Guided':'Play'} ${icon('next')}</small>`)
  }).join('')
  actions.workshop=()=>book(ch)
  actions.notes=()=>pocket(ch,()=>station(ch))
@@ -256,14 +258,14 @@ function play(id,review=false){
   const label=review?(more.length?'Next recall':'Station map'):complete?'See ending':end?(ch===14?'Station map':'Next station'):'Next puzzle'
   view('win',`<section class="panel payoff">
   ${end?travel(ch,avatar(data.buddy)):'<div class="medal">'+icon('star')+'</div>'}
-  ${small(assisted?'Solved with help':'Solved independently')}
+  ${small(assisted?'Solved with help':'Solved without a hint')}
   <h1>${end?name+(count(data,ch)===3?' cleared':''):['On track!','Nicely done!'][r]}</h1>
   <p class="lesson">${puzzle.lesson}</p>
   ${id===0&&!review?seating(data.buddy):''}
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair">${btn('forward',label+icon('next'),'gold')}
   ${end?btn('workshop',icon('book')+' Exam workshop'):''}
-  ${assisted?btn('again','Try solo','glass'):''}</div>
+  ${assisted?btn('again','Try without hints','glass'):''}</div>
   ${end?sideTrips.map(id=>btn('side'+id,icon('star')+' Bonus game · '+extras[id].name,'textbtn bonuslink')).join(''):''}
   </section>`)
   if(id===0&&!review)seatControls()
@@ -314,7 +316,7 @@ function finale(){
  view('end',`<section class="panel payoff"><img class="lastshot" src="assets/mirror-lake.jpg" alt="Biscuit, Luna and the duck share popcorn beside a golden moon reflected in Mirror Lake.">${small('The last stop')}
  <h1>A night off</h1><p class="story">${ending}</p>
  ${remark(data.buddy,15)}
- <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved solo · ${data.books.length} workshops</p>
+ <p>${chapters()} stations cleared · ${sequence.filter(i=>data.pages[i]?.solo).length} puzzles solved without a hint · ${data.books.length} workshops</p>
  <div class="pair">${btn('map','Revisit stations','gold')}${btn('home','Home')}</div></section>`)
 }
 const common={home,map,settings,intro,close:()=>pop.close(),sound:()=>{

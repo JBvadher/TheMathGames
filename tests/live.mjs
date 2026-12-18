@@ -12,7 +12,7 @@ try{
  await tap('play');await tap('board')
  await page.getByRole('button',{name:/increase carriages/i}).tap({timeout:5000})
  await tap('check')
- assert.match(await page.textContent('main'),/Solved independently/)
+ assert.match(await page.textContent('main'),/Solved without a hint/)
  await tap('seatfirefly')
  assert.match(await page.textContent('.cabReply'),/headlight/)
  await tap('forward')
@@ -23,7 +23,7 @@ try{
  assert.equal(await page.locator('[data-seat=firefly]').getAttribute('aria-pressed'),'true')
  await tap('back')
  await tap('bonuses')
- for(const id of [2,3,4,5,6,8,13,15,16]){
+ for(const id of [2,3,4,5,6,8,9,13,15,16]){
   await tap('extra'+id)
   await page.waitForSelector('#extra button')
   await tap('return')
