@@ -83,3 +83,13 @@ On the previous public build one firefly could be on a zero and get a generic me
 Chrome and WebKit checked all four rhythm sets, the practice routes, 256 crossing pairs, 484 signed pairs and 1,700 coefficient selections. The deck test now verifies every proposed move for the four silent disco sets. The full mobile walkthrough played all three polynomial activities and both narrated bonus games. A separate narrow-screen run completed the disco, entered the encore, returned to the story and retained both badges on reload. All 235 local recordings decoded. Physical devices and lasting understanding remain untested.
 
 Next, ask learners to predict how many zeroes remain before lifting an arch. Try examples where x = 0 itself is a zero, and test feedback at the exact transition from two real roots to one repeated root.
+
+## Midnight skatepark and a Lantern patrol repair
+
+The previous review suggested predicting a lift. A moving track lets the player watch two crossings merge while the laser stays at height zero. The first track has a zero at the origin. Another has a y-intercept of −4, so always tagging x = 0 fails. The last task reverses the problem. Players place the vertex to hit two target zeroes, with a clue and worked demonstration available. Four tracks rotate. Seven captioned exchanges include a separate recovery line for each lift. Twelve harder practice questions alternate with chapter mixes at Firefly Pass.
+
+In Lantern patrol the probe could move from x = 0 to −2 while the hint still said y = 2. Moving now clears that diagnosis, and editing a ticket clears earlier arithmetic feedback. Entering the displayed 1½ used to trigger sign advice. Equivalent mixed numbers, decimals and fractions work, while invalid formats and zero denominators get a format message.
+
+Chrome and WebKit checked all four tracks, 44 positions and 240 rebuild settings. Each target pair had exactly one solution. The signed-pair regression includes −4 and 1. The core suite checked 6,663 states including 6,495 misses. A first Chrome run timed out waiting for the film to pause when the device preference changed. An unchanged rerun passed. Both full walkthroughs and both simulated phone profiles passed. A separate 320 px run with motion enabled returned to the story and retained the new badge and next track after reload. All 242 recordings decoded. Physical phones, retention and transfer to unaided work remain unverified.
+
+Next, hide the contact dots on a fresh graph until the first prediction. Ask what happens when a downward-opening jump meets a raised laser. Check whether learners distinguish intersections with that line from zeroes of the original polynomial.

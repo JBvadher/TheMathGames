@@ -1,0 +1,5 @@
+.skArt{display:block;width:100%;height:auto;max-width:455px;margin:auto;overflow:hidden}
+.skArt .skHalo{animation:skLaserRing 1.35s ease-out 2;transform-origin:0 0}
+@keyframes skLaserRing{0%{transform:scale(.7);opacity:.65}100%{transform:scale(1.45);opacity:.12}}
+@media(prefers-reduced-motion:reduce){.skArt .skHalo{animation:none}}
+.still .skArt .skHalo{animation:none}

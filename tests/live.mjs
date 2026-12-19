@@ -23,7 +23,7 @@ try{
  assert.equal(await page.locator('[data-seat=firefly]').getAttribute('aria-pressed'),'true')
  await tap('back')
  await tap('bonuses')
- for(const id of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]){
+ for(const id of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]){
   await tap('extra'+id)
   await page.waitForSelector('#extra button')
   assert.equal(await page.locator('#extra [data-do=retryExtra]').count(),0,'Could not load game '+id)

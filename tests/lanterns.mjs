@@ -22,6 +22,28 @@ export async function testLanterns(page,click,state,fits){
  await pick('mark').tap()
  await tap('test')
  assert.match(await page.textContent('.lp-tip'),/y-intercept/)
+ const graph=page.locator('.lp-chart svg')
+ const checkMoved=async()=>{
+  assert.equal(await slider.inputValue(),'-2')
+  assert.match(await page.textContent('.lp-val'),/y = 0/)
+  assert.match(await page.textContent('.lp-tip'),/cursor moved/)
+  assert.match(await page.textContent('.lp-selection'),/x = 0/)
+  await tap('test')
+  assert.match(await page.textContent('.lp-tip'),/y-intercept/)
+ }
+ await slider.fill('-2')
+ await checkMoved()
+ await graph.scrollIntoViewIfNeeded()
+ const bounds=await graph.boundingBox()
+ const target={x:bounds.width*84/368,y:bounds.height*115/252}
+ await graph.tap({position:target})
+ await checkMoved()
+ const box=await graph.boundingBox()
+ await page.mouse.move(box.x+box.width/2,box.y+target.y)
+ await page.mouse.down()
+ await page.mouse.move(box.x+target.x,box.y+target.y,{steps:4})
+ await page.mouse.up()
+ await checkMoved()
  await tap('clear')
  for(const [i,points] of zeros.entries()){
   await fits('Lantern patrol '+i)
@@ -48,11 +70,25 @@ export async function testLanterns(page,click,state,fits){
   assert.equal(await page.locator('.lp-lantern').count(),points.length)
   if(i===4){
    const sum=page.locator('[name=sum]'),product=page.locator('[name=product]')
-   await sum.fill('3/0');await product.fill('1');await product.press('Enter')
+   await product.fill('1')
+   for(const bad of ['3/0','1 1/0','1 -1/2','1½x','1 3/2','1.5 + 0']){
+    await sum.fill(bad);await product.press('Enter')
+    assert.match(await page.textContent('.lp-tip'),/sum format/)
+   }
+   await sum.fill('−1 1/2');await product.press('Enter')
    assert.match(await page.textContent('.lp-tip'),/first zero/)
-   await sum.fill('3/2');await product.press('Enter')
-   assert.match(await page.textContent('.lp-tip'),/negative/)
-   await product.fill('−1');await product.press('Enter')
+   for(const good of ['3/2','1.5','1 1/2','1 2/4','1½']){
+    await sum.fill(good)
+    assert.match(await page.textContent('.lp-tip'),/mixed number/)
+    await product.press('Enter')
+    assert.match(await page.textContent('.lp-tip'),/negative number times/)
+   }
+   await product.fill('−1/0');await product.press('Enter')
+   assert.match(await page.textContent('.lp-tip'),/product format/)
+   await product.fill('−1')
+   assert.match(await page.textContent('.lp-tip'),/mixed number/)
+   await product.press('Enter')
+   assert.match(await page.textContent('.lp-tip'),/1½/)
    await fits('Root arithmetic')
   }
   if(i===5)assert.match(await page.textContent('.lp-tip'),/nonzero constant/)

@@ -12,6 +12,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 19:{chapter:2,featured:true,name:'Midnight skatepark',description:'Ride a glowing curve and rebuild the track for Duck',file:'skate',badge:'Laser rider',end:'Biscuit awards Duck a gold medal for the double jump. Duck holds up one wing. “It was the same jump twice.”'},
  18:{chapter:1,featured:true,name:'The late meow',description:'Catch Biscuit’s solo when two rhythms start at different times',file:'encore',badge:'Rhythm detective',end:'Duck offers Biscuit a record deal. One condition. No solos at three in the morning.'},
  17:{chapter:1,featured:true,name:'Duck’s silent disco',description:'Cover a poster and sync two lights with the same numbers',file:'disco',badge:'Disco director',end:'Duck hands you a tiny gold record. Biscuit tries to eat it. “I was told there’d be a biscuit on the cover.”'},
  16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',file:'inspector',badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
@@ -298,6 +299,7 @@ async function arcade(ch,back=map){
  host.replaceChildren()
  host.removeAttribute('aria-busy')
  cleanup=mount(host,result=>{
+  if(ch===19)data.skates++
   if(ch===18)data.encores++
   if(ch===17)data.discos++
   if(ch===16){
@@ -313,7 +315,7 @@ async function arcade(ch,back=map){
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
   if(ch===17)actions.extra18=()=>arcade(18,back)
   actions.return=back;actions.again=()=>arcade(ch,back)
- },ch===18?data.encores:ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
+ },ch===19?data.skates:ch===18?data.encores:ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
   panel.innerHTML=chat(...lines)+listen(file)
   narrator.bind(panel.querySelector('[data-clip]'),file,data.sound&&!pop.open,data.slow)
  })
@@ -440,6 +442,7 @@ function play(id,review=false,previous=null){
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair nextSteps">${btn('forward',label+icon('next'),'gold')}
   ${btn('practice',icon('reset')+' Try another · '+nextRound.label,'glass')}</div>
+  ${ch===2&&!end?btn('side19',icon('star')+' Play Midnight skatepark','textbtn bonuslink'):''}
   ${id===1?btn('side18',icon('star')+' Play The late meow','textbtn bonuslink'):''}
   ${id===0||id===1?btn('side17',icon('star')+' Play Duck’s silent disco','textbtn bonuslink'):''}
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}

@@ -1,3 +1,4 @@
+import {skateChallenge} from './skatePractice.js'
 import {mountPoly} from './polyLab.js'
 import {checks} from './checks.js'
 import {mastery} from './mastery.js'
@@ -8,8 +9,12 @@ import {tracks,labTips} from './narration.js'
 // Three challenges per skill. After those, mix in the other two skills in
 // the chapter. Each round stays fixed until the player completes it.
 export function challenge(id,completed){
- const mix=completed-3
+ let mix=completed-3
  if(mix<0)return {label:['Level 2 · Spot it','Level 3 · Apply it','Level 4 · Crack it'][completed],item:mastery[id][completed]}
+ if(id>=3&&id<=5){
+  if(mix%2===1)return skateChallenge(id,(mix-1)/2)
+  mix/=2
+ }
  const other=id-id%3+(id+1+mix%2)%3
  return {label:'Chapter mix',item:mastery[other][2-Math.floor(mix%6/2)]}
 }
@@ -51,7 +56,7 @@ const nudges=new Map([
  [mastery[4][2],['Each square is positive and one zero is already 1. Add the other square too.', 'Squaring the sum counts an extra 2pq. Remember that pq is negative.']]
 ])
 
-export function quiz(el,{label,item,payoff},onSolve){
+export function quiz(el,{label,item,payoff,tips},onSolve){
  const [prompt,right,a,b,why]=item
  el.innerHTML=`<div class="quizHeading">${duck}<div><strong>${label}</strong><span>Duck’s challenge</span></div></div>
  <p class="quizQuestion"></p><div class="answers"></div><div class="reason" tabindex="-1" role="status"></div>`
@@ -80,7 +85,7 @@ export function quiz(el,{label,item,payoff},onSolve){
     const summary=document.createElement('summary')
     summary.textContent='Explain the answer'
     hint.append(summary,why)
-    const nudge=nudges.get(item)?.[answer===a?0:1]
+    const nudge=(tips||nudges.get(item))?.[answer===a?0:1]
     reason.replaceChildren(reply+' '+(nudge||'Try another choice or open the explanation.'),hint)
     if(item===mastery[0][1]){
      hint.insertAdjacentHTML('beforebegin','<div class="tileHint" role="img" aria-label="Two rows of three square stickers. Each side measures 18 centimetres.">'+

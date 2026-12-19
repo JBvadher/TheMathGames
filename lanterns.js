@@ -58,7 +58,18 @@ function lantern(x){
  <circle cy="-16" r="5" fill="#fff9bb"/><circle r="4" fill="#fff5c0"/></g></g>`
 }
 function number(text){
- const m=text.trim().replaceAll('−','-').match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?\d+))?$/)
+ const value=text.trim().replaceAll('−','-').replaceAll('⁄','/')
+ // Accept the same half glyph as the worked ticket, or a whole number
+ // followed by a proper fraction. One sign applies to the entire quantity.
+ const half=value.match(/^([+-]?)(?:(\d+)\s*)?½$/)
+ if(half)return (half[1]==='-'?-1:1)*(Number(half[2]||0)+.5)
+ const mixed=value.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/)
+ if(mixed){
+  const [,sign,whole,n,d]=mixed
+  if(!Number(n)||Number(n)>=Number(d))return NaN
+  return (sign==='-'?-1:1)*(Number(whole)+Number(n)/Number(d))
+ }
+ const m=value.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?\d+))?$/)
  if(!m||Number(m[2])===0)return NaN
  return Number(m[1])/Number(m[2]??1)
 }
@@ -68,8 +79,9 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
  const get=s=>container.querySelector(s)
  const action=id=>get('[data-lp="'+id+'"]')
  const button=(id,copy,cls='glass')=>`<button type="button" class="${cls}" data-lp="${id}">${copy}</button>`
- function message(copy){
+ function message(copy,atProbe=false){
   const box=get('.lp-tip')
+  box.toggleAttribute('data-probe',atProbe)
   box.textContent=copy
   if(box.getBoundingClientRect().bottom>innerHeight)box.scrollIntoView({block:'nearest'})
  }
@@ -98,16 +110,25 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
   <label>Sum<input name="sum" autocomplete="off" maxlength="14" placeholder="α + β"></label>
   <label>Product<input name="product" autocomplete="off" maxlength="14" placeholder="α × β"></label>
   <button class="gold">Stamp ticket</button></form>
-  <div class="lp-tip" role="status">Enter a decimal or fraction. Use a minus sign for a negative result.</div>
+  <div class="lp-tip" role="status">Use a decimal, fraction or mixed number. Keep the minus sign for negative results.</div>
   ${button('help','Clue','textbtn')}`
   const form=get('form')
   const fields=form.elements
+  const tip=get('.lp-tip'),instructions=tip.textContent
+  form.oninput=()=>{if(tip.textContent!==instructions)tip.textContent=instructions}
   fields.sum.focus({preventScroll:true})
   action('help').onclick=()=>message('Use the signed zeroes −0.5 and 2. Add to get 1.5, then multiply to get −1. Or check −b/a and c/a from the equation.')
   form.onsubmit=e=>{
    e.preventDefault()
-   if(number(fields.sum.value)!==1.5){message('Keep the sign of the first zero. Adding −0.5 to 2 is the same as taking half a unit away.');fields.sum.select();return}
-   if(number(fields.product.value)!==-1){message('A negative number times a positive number is negative. Multiply −0.5 by 2.');fields.product.select();return}
+   const sum=number(fields.sum.value),product=number(fields.product.value)
+   const invalid=field=>{
+    message('Check the '+field.name+' format. Try a number like 2.5, 5/2 or 2 1/2. A denominator cannot be zero.')
+    field.select()
+   }
+   if(!Number.isFinite(sum))return invalid(fields.sum)
+   if(sum!==1.5){message('Keep the sign of the first zero. Adding −0.5 to 2 is the same as taking half a unit away.');fields.sum.select();return}
+   if(!Number.isFinite(product))return invalid(fields.product)
+   if(product!==-1){message('A negative number times a positive number is negative. Multiply −0.5 by 2.');fields.product.select();return}
    scene();sound([523,659,784])
   }
   container.scrollIntoView({block:'nearest'})
@@ -140,12 +161,21 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
    }
    return
   }
-  get('input').oninput=e=>{x=Number(e.target.value);draw()}
+  const move=next=>{
+   if(next===x)return
+   x=next
+   draw()
+   const tip=get('.lp-tip[data-probe]')
+   if(tip){
+    tip.removeAttribute('data-probe')
+    tip.textContent='Only the cursor moved. Select a lit stop to remove its lantern.'
+   }
+  }
+  get('input').oninput=e=>move(Number(e.target.value))
   const plot=get('svg')
   const locate=e=>{
    const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse())
-   x=Math.min(3,Math.max(-3,Math.round((local.x-184)/25)/2))
-   draw()
+   move(Math.min(3,Math.max(-3,Math.round((local.x-184)/25)/2)))
   }
   plot.onpointerdown=e=>{
    if(!e.isPrimary||e.button!==0)return
@@ -166,7 +196,7 @@ export function mount(container,onComplete,visit=0,sound=()=>{}){
    if(wrong!==undefined){
     x=wrong;draw()
     message(x===0?'That’s the y-intercept. Here x is zero but y is '+fmt(q.f(x))+'. Look for y = 0.':
-      'At x = '+fmt(x)+', y = '+fmt(q.f(x))+'. Remove that light and look for an output of 0.')
+      'At x = '+fmt(x)+', y = '+fmt(q.f(x))+'. Remove that light and look for an output of 0.',true)
    }else if(grid.some(n=>q.f(n)===0&&!pins.has(n))){
     message(pins.size?'Those lights are right. Find the remaining contact or contacts.':'Check where the graph touches or crosses the gold rail. '+q.clue)
    }else if(i===4){

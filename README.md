@@ -12,13 +12,13 @@ Tap **Listen** to hear Biscuit and Mira talk through the problem. **How to solve
 
 Tap **Did not understand** during a puzzle or after the answer. **Picture it** walks through a separate example. **Your puzzle** uses the current numbers. **Go further** adds a deeper idea and a quick check with a reason for the answer. Each of the 42 checks is separate from the replay questions. After a miss you can try again or tap **Explain the answer**. All six Real Numbers and Polynomials puzzles have controls inside the explanation. Try **Your puzzle** at Firefly Pass. Find both zeroes by moving a firefly along the graph, compare factor pairs or stretch the arch while keeping its zeroes fixed. Close it to return to your attempt.
 
-Choose **Try another** after any story puzzle to practise the same skill with a different task. **Review last solution** lets you compare the previous example without losing your current attempt. It counts as help. Extra practice keeps your scheduled review time and your place in the story. Each puzzle cycles through three or four versions. After each extra solve, Duck offers a challenge. Answer to advance through three levels of questions, then practise a mix from the chapter. You can always continue the story. The 126 questions have written explanations, and two routes have their own narrated side stories. Try the silent disco at The snack express or the vault at The missing pair.
+Choose **Try another** after any story puzzle to practise the same skill with a different task. **Review last solution** lets you compare the previous example without losing your current attempt. It counts as help. Extra practice keeps your scheduled review time and your place in the story. Each puzzle cycles through three or four versions. After each extra solve, Duck offers a challenge. Answer to advance through three levels of questions, then practise a mix from the chapter. You can always continue the story. At Firefly Pass, 12 harder skate questions alternate with the chapter mix. Try finding the gap between two zeroes or deciding whether a vertical shift alone can put them where you want. The 138 questions have written explanations, and two routes have their own narrated side stories. Try the silent disco at The snack express or the vault at The missing pair.
 
 After the first puzzle, give the spare seat to Chutki, a firefly with headlight ambitions, or Golu, an owl who wants the stars dimmed. You can also leave it empty. Under **Station map → Travel journal**, switch passengers or tap the selected passenger to let them off. Finish the third puzzle at any station to unlock its scene, a passenger comment and a short question with a hidden explanation.
 
 After the third puzzle at **Whisker Bridge**, watch **The holiday stamp** to see Biscuit discover his mistake. You can replay the film in the travel journal. With reduced motion, step through the four captioned illustrations at your own pace.
 
-The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and 18 bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
+The story route has 14 stations, 42 puzzles, 14 pocket notebooks, 14 optional guided workshops and 19 bonus games. It draws on the 2026–27 CBSE Class X mathematics curriculum. It samples skills across every chapter. It is independent of CBSE and NCERT. Coverage, retention and exam readiness need separate verification.
 
 No sign-in, ads or game analytics. The app saves progress and preferences in this browser only. Settings lets you clear the save, change motion, replay the opening film and toggle sounds. Ordinary requests for the website go to GitHub Pages. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -26,16 +26,19 @@ No sign-in, ads or game analytics. The app saves progress and preferences in thi
 
 Choose **Station map → Bonus games**. Every game is open from the start.
 
+In **Midnight skatepark**, tap the track or use the slider to help Duck tag both spots at height zero. Predict what happens as the track rises. Then rebuild it to hit two new targets. For a clue and a demonstration, tap **Did not understand** and then **Show me**. Collect the badge to advance to the next of four tracks.
+
 In **The late meow**, Biscuit misses his cue. Tap the drumbeat that matches his first duet and find the next one. The remix changes the numbers and hides the dots until you ask for help or guess. When Duck moves the mic by one second, decide whether the rhythms can ever meet. Four sets rotate on completion.
 
 Try **Duck’s silent disco** to hear Biscuit and Mira turn a poster into a light show. Adjust the sticker side until the largest squares cover the whole poster, then count them. Turn the gold and mint decks to find their first shared flash. The numbers stay the same as the units change. Use **Hint** followed by **Show me** for a demonstration. Replay to cycle through four sets.
 
 | Game | What you do |
 |---|---|
+| Midnight skatepark | Skate through zeroes, predict a repeated zero and rebuild the curve. |
 | The late meow | Help Biscuit sing on the beat when his first meow comes late. |
 | Duck’s silent disco | Fit square stickers and sync two lights. |
 | The shunting yard | Switch tracks to load factors and multiples. |
-| Lantern patrol | Guide fireflies to the zeroes of a polynomial. |
+| Lantern patrol | Find zeroes and check their sum and product. Hints clear as you move or edit. Enter 1½, 1 1/2, 3/2 or 1.5 for one and a half. |
 | Junction detective | Plot two lines and investigate where they meet. |
 | Fountain orchestra | Place bells where a jet of water reaches them. |
 | The duck’s express lift | Repair the floor log and find a skipped stop. |
@@ -74,15 +77,16 @@ The first command independently recalculates generated answers from displayed in
 
 Run `node tests/startup.mjs` for three cold starts in Chrome at 320 px with simulated 90 ms latency and 240 KiB/s downloads. This local benchmark includes automated taps. Actual phones and connections will vary.
 
-For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 235 clips.
+For the mobile checks, use the Chrome and WebKit browser engines with Playwright touch profiles. These emulate phones on a computer. The audio test decodes all 242 clips.
 
 ```sh
 npx playwright install webkit
 node tests/mobile.mjs --full
+node tests/skate-motion.mjs
 node tests/audio.mjs
 ```
 
-Append `--live` to either test command to check the public release.
+Append `--live` to any of the three test commands to check the public release.
 
 ## Continue production
 

@@ -1,0 +1,30 @@
+@import url("./skateArt.css");
+.skPark{max-width:550px;text-align:center;margin:auto;line-height:1.35}
+.skPark .quote{text-align:left}
+.skPark .voiceBox{margin:7px 0 9px}
+.skPark h2{outline:none;color:var(--gold);font-size:26px;margin-bottom:6px}
+.skRule,.skGoal{font-size:18px;font-weight:900;color:var(--teal);margin:5px 0}
+.skGoal{color:#ffdb8e}
+.skPicture{margin:8px auto}
+.skPark:has(.skSlider:enabled) .skPicture{cursor:pointer;touch-action:manipulation}
+.skStep{display:grid;grid-template-columns:48px 1fr 48px;gap:4px;align-items:center;margin:8px auto 0;max-width:360px;border:1px solid #86ace859;border-radius:16px;background:#071a37}
+.skStep b{font-size:17px;color:var(--gold);font-weight:900}
+.skStep button{min-height:46px;padding:0;font:24px var(--display)}
+.skStep button[aria-disabled=true],.skStep button:disabled{opacity:.45}
+.skSlider{width:min(100%,360px);margin:0;height:44px;accent-color:var(--gold);touch-action:pan-y}
+.skCommands{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.skCommands button{min-height:46px}
+.skCommands .textbtn{color:var(--teal)}
+.skTags,.skRead{color:var(--teal);margin:8px auto 0;font-weight:850}
+.skNote:not(:empty){padding:10px 12px;margin:12px auto 0;background:#f6b05615;color:#ffe3ad;border-left:3px solid var(--gold);border-radius:0 12px 12px 0;text-align:left}
+.skRecap{padding:14px 16px;text-align:left;border:1px solid var(--line);background:#071a37;border-radius:16px;margin:14px 0}
+.skRecap p+p{margin-top:12px}
+.skRecap b{color:var(--teal);display:block;margin-bottom:4px;overflow-wrap:anywhere}
+.skPark .gold{margin-bottom:4px}
+@media(max-width:420px){
+ .skPark{font-size:15px}
+ .skCommands{gap:7px}
+ .skCommands button{padding:7px 10px;font-size:15px}
+ .skCommands .textbtn{padding:0 2px}
+ .skStep b{font-size:16px}
+}

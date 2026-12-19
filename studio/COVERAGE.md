@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**19 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Eighteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**19 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Nineteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -28,8 +28,8 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Play** [Firefly Pass tutor](../polyLab.js) traces height from x = 0 to each x-axis intersection. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. **Bonus** Lantern patrol 1–4 distinguishes a straight-line crossing, a single touch, no real zero and three contacts on a cubic graph. | Find zeroes on a new graph without an equation or live readout. |
-| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Shown** The forge tutor toggles between one and two times the whole polynomial. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. **Bonus** Lantern patrol 5–6 checks the sum and product for −½ and 2, then asks for a prediction after scaling all coefficients by −2. | Ask learners to explain why a nonzero scale preserves the zeroes before revealing the reason. |
+| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Play** [Firefly Pass tutor](../polyLab.js) traces height from x = 0 to each x-axis intersection. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. **Bonus** Lantern patrol 1–4 distinguishes a straight-line crossing, a single touch, no real zero and three contacts on a cubic graph. **Bonus** [Midnight skatepark](../skate.js) asks for predictions as two contacts merge and disappear, then checks a track rebuilt from two new zeroes. | Find zeroes on a new graph without an equation or live readout. |
+| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Shown** The forge tutor toggles between one and two times the whole polynomial. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. **Bonus** Lantern patrol 5–6 checks the sum and product for −½ and 2, then asks for a prediction after scaling all coefficients by −2. **Play** [skate challenges](../skatePractice.js) include negative leading coefficients, a reciprocal sum and a distance recovered from the sum and product. | Ask learners to explain why a nonzero scale preserves the zeroes before revealing the reason. |
 
 ### 03 · Pair of Linear Equations in Two Variables
 

@@ -8,6 +8,7 @@ export async function testPractice(browser,url){
   await page.goto(url)
   await page.waitForSelector('[data-do=map]')
   const failures=await page.evaluate(async()=>{
+   const {skateChallenge}=await import('./skatePractice.js')
    const {checks}=await import('./checks.js')
    const {duckStories}=await import('./narration.js')
    const {mastery}=await import('./mastery.js')
@@ -41,12 +42,13 @@ export async function testPractice(browser,url){
     check(fitsLesson()&&visible('dialog .lesson'),'tutor working')
     get('.tutor nav [data-step="2"]').click()
     check(fitsLesson()&&get('.tutor').textContent.includes(foundations[id][3]),'extension')
-    const choose=(scope,item)=>{
+    const choose=(scope,item,tip)=>{
      const [question,right,wrong,,why]=item
      const box=get(scope+' .duckQuiz')
      const answers=Array.from(box.querySelectorAll('.answers button'))
      check(box.querySelector('p').textContent===question&&answers.length===3,'wrong challenge')
      answers.find(b=>b.textContent===wrong).click()
+     if(tip)check(box.innerText.includes(tip),'specific feedback missing')
      check(!box.innerText.includes(why),'answer leaked')
      if(item===mastery[0][1])check(box.querySelectorAll('.tileHint span').length===6,'sticker count')
      if(item===mastery[4][0])check(box.innerText.includes('positive 5'),'signed nudge')
@@ -84,11 +86,14 @@ export async function testPractice(browser,url){
     const now=save()
     check(now.pages[id].plays===2&&now.pages[id].due===original.pages[id].due,'review scheduling')
     check(Object.keys(now.pages).length===id+1&&now.last===original.last,'unexpected progress')
-    for(let i=0;i<4;i++){
+    const poly=id>=3&&id<=5
+    for(let i=0;i<(poly?11:4);i++){
      if(i){tap('practice');solve()}
      check(get('[data-do=practice]').disabled,'advanced too early')
-     const item=i<3?mastery[id][i]:mastery[id-id%3+(id+1)%3][2]
-     choose('main',item)
+     const mix=Math.floor((i-3)/2)
+     const skate=i>=4&&i%2===0?skateChallenge(id,(i-4)/2):null
+     const item=skate?.item||(i<3?mastery[id][i]:mastery[id-id%3+(id+1+mix%2)%3][2-Math.floor(mix/2)])
+     choose('main',item,skate?.tips[0])
      const scene=duckStories[id]?.[i]
      if(scene)check(get('main .reason p')?.textContent===scene[2],'missing story pay-off')
      check(!get('[data-do=practice]').disabled&&fits(),'practice progression')
@@ -106,8 +111,8 @@ export async function testPractice(browser,url){
   await page.reload()
   await page.locator('[data-do=map]').first().waitFor()
   const pages=await page.evaluate(()=>JSON.parse(localStorage.getItem('moonlight-express-v1')).pages)
-  assert.equal(Object.values(pages).filter(p=>p.challenges===4).length,42)
+  for(let i=0;i<42;i++)assert.equal(pages[i].challenges,i>=3&&i<=5?11:4)
   assert.deepEqual(errors,[])
-  console.log('42 tutor paths, 126 challenges, chapter mixes and return routes passed at 320 px.')
+  console.log('42 tutor paths, 138 challenges, chapter mixes and return routes passed at 320 px.')
  }finally{await page.close()}
 }

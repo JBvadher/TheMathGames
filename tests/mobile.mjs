@@ -97,7 +97,7 @@ async function mobile(engine,model){
    await tap('hint');await tap('demo');await tap('check');await playing('maths-41')
    await tap('map');assert.ok(await paused())
    await tap('bonuses')
-   for(let i=1;i<=18;i++){
+   for(let i=1;i<=19;i++){
     await tap('extra'+i)
     await p.locator('#extra button').first().waitFor()
     assert.equal(await p.locator('[data-do=retryExtra]').count(),0)
@@ -133,6 +133,31 @@ async function mobile(engine,model){
      await jam('yes');await jam('no');await jam('next');await playing('encore-4')
      await snap('duet')
      await jam('finish');await paused()
+    }
+    if(i===19){
+     const sk=id=>p.locator('[data-sk="'+id+'"]').tap()
+     await playing('skate-0')
+     await snap('park')
+     await sk('tag')
+     assert.match(await p.innerText('.skNote'),/below/)
+     await sk('xLess')
+     assert.equal(await p.innerText('.skNote'),'')
+     await sk('xLess');await sk('tag')
+     assert.match(await p.innerText('.skNote'),/both axes/)
+     await p.locator('.skSlider').fill('4')
+     await sk('tag');await sk('next');await playing('skate-1')
+     await sk('pick2');await playing('skate-5')
+     await snap('touch')
+     await sk('next');await playing('skate-2')
+     await sk('pick1');await playing('skate-6')
+     await sk('next');await playing('skate-3')
+     await sk('check')
+     await snap('rebuild')
+     await sk('hint');await sk('hint')
+     await sk('check');await playing('skate-4')
+     await snap('park-end')
+     await sk('finish')
+     assert.match(await p.innerText('main'),/Laser rider/)
     }
     await tap('return')
    }
