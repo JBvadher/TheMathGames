@@ -1,6 +1,6 @@
 # Moonlight Express · Class X coverage audit
 
-**19 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Seventeen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
+**19 December 2026 · release snapshot.** The main route offers three interactive puzzles in each of 14 chapters. Eighteen bonus games include guided proof construction, special-angle ratios and three estimates for the same grouped distribution. Priority gaps remain in independent vertex matching, building algebraic models from word problems and independent transfer. The game checks selected mathematical statements. It cannot grade a proof written in the scratchpad.
 
 ## How to read this audit
 
@@ -21,15 +21,15 @@ The scope comes from the [CBSE 2026–27 Class X mathematics syllabus, pages 3�
 | Subskill | Evidence | What still needs work |
 |---|---|---|
 | Identify factors, use prime multiplicities and explain unique factorisation | **Bonus** yard job 1 checks divisibility. **Play** primeLock adjusts exponents. **Shown** its lesson states uniqueness up to order. | **Gap** Build the prime factorisation from a composite number and compare two different factor trees. |
-| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. **Bonus** Ticket mix-up pairs cutting fabric and synchronising music with the same two numbers. **Bonus** [Duck’s silent disco](../disco.js) checks maximum square size, sticker count and the first joint flash, rejecting later coincidences. | Explain the method without a menu of choices. |
+| Decide between a greatest common divisor and a first common multiple | **Play** splitCargo, signalSync and primeLock. **Bonus** yard jobs 2–3 use the minimum and maximum required copies. **Shown** N01 uses ribbons and rhythms. **Bonus** Ticket mix-up pairs cutting fabric and synchronising music with the same two numbers. **Bonus** [Duck’s silent disco](../disco.js) checks maximum square size, sticker count and the first joint flash, rejecting later coincidences. **Bonus** [The late meow](../encore.js) checks an offset first meeting, the repeat interval and an odd versus even impossibility as enrichment. | Explain the method without a menu of choices. |
 | Irrationality of √2, √3 and √5 and simple consequences | **Guided** W01 builds a contradiction for √5 and extends it to 3 + 2√5. **Bonus** Proof carriage 1 and 4 require a contradiction for √2 and 2 + √3 using divisibility of squares. | Repeat on blank paper without statement tiles. |
 
 ### 02 · Polynomials
 
 | Subskill | Evidence | What still needs work |
 |---|---|---|
-| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. **Bonus** Lantern patrol 1–4 distinguishes a straight-line crossing, a single touch, no real zero and three contacts on a cubic graph. | Find zeroes on a new graph without an equation or live readout. |
-| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. **Bonus** Lantern patrol 5–6 checks the sum and product for −½ and 2, then asks for a prediction after scaling all coefficients by −2. | Ask learners to explain why a nonzero scale preserves the zeroes before revealing the reason. |
+| Connect zeroes with graph contacts and substitution | **Play** fireflies 1–2 locate two integer zeroes. **Play** [Firefly Pass tutor](../polyLab.js) traces height from x = 0 to each x-axis intersection. **Shown** N02 explains touching and crossing. **Play** 04 tangent demonstrates a repeated root. **Bonus** Lantern patrol 1–4 distinguishes a straight-line crossing, a single touch, no real zero and three contacts on a cubic graph. | Find zeroes on a new graph without an equation or live readout. |
+| Relate quadratic zeroes to coefficients | **Play** fireflies 2–3 use sum and product in both directions. **Shown** The forge tutor toggles between one and two times the whole polynomial. **Guided** W02 expands a non-monic quadratic and checks the y-intercept. **Bonus** Lantern patrol 5–6 checks the sum and product for −½ and 2, then asks for a prediction after scaling all coefficients by −2. | Ask learners to explain why a nonzero scale preserves the zeroes before revealing the reason. |
 
 ### 03 · Pair of Linear Equations in Two Variables
 

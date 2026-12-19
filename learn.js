@@ -1,8 +1,9 @@
+import {mountPoly} from './polyLab.js'
 import {checks} from './checks.js'
 import {mastery} from './mastery.js'
 import {foundations} from './foundations.js'
 import {mountModel} from './models.js'
-import {tracks} from './narration.js'
+import {tracks,labTips} from './narration.js'
 
 // Three challenges per skill. After those, mix in the other two skills in
 // the chapter. Each round stays fixed until the player completes it.
@@ -36,6 +37,15 @@ const nudges=new Map([
  [mastery[2][0],['200 is bigger than both passwords. Look for powers they can both spare.', 'Both have a 5. Is there a 2 in each password too?']],
  [mastery[2][1],['18 divides both numbers. The lock wants a number both can divide into.', '720 is divisible by both. Does half of it work too?']],
  [mastery[2][2],['That matches the product. Now check whether 12 divides 72 exactly.', '144 gives the right LCM. What is the greatest factor it shares with 12?']],
+ [checks[3],['Both factors vanish at the same position. Count different spots on the ground.', 'Try putting 4 in place of x. What is zero squared?']],
+ [checks[4],['That’s one root. The square gives two identical factors. Count both.', 'A plus inside the bracket needs a negative input to cancel it.']],
+ [checks[5],['At x = 1, adding 3 changes the output from zero to three.', 'Try x = 5 in the changed bracket. Does it still vanish?']],
+ [mastery[3][0],['A touch is enough. What height does the drone reach at the bounce?', 'The height needs to be zero. The horizontal position can be anywhere.']],
+ [mastery[3][1],['At x = 0 the output is −9. Which number squared makes 9?', 'Squaring either of those gives 81. We need a square of 9.']],
+ [mastery[3][2],['It touched once before the lift. Can the lowest point still reach zero?', 'A square is never negative. Could it cancel the extra 1?']],
+ [mastery[5][0],['At −5 this gives −10. What would cancel the minus five?', 'Five times −5 is −25. Look for a way to make zero.']],
+ [mastery[5][1],['Check x = 2. The middle term needs to cancel the other two terms.', 'Both zeroes fit. Now multiply the whole expression to get the requested leading coefficient.']],
+ [mastery[5][2],['At x = 0 the output is 4. What would scale it to 8?', 'At x = 0 the brackets already give 4. Multiplying by 8 takes us to 32.']],
  [mastery[4][0],['7 + (−2) gives positive 5. Flip the signs and check both clues.', 'The sum works! Two negatives multiply to a positive. We need opposite signs.']],
  [mastery[4][1],['The leading coefficient is 2. Divide 7 by 2 before subtracting the known zero.', 'The product is 3 divided by 2. Can 3 times 1 give that?']],
  [mastery[4][2],['Each square is positive and one zero is already 1. Add the other square too.', 'Squaring the sum counts an extra 2pq. Remember that pq is negative.']]
@@ -97,11 +107,11 @@ export function quiz(el,{label,item,payoff},onSolve){
 export function tutor(id,puzzle,step,{modal,listen,worked,bind}){
  const [,basic,bridge,stretch]=foundations[id]
  const names=['Picture it','Your puzzle','Go further']
- const file=['basics-','guide-','deeper-'][step]+id
+ const file=['basics-',labTips[id]?'lab-':'guide-','deeper-'][step]+id
  const tabs=names.map((name,i)=>`<button data-step="${i}" ${step===i?'aria-current="step"':''}>${name}</button>`).join('')
  const lesson=[
   `<div class="caps">A separate example</div><p>${basic}</p><div class="model"></div><p class="watchFor">${bridge}</p>`,
-  `<p>${tracks[id][1]}</p><div class="model"></div>${worked(puzzle)}`,
+  `<p>${labTips[id]||tracks[id][1]}</p><div class="model"></div>${worked(puzzle)}`,
   `<p>${stretch}</p><section class="duckQuiz"></section>`
  ]
  modal('Let’s unpack it',`<section class="tutor">
@@ -114,6 +124,7 @@ export function tutor(id,puzzle,step,{modal,listen,worked,bind}){
   next.onclick=()=>tutor(id,puzzle,Number(next.dataset.step),{modal,listen,worked,bind})
  }
  if(step===2)quiz(panel.querySelector('.duckQuiz'),{label:'Quick check',item:checks[id]})
+ else if(step===1&&(id===3||id===5))mountPoly(panel.querySelector('.model'),id,puzzle)
  else if(step===(id===4?1:0))mountModel(panel.querySelector('.model'),id,puzzle)
  bind(panel.querySelector('[data-clip]'),file)
 }

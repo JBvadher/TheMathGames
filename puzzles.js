@@ -272,8 +272,11 @@ function fireflies(r,k){
           status(poly(2,i,j)),match(`f(${p}) = ${value(p)}`,!value(p)),match(`f(${q}) = ${value(q)}`,!value(q))]
       },
       diagnose(i,j){
-        return i!==b ? `The zeroes currently need to add to ${-i/2}. Your two fireflies add to ${p+q}. Adjust b.` :
-          `The sum matches. The product should be ${p*q}, but c/2 is ${j/2}.`
+        const d=i*i-8*j
+        const contact=d<0?'Your curve stays above the floor. It has no real zeroes. ':
+          d===0?`Your curve only touches the floor at x = ${-i/4}. That’s a repeated zero. `:''
+        return contact+(i!==b ? `For these fireflies, −b/2 must equal ${p} + ${q} = ${p+q}. Right now −b/2 = ${-i/2}. Adjust b.` :
+          `Keep b. The product needs to be ${p*q}, but c/2 is ${j/2}. Adjust c.`)
       }
     })
   }
@@ -301,6 +304,13 @@ function fireflies(r,k){
     diagnose(i,j){
       if(r && i+j!==p+q) return `${i} + ${j<0?'('+j+')':j} = ${i+j}. The sum needs to be ${p+q}, the opposite of the x coefficient ${b}.`
       if(r && i*j!==p*q) return `The sum is right! Your product is ${i*j}. Try a negative and a positive number that multiply to ${p*q} and still add to ${p+q}.`
+      if(!r){
+       if(i===q&&j===q)return `Both found the larger zero at ${q}. Leave green there and move gold left.`
+       if(i===p&&j===p)return `Both found the smaller zero at ${p}. Leave gold there and move green right.`
+       if(i===q&&j!==p)return `Gold found the right-hand zero at ${q}. Put green there, then move gold to the smaller zero.`
+       if(j===p&&i!==q)return `Green found the left-hand zero at ${p}. Put gold there, then move green to the larger zero.`
+       if(i===0||j===0)return `At x = 0 the height is ${val(0)}. That’s the y-intercept. Look for the two places where the height is 0.`
+      }
       return pairDiagnosis(i,j,p,q)
     }
   })

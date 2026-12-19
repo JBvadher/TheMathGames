@@ -1,3 +1,4 @@
+import {testEncore} from './encore.mjs'
 import {testDisco} from './disco.mjs'
 import {testFoundry} from './foundry.mjs'
 import {testBooth} from './booth.mjs'
@@ -83,8 +84,9 @@ export async function bonuses(page,click,state,fits){
  await testFoundry(page,click,state,fits)
  await testBooth(page,click,state,fits)
  await testDisco(page,click,state,fits)
+ await testEncore(page,click,state,fits)
  const count=await page.locator('.detour').count()
- assert.equal(count,17)
+ assert.equal(count,18)
  assert.match(await page.textContent('[data-do=bonuses]'),new RegExp(count+'/'+count+'$'))
  await page.reload()
  await page.waitForSelector('[data-do=map]')

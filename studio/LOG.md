@@ -73,3 +73,13 @@ The seventeenth bonus game uses the same two numbers for a poster and two lights
 Chrome and WebKit walked all four sets, checked 90 sticker positions, counted the squares, rejected the second coincidence and verified badge persistence. All 208 Real Numbers control states and nine challenge keys passed independent checks. The 42 tutor paths and 126 practice tasks passed at 320 px. Both phone simulations played the four new recordings, and all 227 audio files decoded. Physical phones, classroom transfer and retention remain unverified.
 
 Next, try an offset beat where the first shared hit differs from the interval between hits. Compare the resulting hints with the solved 18-second cat problem. Extend the choice-specific feedback to neighbouring polynomial skills.
+
+## The late meow and the Firefly Pass tutor
+
+Biscuit starts singing two seconds after the drum. The first duet is at 18 seconds, the next at 42. The difference is the 24-second LCM. The encore makes the player find both, then changes the numbers and removes the chart until a guess or a request for help. Moving the microphone another second sets up an even versus odd impossibility. A review caught the demonstration leaving the wrong pad highlighted alongside the right column. The cue, selected pad and chart now update together.
+
+On the previous public build one firefly could be on a zero and get a generic message that neither was in its slot. The forge also gave the same sum advice for a curve with no real zeroes and one with a repeated zero. Both now identify the actual situation. All three Polynomials tutors have interactive controls and dedicated speech. The graph models use the current values, with separate everyday examples for the basics.
+
+Chrome and WebKit checked all four rhythm sets, the practice routes, 256 crossing pairs, 484 signed pairs and 1,700 coefficient selections. The deck test now verifies every proposed move for the four silent disco sets. The full mobile walkthrough played all three polynomial activities and both narrated bonus games. A separate narrow-screen run completed the disco, entered the encore, returned to the story and retained both badges on reload. All 235 local recordings decoded. Physical devices and lasting understanding remain untested.
+
+Next, ask learners to predict how many zeroes remain before lifting an arch. Try examples where x = 0 itself is a zero, and test feedback at the exact transition from two real roots to one repeated root.

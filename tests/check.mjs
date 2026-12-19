@@ -1,3 +1,4 @@
+import {testPolynomialFeedback} from './polynomials.mjs'
 import {testRealFeedback} from './real-numbers.mjs'
 import {testFeedback} from './feedback.mjs'
 import {testPractice} from './practice.mjs'
@@ -35,6 +36,7 @@ try{
  await testDialog(browser,url)
  await testOptional(browser,url)
  await testComfort(browser,url)
+ await testPolynomialFeedback(browser,url)
  await testRealFeedback(browser,url)
  await testFeedback(browser,url)
  await testPractice(browser,url)

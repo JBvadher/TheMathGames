@@ -46,6 +46,33 @@ export async function testDisco(page,click,state,fits){
   assert.match(await page.innerText('.djNote'),/added/)
   await dj('count'+(cols*rows))
   await fits('Disco lights')
+  // Every suggested move must be available and take one step toward
+  // the first shared hit, including a pair that would meet too late.
+  const fails=await page.evaluate(({w,h,time})=>{
+   const errors=[]
+   const tap=id=>document.querySelector('[data-dj="'+id+'"]').click()
+   let prior=1
+   for(let a=w;a<=2*time;a+=w){
+    if(a>w)tap('next0')
+    while(prior>1){tap('back1');prior--}
+    for(let b=h;b<=2*time;b+=h){
+     if(b>h){tap('next1');prior++}
+     if(a===b)continue
+     tap('sync')
+     const text=document.querySelector('.djNote').textContent
+     const hint=text.match(/(gold|mint) deck (back|forward)/)
+     if(!hint){errors.push([a,b,text]);continue}
+     const before=hint[1]==='gold'?a:b
+     const gap=hint[1]==='gold'?w:h
+     const after=before+(hint[2]==='back'?-gap:gap)
+     if(after<gap||after>2*time||Math.abs(after-time)>=Math.abs(before-time))errors.push([a,b,text])
+    }
+   }
+   for(let n=1;n<2*time/w;n++)tap('back0')
+   for(let n=1;n<2*time/h;n++)tap('back1')
+   return errors
+  },{w,h,time})
+  assert.deepEqual(fails,[])
   await dj('sync')
   assert.match(await page.innerText('.djNote'),new RegExp((w-h)+' seconds apart'))
   assert.match(await page.innerText('.djNote'),/mint deck forward/)

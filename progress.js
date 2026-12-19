@@ -1,5 +1,5 @@
 const key='moonlight-express-v1'
-export const blank=()=>({pages:{},buddy:'',books:[],badges:[],discos:0,inspections:0,bestInspection:0,last:0,sound:false,slow:false,motion:'auto',intro:false})
+export const blank=()=>({pages:{},buddy:'',books:[],badges:[],encores:0,discos:0,inspections:0,bestInspection:0,last:0,sound:false,slow:false,motion:'auto',intro:false})
 export function load(badgeIds=[]){
  const out=blank()
  try{
@@ -11,6 +11,7 @@ export function load(badgeIds=[]){
     out.pages[i]={due:p.due,rank:Math.min(3,p.rank),plays:p.plays,challenges:Number.isSafeInteger(p.challenges)&&p.challenges>=0&&p.challenges<=p.plays?p.challenges:0,solo:p.solo===true}
   }
   if(Array.isArray(data.badges)) out.badges=badgeIds.filter(n=>data.badges.includes(n))
+  if(Number.isSafeInteger(data.encores)&&data.encores>=0)out.encores=data.encores
   if(Number.isSafeInteger(data.discos)&&data.discos>=0)out.discos=data.discos
   if(Number.isSafeInteger(data.inspections)&&data.inspections>=0)out.inspections=data.inspections
   if(Number.isInteger(data.bestInspection)&&data.bestInspection>=0&&data.bestInspection<=8)out.bestInspection=data.bestInspection

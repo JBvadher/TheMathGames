@@ -97,7 +97,7 @@ async function mobile(engine,model){
    await tap('hint');await tap('demo');await tap('check');await playing('maths-41')
    await tap('map');assert.ok(await paused())
    await tap('bonuses')
-   for(let i=1;i<=17;i++){
+   for(let i=1;i<=18;i++){
     await tap('extra'+i)
     await p.locator('#extra button').first().waitFor()
     assert.equal(await p.locator('[data-do=retryExtra]').count(),0)
@@ -120,7 +120,45 @@ async function mobile(engine,model){
      await dj('finish')
      assert.match(await p.innerText('main'),/Disco director/)
     }
+    if(i===18){
+     const jam=id=>p.locator('[data-jam="'+id+'"]').tap()
+     await playing('encore-0')
+     await jam(24)
+     assert.match(await p.innerText('.jamAnswer'),/gap between duets/)
+     await snap('solo')
+     await jam(18);await jam('next');await playing('encore-1')
+     await jam(42);await jam('next');await playing('encore-2')
+     await snap('remix')
+     await jam(24);await jam('next');await playing('encore-3')
+     await jam('yes');await jam('no');await jam('next');await playing('encore-4')
+     await snap('duet')
+     await jam('finish');await paused()
+    }
     await tap('return')
+   }
+  }
+  if(full){
+   await tap('stations')
+   for(const r of [0,1,2]){
+    await tap('station2');await tap('round'+r)
+    await tap('understand');await playing('basics-'+(3+r))
+    await p.locator('.tutor nav [data-step="1"]').tap()
+    await playing('lab-'+(3+r))
+    if(r===0){
+     assert.match(await p.innerText('.polyNote'),/y-intercept/)
+     await p.locator('[data-poly=plus]').tap()
+     await p.locator('.polyControls input').fill('5')
+     assert.match(await p.innerText('.polyNote'),/Both landings/)
+    }else if(r===1){
+     await p.getByRole('button',{name:'Previous factor pair'}).tap()
+     assert.match(await p.innerText('.labNote'),/Both clues match/)
+    }else{
+     await p.locator('[data-poly=double]').tap()
+     assert.match(await p.innerText('.polyNote'),/twice zero/)
+    }
+    await snap('poly'+r)
+    await tap('close')
+    await tap('map')
    }
   }
   if(!live){

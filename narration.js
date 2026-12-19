@@ -278,3 +278,10 @@ export const duckStories = {
     ['What’s in this vault, anyway? Gold? Diamonds?', 'Duck just whispered, “Lunch.” After this arch, we’ll square the two numbers and add them to get inside.', 'Click! Inside is a single breadcrumb on a velvet cushion. Duck insists it’s a family heirloom.']
   ]
 }
+
+// Speak to the controls in the tutor, which differ from the main puzzle.
+export const labTips = {
+  3:'One firefly, two landing spots. Slide along the curve. When the height reaches zero, a green dot marks the spot. Can you light up both?',
+  4:'Watch the arrows. Go left for a negative number, then right for a positive one. Every pair here gets the product right. Switch pairs until you land on the sum we need.',
+  5:'Tap the two times button. Watch the height where x is zero. Even the dip gets twice as deep! Now check the two green dots. Why did they stay put?'
+}

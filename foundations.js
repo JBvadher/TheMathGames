@@ -22,10 +22,10 @@ export const foundations = [
 
   // Polynomials
   [
-    'Where does the firefly’s flight path cross the floor?',
-    'Picture a skateboard rolling through a dip. At street level its height is zero. If that happens at pavement marks two and seven, those marks are the two zeroes.',
-    'Read the position along the horizontal axis where the height vanishes. The position itself can be far from zero.',
-    'A curve can touch the axis and turn back. That contact still gives a zero. For a quadratic it represents a repeated root.'
+    'Where does the firefly reach height zero?',
+    'Biscuit drops his sandwich from a diving board. At second zero it’s above the pool. One second later, splash! The sandwich reaches height zero. Duck gets lunch.',
+    'The height at time zero gives the y intercept. For a zero, do the reverse. Find the time when the height is zero. Here that’s one second.',
+    'Picture a bowl with a curved bottom resting on a table. A quadratic that just touches the horizontal axis has one contact point and a repeated root.'
   ],
   [
     'Two missing numbers left fingerprints in their sum and their product.',
@@ -34,10 +34,10 @@ export const foundations = [
     'For a quadratic with real roots, count a repeated root twice when using the sum and product. The graph can show just one contact.'
   ],
   [
-    'Build a curve backwards from the two places where it must meet the ground.',
-    'Want a zero at five? Start with a rule that subtracts five from the input. Five goes in and zero pops out. Multiply two such rules together and either can switch the whole product off.',
-    'Doubling the leading term alone changes the curve. Double the entire expanded product to keep both zeroes.',
-    'Two distinct zeroes determine a quadratic up to a nonzero multiplier. Fixing the leading coefficient removes that last freedom.'
+    'Can you stretch the curve while keeping both landing spots fixed?',
+    'Biscuit turns up the volume during a pause in his song. Twice the silence! At any zero, doubling the whole output still gives zero.',
+    'Want silence at negative two and three? Multiply the bracket x plus two by the bracket x minus three. Either bracket can switch the sound off. Double the whole product to keep both spots.',
+    'Any nonzero multiplier keeps exactly the same zeroes. Multiplying by zero goes too far. It silences every input, and the graph becomes a flat line.'
   ],
 
   // Pair of Linear Equations in Two Variables

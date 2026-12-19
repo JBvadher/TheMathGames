@@ -12,6 +12,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 18:{chapter:1,featured:true,name:'The late meow',description:'Catch Biscuit’s solo when two rhythms start at different times',file:'encore',badge:'Rhythm detective',end:'Duck offers Biscuit a record deal. One condition. No solos at three in the morning.'},
  17:{chapter:1,featured:true,name:'Duck’s silent disco',description:'Cover a poster and sync two lights with the same numbers',file:'disco',badge:'Disco director',end:'Duck hands you a tiny gold record. Biscuit tries to eat it. “I was told there’d be a biscuit on the cover.”'},
  16:{chapter:14,name:'Ticket mix-up',description:'Spot the right method on eight mixed tickets',file:'inspector',badge:'Night inspector',end:'Biscuit finds the missing ticket punch. All this time he was using it to make confetti.'},
  15:{chapter:6,name:'The sign shop',description:'Repair a set of triangular station signs',file:'signs',badge:'Master sign maker',end:'Biscuit hangs the new sign above the door. “Perfect!” He turns it over. “Ah. I painted the back.”'},
@@ -297,6 +298,7 @@ async function arcade(ch,back=map){
  host.replaceChildren()
  host.removeAttribute('aria-busy')
  cleanup=mount(host,result=>{
+  if(ch===18)data.encores++
   if(ch===17)data.discos++
   if(ch===16){
    data.inspections++
@@ -306,10 +308,12 @@ async function arcade(ch,back=map){
   store();tone([392,523,659,784,1047])
   view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${extra.badge}</h1>
   <p>${extra.end}</p>
+  ${ch===17?btn('extra18','Play the encore · The late meow','glass'):''}
   ${ch===16?'<p>First try without a clue · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
+  if(ch===17)actions.extra18=()=>arcade(18,back)
   actions.return=back;actions.again=()=>arcade(ch,back)
- },ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
+ },ch===18?data.encores:ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
   panel.innerHTML=chat(...lines)+listen(file)
   narrator.bind(panel.querySelector('[data-clip]'),file,data.sound&&!pop.open,data.slow)
  })
@@ -436,6 +440,7 @@ function play(id,review=false,previous=null){
   ${end?`<p class="story">${lines[3]}</p>${remark(data.buddy,ch)}`:''}
   <div class="pair nextSteps">${btn('forward',label+icon('next'),'gold')}
   ${btn('practice',icon('reset')+' Try another · '+nextRound.label,'glass')}</div>
+  ${id===1?btn('side18',icon('star')+' Play The late meow','textbtn bonuslink'):''}
   ${id===0||id===1?btn('side17',icon('star')+' Play Duck’s silent disco','textbtn bonuslink'):''}
   ${id===17?btn('film6',icon('play')+' Watch the holiday stamp','glass'):''}
   ${id===0&&!review?seating(data.buddy):''}
