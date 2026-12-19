@@ -12,6 +12,7 @@ import {stops,ending} from './story.js'
 import {blank,load,save,mark,due,count,next,sequence} from './progress.js'
 
 const extras={
+ 20:{chapter:2,featured:true,name:'Duck’s rooftop shoot',description:'Direct a stunt and choose the poster or a prank',file:'jump',badge:'Stunt photographer',end:'Biscuit opens a photography studio. His first client is a tortoise. “Finally. Someone who can hold a pose.”'},
  19:{chapter:2,featured:true,name:'Midnight skatepark',description:'Ride a glowing curve and rebuild the track for Duck',file:'skate',badge:'Laser rider',end:'Biscuit awards Duck a gold medal for the double jump. Duck holds up one wing. “It was the same jump twice.”'},
  18:{chapter:1,featured:true,name:'The late meow',description:'Catch Biscuit’s solo when two rhythms start at different times',file:'encore',badge:'Rhythm detective',end:'Duck offers Biscuit a record deal. One condition. No solos at three in the morning.'},
  17:{chapter:1,featured:true,name:'Duck’s silent disco',description:'Cover a poster and sync two lights with the same numbers',file:'disco',badge:'Disco director',end:'Duck hands you a tiny gold record. Biscuit tries to eat it. “I was told there’d be a biscuit on the cover.”'},
@@ -234,7 +235,7 @@ function map(bonus=false){
  ${!bonus&&[1,5,11,14].every(c=>count(data,c)>0)?btn('inspect',icon('star')+' Try mixed tickets','glass review'):''}
  ${list.length?btn('review',icon('reset')+' Revisit '+list.length+' puzzle'+(list.length===1?'':'s'),'gold review'):''}
  <div class="routes">${btn('stations',icon('map')+' Stations','routeTab '+(!bonus?'chosen':''))}${btn('bonuses',icon('star')+' Bonus games · '+data.badges.length+'/'+Object.keys(extras).length,'routeTab '+(bonus?'chosen':''))}</div>
- <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).sort(([,a],[,b])=>Number(!!b.featured)-Number(!!a.featured)).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
+ <div class="detours" ${bonus?'':'hidden'}>${Object.entries(extras).sort(([i,a],[j,b])=>Number(!!b.featured)-Number(!!a.featured)||(a.featured?j-i:i-j)).map(([ch,item])=>btn('extra'+ch,icon(data.badges.includes(+ch)?'check':ch==='1'?'flag':'star')+'<span><b>'+item.name+'</b><small>'+item.description+'</small></span>','detour')).join('')}</div>
  <div class="stops" ${bonus?'hidden':''}>${stops.map(([name,topic],i)=>{
  const ch=i+1,n=count(data,ch)
  return btn('station'+ch,`<span class="stopnum">${n===3?icon('check'):pad(ch)}</span><span class="stationcopy"><b>${name}</b><span>${topic}</span></span><span class="beads" aria-hidden="true">${[0,1,2].map(r=>`<i class="${data.pages[i*3+r]?'lit':''}"></i>`).join('')}</span>`,'stop '+(n===3?'done':''),name+' · '+topic+' · '+n+' of 3 puzzles')
@@ -299,6 +300,7 @@ async function arcade(ch,back=map){
  host.replaceChildren()
  host.removeAttribute('aria-busy')
  cleanup=mount(host,result=>{
+  if(ch===20)data.jumps++
   if(ch===19)data.skates++
   if(ch===18)data.encores++
   if(ch===17)data.discos++
@@ -310,12 +312,14 @@ async function arcade(ch,back=map){
   store();tone([392,523,659,784,1047])
   view('badge',`<section class="panel payoff"><div class="medal">${icon('star')}</div>${small('Bonus game complete')}<h1>${extra.badge}</h1>
   <p>${extra.end}</p>
+  ${ch===19?btn('extra20','Direct Duck’s rooftop shoot','glass'):''}
   ${ch===17?btn('extra18','Play the encore · The late meow','glass'):''}
   ${ch===16?'<p>First try without a clue · '+result.solo+'/8 this trip · '+data.bestInspection+'/8 best</p>':''}
   <div class="pair">${btn('return','Back to the train','gold')}${btn('again','Play again')}</div></section>`)
+  if(ch===19)actions.extra20=()=>arcade(20,back)
   if(ch===17)actions.extra18=()=>arcade(18,back)
   actions.return=back;actions.again=()=>arcade(ch,back)
- },ch===19?data.skates:ch===18?data.encores:ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
+ },ch===20?data.jumps:ch===19?data.skates:ch===18?data.encores:ch===17?data.discos:data.inspections,tone,(panel,lines,file)=>{
   panel.innerHTML=chat(...lines)+listen(file)
   narrator.bind(panel.querySelector('[data-clip]'),file,data.sound&&!pop.open,data.slow)
  })

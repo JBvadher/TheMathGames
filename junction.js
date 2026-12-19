@@ -1,24 +1,24 @@
 // Track coordinates represent complete straight lines. The grid is just a window.
 const tracks=[
  {gold:[1,0,2],teal:[0,1,1],line:'“A parcel for the moon,” says Biscuit. “Apparently the postcode is two numbers.”',
-  tip:'For x = 2, every point in column 2 works. For y = 1, look along row 1.',
+  tip:'Trace column 2 and row 1. How many places can be in that row and that column at once?',
   result:'Only (2, 1) satisfies both equations. A vertical line and a horizontal line meet exactly once.'},
  {gold:[1,1,1],teal:[2,2,4],line:'If the chai cart misses us, Biscuit has to make the tea. He’s already looking for the milk.',
-  tip:'Try (0, 1) and (1, 0) for gold. Divide the teal equation by 2 to get x + y = 2.',
+  tip:'Divide the teal equation by 2 to get x + y = 2. Can a pair also add to 1?',
   result:'The teal equation simplifies to x + y = 2. The same sum cannot equal both 1 and 2. No meeting, even off the map. Biscuit finds the kettle.'},
  {gold:[1,-1,1],teal:[-2,2,-2],line:'Biscuit reports a missing track. The clerk is absolutely sure he drew two.',
-  tip:'Try (1, 0) and (2, 1) for gold. Divide the whole teal equation by −2. The same pins work again.',
+  tip:'Divide the whole teal equation by −2. The same pins work on both lines. What about the bits between the pins?',
   result:'Multiply all of x − y = 1 by −2 to get the teal equation. Every point on the line works, including those between pins. Infinitely many solutions!'}
 ]
 const tests=[
  {gold:[1,2,3],make:k=>[2,4,k],text:'2x + 4y = k',start:3,goal:'all',
-  tip:'Double every term in the gold equation, including its right side.',
+  tip:k=>`Double the gold equation. The right side becomes 2 × 3. Your teal side is ${minus(k)}. Do they match?`,
   result:'All three numbers doubled. These are two tickets for the same ride.'},
  {gold:[1,0,2],make:k=>[2,0,k],text:'2x = k',start:4,goal:'none',
-  tip:'The teal rail lies at x = k/2. Move it away from x = 2.',
+  tip:k=>`Teal stands at x = ${minus(k)} ÷ 2 = ${minus(k/2)}. Gold stands at x = 2. Are those columns different?`,
   result:'Both rails stand upright at different x values. No need to divide by a missing y coefficient.'},
  {gold:[1,1,2],make:k=>[k,2,6],text:'kx + 2y = 6',start:2,goal:'one',
-  tip:'Twice the gold equation has coefficients 2 and 2. Change k so the teal coefficients are no longer in that ratio.',
+  tip:k=>`Double gold to get 2x + 2y = 4. Subtract it from teal. ${k===2?'Both letters cancel, leaving 0 = 2. Change k so the x term survives.':equation([k-2,0,2])+' remains. How many values of x can solve that?'}`,
   result:'The coefficients of x and y are no longer proportional. There is one meeting, even if it falls outside this little map.'}
 ]
 const labels={one:'One point',none:'No points',all:'Whole line'}
@@ -42,11 +42,25 @@ function debrief(i,k){
  if(i===4)return 'Gold requires x = 2. Teal requires x = '+minus(k/2)+'.'
  if(i===5){
   const n=k-2
-  return 'Subtract twice the gold equation from teal. That leaves '+equation([n,0,2])+'. Since k ≠ 2, x = 2/('+minus(n)+') and y = 2 − x.'
+  // Both numerators (2 and 2n−2) have the same common factor with n.
+  const factor=n%2===0?2:1
+  const coord=v=>v%n===0?minus(v/n):minus(v*Math.sign(n)/factor)+'/'+Math.abs(n/factor)
+  return 'Subtract twice the gold equation from teal. That leaves '+equation([n,0,2])+'. So x = '+coord(2)+' and y = 2 − x = '+coord(2*n-2)+'.'+(2-2/n>3?' The meeting is just above the map.':'')
  }
  return ''
 }
 const pts=Array.from({length:49},(_,i)=>[i%7-3,3-Math.floor(i/7)])
+function pinClue(lines,pins){
+ const i=Math.floor(pins.length/2),line=lines[i]
+ const prior=pins[2*i]
+ const options=pts.filter(p=>fit(line,p)&&(!prior||xy(prior)!==xy(p)))
+ const [u,v]=prior||[0,0]
+ const distance=([x,y])=>Math.abs(x-u)+Math.abs(y-v)
+ const nearest=options.sort((p,q)=>distance(p)-distance(q))[0]
+ const [x,y]=nearest
+ const step=x===u?'Stay in the same column.':y===v?'Stay in the same row.':'Step one '+(x>u?'right':'left')+' and one '+(y>v?'up':'down')+'.'
+ return (prior?'Keep '+xy(prior)+'. '+step+' ':'')+'Try '+xy(nearest)+' for '+(i?'teal':'gold')+'. It fits '+equation(line)+'.'
+}
 const screen=([x,y])=>[180+44*x,180-44*y]
 function rail([a,b,c],i){
  // A point on the line plus multiples of (b,−a) gives a robust vertical case.
@@ -148,11 +162,11 @@ export function mount(container,onComplete){
     return
    }
    if(op==='undo'){pins.pop();msg=''}
-   else if(op==='hint')msg=cur.tip
+   else if(op==='hint')msg=plot?(placing?pinClue(lines,pins):cur.tip):cur.tip(k)+(target===cur.goal?' Keep this k and test the signal.':'')
    else if(op==='less'||op==='more'){k+=op==='less'?-1:1;msg=''}
    else{
     won=plot?op===target:target===cur.goal
-    if(!won)msg=plot?cur.tip:'That choice gives '+labels[target].toLowerCase()+'. '+cur.tip
+    if(!won)msg=plot?cur.tip:'That choice gives '+(target==='all'?'the whole line':labels[target].toLowerCase())+'. '+cur.tip(k)
    }
    paint(op==='less'||op==='more'?op:op==='undo'?'grid':'desk')
   }

@@ -97,7 +97,7 @@ async function mobile(engine,model){
    await tap('hint');await tap('demo');await tap('check');await playing('maths-41')
    await tap('map');assert.ok(await paused())
    await tap('bonuses')
-   for(let i=1;i<=19;i++){
+   for(let i=1;i<=20;i++){
     await tap('extra'+i)
     await p.locator('#extra button').first().waitFor()
     assert.equal(await p.locator('[data-do=retryExtra]').count(),0)
@@ -134,6 +134,32 @@ async function mobile(engine,model){
      await snap('duet')
      await jam('finish');await paused()
     }
+    if(i===20){
+     const shot=id=>p.locator('[data-jp="'+id+'"]').tap()
+     await playing('jump-0');await snap('roof')
+     await shot(-2);await shot(3);await shot('snap');await playing('jump-1')
+     assert.match(await p.innerText('.jpNote'),/Street photo/)
+     await snap('roof-miss')
+     await shot(-2);await shot(-1)
+     assert.equal(await p.innerText('.jpNote'),'')
+     await shot('snap');await playing('jump-2')
+     await snap('poster')
+     const prank=engine===webkit
+     await shot(prank?'prank':'star');await playing(prank?'jump-4':'jump-3')
+     await shot('roll')
+     assert.match(await p.innerText('.jpNote'),/2 shots/)
+     for(let i=0;i<(prank?5:4);i++)await shot('raise')
+     assert.equal(await p.innerText('.jpNote'),'')
+     await shot('roll');await snap('frame')
+     await shot('next');await playing('jump-5')
+     assert.equal(await p.locator('.jumpArt').count(),0)
+     await shot('help');await playing('jump-8')
+     await shot(-2);await shot(0)
+     await shot('snap');await playing(prank?'jump-7':'jump-6')
+     await snap('roof-end')
+     await shot('again');await shot('finish')
+     assert.match(await p.innerText('main'),/Stunt photographer/)
+    }
     if(i===19){
      const sk=id=>p.locator('[data-sk="'+id+'"]').tap()
      await playing('skate-0')
@@ -164,6 +190,20 @@ async function mobile(engine,model){
   }
   if(full){
    await tap('stations')
+   for(const r of [0,1,2]){
+    await tap('station3');await tap('round'+r)
+    await tap('understand');await p.locator('.tutor nav [data-step="1"]').tap()
+    await playing('lab-'+(6+r))
+    const step=id=>p.locator('[data-line="'+id+'"]').tap()
+    for(let j=0;j<[3,4,1][r];j++)await step('plus')
+    assert.match(await p.innerText('.lineNote'),[/Truce!/,/Delivered!/,/Different bills/][r])
+    if(r===2){
+     await step('none');assert.match(await p.innerText('.lineNote'),/no solution/)
+     await step('all');assert.match(await p.innerText('.lineNote'),/infinitely many/)
+    }
+    await snap('linear'+r)
+    await tap('close');await tap('map')
+   }
    for(const r of [0,1,2]){
     await tap('station2');await tap('round'+r)
     await tap('understand');await playing('basics-'+(3+r))

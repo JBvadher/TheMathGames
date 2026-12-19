@@ -1,4 +1,5 @@
 import {skateChallenge} from './skatePractice.js'
+import {mountLine,lineTips} from './lineLab.js'
 import {mountPoly} from './polyLab.js'
 import {checks} from './checks.js'
 import {mastery} from './mastery.js'
@@ -112,11 +113,12 @@ export function quiz(el,{label,item,payoff,tips},onSolve){
 export function tutor(id,puzzle,step,{modal,listen,worked,bind}){
  const [,basic,bridge,stretch]=foundations[id]
  const names=['Picture it','Your puzzle','Go further']
- const file=['basics-',labTips[id]?'lab-':'guide-','deeper-'][step]+id
+ const tip=lineTips[id]||labTips[id]
+ const file=['basics-',tip?'lab-':'guide-','deeper-'][step]+id
  const tabs=names.map((name,i)=>`<button data-step="${i}" ${step===i?'aria-current="step"':''}>${name}</button>`).join('')
  const lesson=[
   `<div class="caps">A separate example</div><p>${basic}</p><div class="model"></div><p class="watchFor">${bridge}</p>`,
-  `<p>${labTips[id]||tracks[id][1]}</p><div class="model"></div>${worked(puzzle)}`,
+  `<p>${tip||tracks[id][1]}</p><div class="model"></div>${worked(puzzle)}`,
   `<p>${stretch}</p><section class="duckQuiz"></section>`
  ]
  modal('Let’s unpack it',`<section class="tutor">
@@ -129,6 +131,7 @@ export function tutor(id,puzzle,step,{modal,listen,worked,bind}){
   next.onclick=()=>tutor(id,puzzle,Number(next.dataset.step),{modal,listen,worked,bind})
  }
  if(step===2)quiz(panel.querySelector('.duckQuiz'),{label:'Quick check',item:checks[id]})
+ else if(step===1&&lineTips[id])mountLine(panel.querySelector('.model'),id,puzzle)
  else if(step===1&&(id===3||id===5))mountPoly(panel.querySelector('.model'),id,puzzle)
  else if(step===(id===4?1:0))mountModel(panel.querySelector('.model'),id,puzzle)
  bind(panel.querySelector('[data-clip]'),file)

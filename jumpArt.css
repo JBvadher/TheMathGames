@@ -1,0 +1,3 @@
+.jumpArt{display:block;width:100%;max-width:455px;height:auto;margin:auto;border-radius:15px;overflow:hidden;touch-action:pan-y}
+.jumpArt text{pointer-events:none;font-family:inherit}
+.jumpPoster{display:block;width:100%;max-width:360px;margin:14px auto}

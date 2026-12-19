@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 // Keep the asset list independent of the loader. Ignore retry query strings
 // when counting requests, since browsers can cache a failed module import.
 const games=['siding','lanterns','junction','fountain','lift','proofs','starlight','sextant',
- 'survey','harbour','segments','foundry','ledger','booth','signs','inspector','disco','encore','skate','interlude']
+ 'survey','harbour','segments','foundry','ledger','booth','signs','inspector','disco','encore','skate','jump','interlude']
 const assets=new Set(games.flatMap(game=>[game+'.js',game+'.css']))
 const file=url=>new URL(url).pathname.split('/').at(-1)
 

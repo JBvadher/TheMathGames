@@ -14,12 +14,14 @@ out = root / 'assets' / 'voice'
 out.mkdir(exist_ok=True)
 script = """
 import {tracks,opening,duckStories,labTips,practiceChats} from './narration.js'
+import {jumpLines} from './jumpLines.js'
+import {lineTips} from './lineLab.js'
 import {skateLines} from './skateLines.js'
 import {encoreLines} from './encoreLines.js'
 import {discoLines} from './discoLines.js'
 import {foundations} from './foundations.js'
 import {stops,ending} from './story.js'
-console.log(JSON.stringify({tracks,opening,duckStories,labTips,practiceChats,stops,ending,foundations,discoLines,encoreLines,skateLines}))
+console.log(JSON.stringify({tracks,opening,duckStories,labTips,practiceChats,stops,ending,foundations,discoLines,encoreLines,skateLines,jumpLines,lineTips}))
 """
 book = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=root))
 options = ort.SessionOptions()
@@ -77,8 +79,11 @@ for i, (line, reply) in enumerate(book['discoLines']):
 for i, (line, reply) in enumerate(book['encoreLines']):
     render(f'encore-{i}', (biscuit, line), (guide, reply))
 
-for i, tip in book['labTips'].items():
+for i, tip in {**book['labTips'], **book['lineTips']}.items():
     render(f'lab-{i}', (guide, tip))
 
 for i, (line, reply) in enumerate(book['skateLines']):
     render(f'skate-{i}', (biscuit, line), (guide, reply))
+
+for i, (line, reply) in enumerate(book['jumpLines']):
+    render(f'jump-{i}', (biscuit, line), (guide, reply))

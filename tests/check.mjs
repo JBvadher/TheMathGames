@@ -1,3 +1,4 @@
+import {testLineLab} from './lineLab.mjs'
 import {testPolynomialFeedback} from './polynomials.mjs'
 import {testRealFeedback} from './real-numbers.mjs'
 import {testFeedback} from './feedback.mjs'
@@ -40,6 +41,7 @@ try{
  await testRealFeedback(browser,url)
  await testFeedback(browser,url)
  await testPractice(browser,url)
+ await testLineLab(browser,url)
  const page=await browser.newPage({viewport:{width:360,height:780},reducedMotion:'reduce',hasTouch:true})
  page.setDefaultTimeout(15000)
  const errors=[]

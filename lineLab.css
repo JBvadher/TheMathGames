@@ -1,0 +1,18 @@
+.lineLab{margin:12px auto;padding:12px 8px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#113663,#041a37);text-align:center;font-size:15px;line-height:1.32;color:var(--paper)}
+.lineLab strong{display:block;margin-bottom:6px;font-weight:900;font-size:18px;color:var(--gold)}
+.lineLab svg{display:block;width:100%;max-width:300px;margin:6px auto}
+.lineLab button{min-height:46px;min-width:46px;background:#214672;border-radius:14px;border:1px solid #91ccff9e;font:23px var(--display);color:var(--gold)}
+.lineLab button[aria-disabled=true]{opacity:.5;cursor:default}
+.lineLab button[aria-pressed=true]{background:var(--teal);color:var(--shade)}
+.llOptions,.llAdjust{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto;max-width:300px}
+.llAdjust b{flex:1;font-size:17px}
+.llPlan,.lineRead b+b{color:var(--teal)}
+.lineRead,.llMath{display:flex;gap:5px 9px;justify-content:space-around;flex-wrap:wrap}
+.lineRead{font-size:16px;color:var(--gold)}
+.llMath{margin:5px 0}
+.lineRead b,.llMath b{font-weight:900}
+.lineNote{text-align:left;padding:8px 10px;border-radius:10px;background:#061736;color:#deedff}
+.llBar{transform-box:fill-box;transform-origin:center bottom}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .lineLab :is(.llBar,[data-bike]){transition:transform .27s ease-out}
+}

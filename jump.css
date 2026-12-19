@@ -1,0 +1,24 @@
+@import url("./jumpArt.css");
+.jp{max-width:510px;margin:auto;text-align:center;line-height:1.38}
+.jp .quote{text-align:left}
+.jp .voiceBox{margin:6px 0}
+.jp h2{outline:none;font-size:clamp(22px,5vw,28px);color:var(--gold);margin:12px auto 9px}
+.jpRule{font-weight:900;font-size:19px}
+.jpRule span{display:block;font-size:16px;color:#86ffcf}
+.jpPic:not(:empty){margin:10px auto;max-width:410px}
+.jpRead{color:var(--teal);font-weight:900;margin:8px auto;white-space:pre-wrap}
+.jpKeys,.jpActions,.jpDial{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:12px auto}
+.jpKeys button,.jpDial button{padding:2px;min-width:46px;min-height:46px;font-size:19px}
+.jpKeys [aria-pressed=true]{color:#071a37;background:var(--gold);box-shadow:inset 0 -4px 0 #e4933d}
+.jpDial b{min-width:140px;color:var(--teal);font-size:18px}
+.jpDial [aria-disabled=true],.jpDial :disabled{opacity:.45}
+.jpNote:not(:empty),.jpMath{background:#071a37;padding:12px 14px;text-align:left;border:1px solid var(--line);border-radius:15px}
+.jpNote:not(:empty){border-left:4px solid var(--gold)}
+.jpMath b{display:block;color:var(--teal);margin-bottom:4px}
+.jpMath p+p{margin-top:10px}
+.jpActions button{min-height:46px;margin-bottom:4px}
+@media(max-width:420px){
+ .jp{font-size:15px}
+ .jpKeys{max-width:266px}
+ .jpActions button{padding:6px 10px;font-size:15px}
+}
