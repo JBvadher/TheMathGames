@@ -448,6 +448,65 @@ async function copies(p){
  assert.match(await p.innerText('#answer p'),/8 cm/)
 }
 
+async function stickers(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#stickerLab'),selected=lab.locator('[aria-pressed=true]')
+ const feedback=lab.locator('output[aria-live=polite]')
+ // Check the drawn slices, since a mirrored label alone can hide
+ // a sticker facing the wrong way or extending past its endpoints.
+ const slices=async k=>{
+  const [left,right]=await diagram.locator('.slice').evaluateAll(nodes=>nodes.map(node=>{
+   const m=node.getCTM(),box=node.getBoundingClientRect()
+   return {x:m.a,y:m.d,width:box.width,right:box.right,left:box.left}
+  }))
+  assert.ok(left.x>0&&right.x<0&&left.right<right.left)
+  assert.ok(Math.abs(right.width/left.width-k)<.01&&Math.abs(right.y/left.y-k)<.01)
+ }
+ const scale=async k=>{
+  await slices(k)
+  assert.equal(await selected.getAttribute('data-scale'),String(k))
+  assert.ok((await diagram.textContent()).includes('PQ = '+4*k+' cm'))
+  assert.ok((await feedback.innerText()).includes('= '+4*k+' cm'))
+  await verify()
+ }
+ await scene('6/3/0')
+ await slices(1)
+ await scene('6/3/1')
+ await scale(1)
+ await lab.locator('[data-scale="1.5"]').press('Enter')
+ await scale(1.5)
+ await expand()
+ for(const k of [2,1.5,1]){
+  await choose('stickerLab','scale',k,false)
+  await scale(k)
+ }
+ await scene('6/3/2')
+ for(const [side,match] of [['BC','QR'],['AC','PR'],['AB','PQ']]){
+  const msg=await choose('stickerLab','edge',side,false)
+  const pair=side+' matches '+match
+  assert.ok(msg.includes(pair)&&(await diagram.textContent()).includes(pair))
+ }
+ await scene('6/3/3')
+ assert.equal(await selected.count(),0)
+ const initial=await feedback.innerText()
+ let previous=initial
+ for(const n of [10,15,12,15]){
+  const msg=await choose('stickerLab','length',n,n!==15)
+  assert.notEqual(msg,previous)
+  for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(n+' cm'),text)
+  previous=msg
+ }
+ await expand()
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/15 cm/)
+ await scene('6/3/1')
+ await scale(1)
+ await scene('6/3/3')
+ assert.equal(await selected.count(),0)
+ assert.equal(await feedback.innerText(),initial)
+ assert.equal(await p.locator('#answer').getAttribute('open'),null)
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -587,6 +646,7 @@ try{
    await run(counts,'reduce')
    await run(copies,'reduce')
    await run(budget,'reduce')
+   await run(stickers,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

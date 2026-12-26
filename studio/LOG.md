@@ -171,3 +171,13 @@ In 6.1 the old example and practice both ended at 6 cm. Two new decisions help d
 R001 checked [CBSE Class X 2026–27 pp. 4–5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf), [NCERT §5.4](https://ncert.nic.in/textbook/pdf/jemh105.pdf) and [§6.2](https://ncert.nic.in/textbook/pdf/jemh106.pdf). Three specialists checked independent solutions, wrote regression cases and auditioned two optional tips. Local Chrome and WebKit passed all 140 lessons at 320 px, progress and audio shutdown checks. All clips decoded. Extra checks covered 320 and 1280 px screenshots, animation positions, pause, replay, static overview, reduced motion and changing a wrong response to a correct one. No new student or physical phone results.
 
 For a voluntary check, ask why the middle amount appears twice in the drawing and once in the prize money. Then ask what a 3 cm by 4 cm logo would look like if only the width tripled. Next, test whether a flipped sticker helps match sides when labels change position.
+
+## 26 December 2026 · which corner moved?
+
+The old 6.3 sticker appeared already flipped. The practice question changed the letters while the diagram kept the old ones. A left-to-left guess would pair the sharpest angle with a right angle. The new pizza sticker flips across a centre line. Change the print size or trace any of the three sides to see how corner pairs survive both changes. A separate kite panel diagram turns and enlarges the second triangle. The wrong answers distinguish leaving the 10 cm edge unchanged from scaling the wrong edge to 12 cm. The sloping ribbon takes 15 cm.
+
+R001 reviewed [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §6.3](https://ncert.nic.in/textbook/pdf/jemh106.pdf). Three specialists independently checked the maths, prepared regression tests and recorded and auditioned one optional spoken tip.
+
+Screenshot review found both stickers pointing inward and the top label R clipping at double size. Corrected the sign of the artwork transform and left more headroom. Chrome and WebKit checks at 320 and 1280 px covered pause, replay, all choices and the static overview. Measured the reflection and three scale changes at the start, midpoint and end. The square corner stayed fixed during resizing. Local checks covered all 140 lessons, saves, reduced motion, corrected choices, audio release and decoded clips. No new student or physical phone results.
+
+A voluntary follow-up could ask which edge would need 12 cm of ribbon and how the student knows. Next, test whether two shadows measured at different times can be used to compare heights.

@@ -15,7 +15,7 @@ export const coach={
 6:[
 "Zoom in on the triangle on your hoodie. The width doubles from four centimetres to eight. Double the height too, from three to six. Matching corners keep the same angles. Stretch just the width, and your triangle looks like someone sat on it.",
 "Don't trust your eyes alone. Divide each new side by its matching old side. A different answer anywhere means the picture has been distorted.",
-"Read both triangle names in order. First corner matches first corner, second matches second. Now follow the corners to find the matching sides.",
+"Flip a pizza sticker and the pointy end swaps sides. Luckily, the cheese stays put! Trace side AB from the sharpest tip to the square corner. On the flipped slice, that same trip takes you from P to Q. Even a giant slice keeps those angles.",
 "A triangle has a fixed angle budget of a hundred and eighty degrees. Match two angles and the third has no choice.",
 "Put the shortest sides together, then the longest. If all three pairs share one scale factor, both triangles have the same shape.",
 "Picture two rods joined by a hinge. Even with the rods in proportion, changing the angle between them changes the shape. Check the hinge.",

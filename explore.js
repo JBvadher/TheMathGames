@@ -2,7 +2,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {logoScene} from './geometryArt.js'
+import {logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -20,6 +20,7 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===6&&p===3&&s>0)return stickerControls(s)
  if(c===5&&p===9&&s===1)return lab('reverse',`<label for="prizeCount">Envelopes <b>5</b></label>
   <div><button data-adjust="-1" aria-label="One fewer envelope">−</button>
   <input id="prizeCount" type="range" min="3" max="7" value="5">
@@ -103,6 +104,7 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===6&&p===3&&s>0)return bindSticker(s)
  if(c===5&&p===9&&(s===1||s===3))return bindExample(s,false)
  if(c===6&&p===1&&s===1)return bindExample(s,true)
  if(c===5&&p===10&&s>0)return bindBudget(s)
@@ -223,4 +225,52 @@ function bindExample(step,zoom){
   for(const b of buttons)b.onclick=()=>update(Number(zoom?b.dataset.height:b.dataset.seats))
   if(zoom)update(6,true)
  }
+}
+
+const stickerOptions=[
+ null,
+ ['Print size','scale',[1,1.5,2],'×'],
+ ['Trace a side','edge',Object.keys(stickerEdges),''],
+ ['Ribbon for XY','length',[10,12,15],' cm']
+]
+function stickerControls(step){
+ const [title,attr,choices,unit]=stickerOptions[step]
+ return lab('sticker',`<p>${title}</p><div>${choices.map(n=>
+  `<button data-${attr}="${n}" aria-pressed="false">${n}${unit}</button>`).join('')}</div>`)
+}
+function bindSticker(step){
+ const panel=document.querySelector('#stickerLab')
+ const buttons=panel.querySelectorAll('button')
+ const copy=document.querySelector('.explain .copy')
+ const [title,attr]=stickerOptions[step]
+ panel.querySelector('div').setAttribute('role','group')
+ panel.querySelector('div').setAttribute('aria-label',title)
+ let previous=1
+ function select(button,initial=false){
+  const raw=button.dataset[attr],value=step===2?raw:Number(raw)
+  let message
+  if(step===1){
+   message='4 cm × '+value+' = '+4*value+' cm. '+(value===1?'A flip keeps the length.':'PQ is longer than AB. The same corners still match.')
+  }else if(step===2){
+   const match=stickerEdges[value]
+   message=`${value[0]} goes to ${match[0]} and ${value[1]} goes to ${match[1]}. So ${value} matches ${match}.`
+  }else{
+   message=value===10?'10 cm fits FD before enlargement. DE grew from 6 to 9. Multiply FD by the same factor.':
+    value===12?'12 cm fits ZX, the partner of EF. Trace X and Y back to F and D. Which length should grow?':
+    '15 cm fits XY. It matches FD, so the 10 cm edge grows by a factor of 9 ÷ 6 = 1.5.'
+   panel.classList.toggle('retry',value!==15)
+  }
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
+  panel.querySelector('output').textContent=message
+  const svg=document.querySelector('#picture svg')
+  if(!initial){
+   svg.innerHTML=stickerScene(step,value,previous)
+   // New answers and paused diagrams must reflect the choice immediately.
+   if(step===3||svg.closest('.frozen'))for(const a of svg.getAnimations({subtree:true}))a.finish()
+  }
+  svg.setAttribute('aria-label',copy.textContent+' '+message)
+  if(step===1)previous=value
+ }
+ for(const button of buttons)button.onclick=()=>select(button)
+ if(step!==3)select(buttons[0],true)
 }

@@ -21,22 +21,18 @@ function arc([x,y],r,a,b,c=gold){
 }
 function triangles(p,s){
  if(p===1)return logoScene(s)
+ if(p===3)return stickerScene(s)
  if(p<=6){
-  const flip=p===3
   function shape(second){
-   const k=second&&!flip?2:1
+   const k=second?2:1
    const c=second?(p===2?rose:violet):mint
    const h=p===2&&second?5:3*k
    const width=4*k
-   const scale=34,sign=second&&flip?-1:1
-   const x=second?(flip?402:570):224
-   const B=[x,254],A=[x-sign*width*scale,254],C=[x,254-scale*(p===4?width/Math.sqrt(3):h)]
-   let out=poly([A,B,C],c)+right(B,-sign)
-   if(flip){
-    out+=label(A,0,32,second?'P':'A',gold)+label(B,0,32,second?'Q':'B',mint)+label(C,0,-14,second?'R':'C',rose)
-    if(s)out+=arc(A,32,second?180:323.13,second?216.87:360)
-    if(s===2)out+=line(A,B,gold,6,draw)
-   }else if(p===4){
+   const scale=34
+   const x=second?570:224
+   const B=[x,254],A=[x-width*scale,254],C=[x,254-scale*(p===4?width/Math.sqrt(3):h)]
+   let out=poly([A,B,C],c)+right(B)
+   if(p===4){
     out+=arc(A,31,330,360)+label(A,45,-18,'30°',gold,21)+arc(C,26,90,150,rose)+label(C,-27,39,'60°',rose,21)
     if(s)out+=label(B,-37,-9,'90°',white,21)
    }else{
@@ -48,7 +44,7 @@ function triangles(p,s){
    }
    return out
   }
-  const caption=['','','8/4 ≠ 5/3','A ↔ P     B ↔ Q     C ↔ R','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
+  const caption=['','','8/4 ≠ 5/3','','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
   return shape(false)+group(shape(true),'pop')+(s===2?banner(caption[p]):'')
  }
  if(p<=9){
@@ -382,4 +378,88 @@ function sail(){
 }
 export function logoScene(step,height=6){
  return [hoodie,resizeLogo,steps,sail][step](height)
+}
+
+// 6.3. The square corner is the local origin. The original sticker
+// extends left, the mirrored one extends right, both in a 4:3 ratio.
+function pizza(x,y,width){
+ const slice='M0 0H-200L0 -150Z'
+ return `<g class="slice" transform="translate(${x} ${y}) scale(${-width/200} ${Math.abs(width)/200})">`+
+  path(slice,'#fff7e9',14,'#f29a41')+
+  path('M-185 -5L-23 -127V-5Z','#d96437',7,'#ffd067')+
+  path('M-18 -122V-16','#ffb456',12)+
+  path('M-12 -113V-96M-12 -69V-40','#ffd781',5)+
+  [[-52,-72],[-99,-30],[-41,-23]].map(([a,b])=>
+   ring([a,b],14,'#b84133','#ec5646',3)+dot([a-5,b-4],'#ffa178',3)+dot([a+4,b+4],'#ffa178',2)).join('')+
+  ring([-74,-44],7,'#463545','#efab52',6)+ring([-135,-17],6,'#463545','#efab52',5)+
+  path('M-75 -18q12 -16 18 1q-14 14 -18 -1M-46 -45q-2 -14 13 -12q0 14 -13 12','#318154',2,'#55a65e')+
+  '</g>'
+}
+function pizzaLabels(x,y,width,marked){
+ const flipped=width>0,tip=[x+width,y],square=[x,y],top=[x,y-.75*Math.abs(width)]
+ return label(tip,0,39,flipped?'P':'A',marked?gold:white,32)+
+  label(square,0,39,flipped?'Q':'B',marked?mint:white,32)+
+  label(top,0,-15,flipped?'R':'C',white,32)+
+  (marked?path('M'+(x+(flipped?19:-19))+' '+y+'v-19H'+x,night,4)+ring(tip,9,night,gold)+ring(square,9,night,mint):'')
+}
+function pizzaFlip(){
+ return txt(156,42,'Original',white,30)+txt(484,42,'Mirror copy',white,30)+
+  line([320,21],[320,283],muted,3,dash)+pizza(261,231,-200)+
+  group(pizza(379,231,200),'pizzaFlip',.35)+pizzaLabels(261,231,-200,false)+
+  group(pizzaLabels(379,231,200,false),'rise',1.9)+
+  line([61,231],[261,231],night,13)+line([61,231],[261,231],gold,8,draw)+banner('Which side matches AB?')
+}
+function pizzaPrint(scale,from){
+ const width=120*scale
+ const zoom=`<g transform="translate(360 239)"><g class="pizzaZoom" style="--start:${from/scale}">${pizza(0,0,width)}</g></g>`
+ return txt(154,48,'Original',white,30)+txt(505,48,'Print × '+scale,white,30)+
+  pizza(214,239,-120)+zoom+
+  line([94,239],[214,239],night,10)+line([94,239],[214,239],gold,6,draw)+
+  group(line([360+width,239],[360,239],night,10)+line([360+width,239],[360,239],gold,6,draw+' style="--delay:1.1s"'),'rise',.8)+
+  pizzaLabels(214,239,-120,true)+group(pizzaLabels(360,239,width,true),'rise',.82)+
+  txt(154,332,'AB = 4 cm',gold,31)+txt(475,332,'PQ = '+scale*4+' cm',gold,31)
+}
+export const stickerEdges={AB:'PQ',BC:'QR',AC:'PR'}
+function matchSides(edge){
+ function triangle(points,names,offset){
+  const [a,b,c]=points
+  const start=points['ABC'.indexOf(edge[0])],end=points['ABC'.indexOf(edge[1])]
+  return poly(points,muted,'28')+right(b,offset)+
+   line(start,end,gold,8,draw+` style="--delay:${offset===1?1.25:.2}s"`)+
+   dot(start,gold,8)+dot(end,gold,8)+
+   points.map((pt,i)=>label(pt,0,i===2?-16:39,names[i],edge.includes('ABC'[i])?gold:white,31)).join('')
+ }
+ return txt(320,38,'Follow both ends',white,30)+
+  triangle([[42,229],[222,229],[222,94]],'ABC',-1)+
+  triangle([[598,229],[418,229],[418,94]],'PQR',1)+
+  seq(3,i=>group(txt(320,115+53*i,'ABC'[i]+' ↔ '+'PQR'[i],edge.includes('ABC'[i])?gold:muted,30),'rise',.2*i))+
+  banner(edge+' matches '+stickerEdges[edge])
+}
+
+function kitePanels(guess){
+ // DE = 6, EF = 8, FD = 10. The second right triangle is turned
+ // clockwise and enlarged 1.5 times. Both panels use 18 units per cm.
+ const D=[87,97],E=[87,205],F=[231,205],Y=[556,65],Z=[394,65],X=[394,281]
+ function fabric(a,b,c,colour){
+  const centre=lerp(a,c)
+  return poly([a,b,c],colour,'40')+poly([a,centre,b],colour,'50')+
+   line(centre,b,white,2,'stroke-dasharray="4 6"')
+ }
+ const note=guess===10?'10 cm is the small edge':guess===12?'12 cm fits ZX':guess===15?'XY = 15 cm':'How long is XY?'
+ return txt(161,42,'△DEF ∼ △YZX',white,29)+
+  fabric(D,E,F,violet)+fabric(Y,Z,X,mint)+right(E,1,-1)+right(Z,1,1)+
+  line(D,E,mint,6,draw)+line(Y,Z,mint,6,draw)+
+  line(D,F,guess===10?rose:gold,5,draw)+line(X,Y,gold,5,draw+' style="--delay:.75s"')+
+  (guess===12?line(Z,X,rose,6,draw)+line(E,F,rose,6,draw):'')+
+  label(D,-19,-10,'D',white,30)+label(E,-22,19,'E',white,30)+label(F,24,10,'F',white,30)+
+  label(Y,25,10,'Y',white,30)+label(Z,-26,10,'Z',white,30)+label(X,-25,11,'X',white,30)+
+  txt(40,158,'6 cm',mint,26)+txt(157,244,'8 cm',white,26)+txt(209,125,'10 cm',gold,27)+
+  txt(475,44,'9 cm',mint,27)+txt(534,198,guess===15?'15 cm':'? cm',gold,29)+
+  banner(note,guess===15?mint:gold)
+}
+export function stickerScene(step,value,from=1){
+ if(step===0)return pizzaFlip()
+ if(step===1)return pizzaPrint(value??1,from)
+ if(step===2)return matchSides(value??'AB')
+ return kitePanels(value)
 }

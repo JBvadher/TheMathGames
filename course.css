@@ -338,7 +338,7 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 :is(#budgetLab,.exampleLab) div{display:flex;align-items:center;gap:9px;margin-top:8px}
 :is(#budgetLab,.exampleLab) button{min-height:44px;min-width:44px;border:1px solid #7494b6;border-radius:10px;font-size:19px}
 :is(#budgetLab,.exampleLab) button:disabled{opacity:.5}
-:is(#budgetLab,.exampleLab) button:is([data-rise],[data-seats],[data-height]){flex:1;font-size:16px}
+:is(#budgetLab,.exampleLab) button[aria-pressed]{flex:1;font-size:16px}
 :is(#budgetLab,.exampleLab) button[aria-pressed=true]{background:var(--mint);color:var(--navy)}
 :is(#budgetLab,.exampleLab).retry button[aria-pressed=true]{background:#ffd275}
 :is(#budgetLab,.exampleLab) input{accent-color:var(--mint);min-height:44px;flex:1;min-width:0;width:100%;margin:0}
@@ -368,3 +368,9 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 @keyframes peakZoom{from{transform:scale(.5)}to{transform:none}}
 @keyframes peakStretch{from{transform:scaleX(.5)}to{transform:none}}
 @keyframes peakHeight{from{transform:scaleY(var(--from))}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .pizzaFlip{transform-origin:320px 0;animation:pizzaFlip 1.65s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .pizzaZoom{animation:pizzaZoom .84s ease-in-out both}
+}
+@keyframes pizzaFlip{from{transform:scaleX(-1)}to{transform:scaleX(1)}}
+@keyframes pizzaZoom{from{transform:scale(var(--start))}to{transform:scale(1)}}
