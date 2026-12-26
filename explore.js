@@ -1,7 +1,25 @@
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
 const wrap=x=>x<0?'('+signed(x)+')':String(x)
+const bills={
+ 8:{
+  prompt:'An extra roll sneaks onto the bigger bill. Now 3 rolls and 3 teas cost ₹195. Compare that with 2 rolls and 1 tea for ₹110. What does the extra ₹85 buy?',
+  choices:['2 teas','1 roll and 2 teas'],
+  responses:['Count the rolls too. The bigger order has 3 and the smaller has 2. The extra ₹85 pays for 1 roll and 2 teas.','Exactly. ₹195 − ₹110 = ₹85 pays for 1 roll and 2 teas. You can only cancel as many rolls as both orders share.']
+ },
+ 9:{
+  prompt:'Three friends each buy 1 print and 2 frames for ₹230. Which receipt covers all three friends?',
+  choices:['3 prints, 6 frames, ₹230','3 prints, 6 frames, ₹690'],
+  responses:['The 3 prints and 6 frames are right. But ₹230 pays for just one order. Three friends pay 3 × ₹230 = ₹690.','Yes. Three equal orders give 3 prints, 6 frames and a bill of ₹690. Every part triples together.']
+ }
+}
 export function explore(c,p,s){
+ if(c===3&&bills[p]&&s===0){
+  const {prompt,choices}=bills[p]
+  return `<details class="explore" id="billCheck"><summary>${p===8?'What if we add a roll?':'Try three orders'}</summary><div>
+   <p>${prompt}</p>${(p===8?[0,1]:[1,0]).map(i=>`<button data-choice="${i}" aria-pressed="false">${choices[i]}</button>`).join('')}
+   <output aria-live="polite"></output></div></details>`
+ }
  if(c===2&&p===9&&s>=2)return `<details class="explore" id="pairTest"><summary>Try your own pair</summary><div>
   <p class="target"></p>
   <svg class="numberLine" viewBox="0 0 340 98" aria-hidden="true">
@@ -16,6 +34,15 @@ export function explore(c,p,s){
  return ''
 }
 export function activate(c,p,s){
+ const bill=document.querySelector('#billCheck')
+ if(bill){
+  const buttons=bill.querySelectorAll('button')
+  buttons.forEach(button=>button.onclick=()=>{
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+   bill.querySelector('output').textContent=bills[p].responses[button.dataset.choice]
+  })
+  return
+ }
  const test=document.querySelector('#pairTest')
  if(test){
   const [x,y]=test.querySelectorAll('input')

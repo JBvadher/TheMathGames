@@ -200,6 +200,8 @@ function finish(){
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(a&&a.hash){audio.stop();if(dialog.open)dialog.close();if(a.hash===location.hash){e.preventDefault();render()}return}
+ // The optional receipt comparison can have different numbers from the tip.
+ if(e.target.closest('#billCheck'))audio.stop()
  const op=e.target.closest('button')?.dataset.action
  if(!op)return
  if(op==='listen'){

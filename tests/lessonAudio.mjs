@@ -89,6 +89,16 @@ async function playback(browser){
   await p.evaluate(()=>{const a=window.players.at(-1);a.currentTime=a.duration-.15})
   await p.waitForFunction(()=>document.querySelector('#listen')?.dataset.status==='ended')
   await released('Natural end')
+  // Keep the explanation for the original bills out of the changed example.
+  for(const part of [8,9]){
+   await p.goto(url+'#lesson/3/'+part+'/0')
+   await p.locator('.stageBottom .on[href="#lesson/3/'+part+'/0"]').waitFor()
+   await play('3-'+part)
+   await p.locator('#billCheck summary').tap()
+   await released('Opening a different receipt')
+   await p.locator('#billCheck [data-choice="0"]').tap()
+   await released('Selecting a receipt stays silent')
+  }
   // Withhold a never-before-requested clip while leaving its lesson.
   let release
   const gate=new Promise(resolve=>{release=resolve})

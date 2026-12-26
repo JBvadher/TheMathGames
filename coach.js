@@ -56,8 +56,8 @@ export const coach={
 "If the starting prices are different but the rates are the same, the gap never changes. Drawing a bigger graph will not make those lines meet.",
 "If you double every quantity and the total price, you're just describing the same deal twice. That's why one line can hide behind another.",
 "Think of substitution as swapping a nickname for a full name. The value stays the same, but now there's just one unknown to find.",
-"Look at what both receipts have in common. Subtract the same quantity on both sides and the matching item disappears.",
-"Before subtracting, make the counts of one item match. If you double an order, remember to double the bill too.",
+"Who ordered more tea? Line up the bills. Both include two rolls and one cup of tea. That part costs the same, so it cancels when we subtract. The extra forty rupees paid for two more cups. That's twenty rupees each.",
+"One print can't cancel all three. Imagine three friends each buying the first bundle. Together they get three prints and six frames. The bill triples too, to six hundred and ninety rupees. Now both orders have three prints, so only the extra frames explain the price difference.",
 "Try scaling the first equation to match the second. If the left sides agree but the totals disagree, no pair can fit both."
 ],
 7:[

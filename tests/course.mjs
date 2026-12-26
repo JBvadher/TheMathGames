@@ -163,6 +163,42 @@ async function explore(p){
  }
 }
 
+async function receipts(p){
+ const check=p.locator('details#billCheck')
+ const selected=check.locator('button[aria-pressed="true"]')
+ const feedback=check.locator('output[aria-live="polite"]')
+ for(const [part,clues,amounts] of [[8,['₹85','1 roll','2 teas'],['₹40','₹20']],[9,['₹690','6 frames'],['₹690','₹90']]]){
+  const path='#lesson/3/'+part+'/'
+  const at=step=>p.locator('.stageBottom a.on[href="'+path+step+'"]').waitFor()
+  await p.goto(url+path+'0')
+  await at(0)
+  assert.equal(await selected.count(),0)
+  await check.locator('summary').tap()
+  const initial=await feedback.textContent()
+  let previous=initial
+  for(const choice of ['0','1','0']){
+   await check.locator('button[data-choice="'+choice+'"]').tap()
+   assert.equal(await selected.getAttribute('data-choice'),choice)
+   const response=await feedback.innerText()
+   assert.notEqual(response,previous,'Feedback must follow the latest choice')
+   previous=response
+   for(const clue of clues)assert.ok(response.includes(clue),response)
+   assert.ok(await check.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),'Receipt feedback overflows')
+  }
+  for(const [i,amount] of amounts.entries()){
+   await p.locator('.stepNav .primary').tap()
+   await at(i+1)
+   assert.ok((await p.textContent('#picture svg')).includes(amount),path+(i+1)+' missing '+amount)
+  }
+  for(const step of [1,0]){
+   await p.locator('.stepNav a.quiet').tap()
+   await at(step)
+  }
+  assert.equal(await selected.count(),0)
+  assert.equal(await feedback.textContent(),initial)
+ }
+}
+
 async function audit(p,start,chapters){
  await p.goto(url+'#chapter/'+start)
  await p.locator('.parts').waitFor()
@@ -229,6 +265,7 @@ try{
    }
    await run(journey,'no-preference')
    await run(explore,'reduce')
+   await run(receipts,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

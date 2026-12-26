@@ -159,6 +159,64 @@ function polynomials(p,s){
   points:[[-1,0,'−1',M,9,37],[3,0,'3',M,-9,37],[0,6,'(0, 6)',G,-76,0],...(s===1?[[0,-3,'−3',V,32,4]]:[])]})
 }
 
+// Matching positions represent matching goods at the same unit price.
+// Keep the original rows legible when the difference appears underneath.
+function receipt(s,cafe){
+ const roll=`<g transform="rotate(28)">
+  <rect x="-17" y="-32" width="34" height="63" rx="13" fill="#e59b4c"/>
+  <rect x="-17" y="-32" width="28" height="58" rx="13" fill="#ffce71"/>
+  <path d="M-12 -16l12 -8m-11 19l18 -12" stroke="#ca783a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-20 -4L18 2L15 31H-14Z" fill="#fff1cd"/><path d="M-17 12l34 5" stroke="#eb6e45" stroke-width="6"/>
+ </g>`
+ const tea=`<path d="M14 -11h6q16 0 0 23h-7" fill="none" stroke="${M}" stroke-width="6"/>
+ <path d="M-21 -15h39l-3 27q-1 10 -11 10h-10q-11 0 -12 -10Z" fill="${M}"/>
+ <ellipse cx="-1" cy="-15" rx="18" ry="5" fill="#ae522d" stroke="#c5ffee" stroke-width="3"/>
+ <path d="M-8 -24q-5 -4 0 -9m10 9q-5 -4 0 -9" stroke="#c5ffee" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M-21 26H20" stroke="${M}" stroke-width="5" stroke-linecap="round"/>`
+ const print=rect(-21,-26,42,52,W,4)+rect(-17,-22,34,37,G,1)+dot(8,-12,5,W)+
+  '<path d="M-17 7L-5 -9L4 4L10 -1L17 9V15H-17Z" fill="#cb633f"/>'
+ const frame=rect(-18,-23,36,46,M,3)+rect(-12,-17,24,34,N,2)
+ const item=(art,x,y)=>`<g transform="translate(${x} ${y})">${art}</g>`
+ const headings=text(135,37,cafe?'Rolls':'Prints',G,28)+text(350,37,cafe?'Teas':'Frames',M,28)+text(554,37,'Bill',W,28)
+ if(cafe&&s===2){
+  const split=x=>`<g class="splitTea" style="--dx:${320-x}px;--delay:.55s">${item(tea,x-55,158)+text(x+33,169,'₹20',M,37)}</g>`
+  return title('Two equal shares')+text(320,91,'₹40',W,42)+
+   path('M298 99L195 122M342 99L445 122',M,4,.25)+
+   split(168)+split(472)+group(rect(39,213,562,120,B,16)+
+    text(320,254,'₹110 − ₹20 = ₹90 for 2 rolls',W,31)+
+    item(roll,133,292)+text(209,303,'₹45',G,33)+text(320,303,'+',D,33)+item(roll,414,292)+text(490,303,'₹45',G,33),2.1)
+ }
+ if(!cafe&&s===1){
+  // Each new row travels as one bundle, price included.
+  return headings+rep(3,i=>{
+   const y=84+i*68
+   const row=rect(61,y-30,557,60,B,12)+item(print,135,y)+item(frame,322,y)+item(frame,378,y)+text(554,y+11,'₹230',W,32)
+   return i?`<g class="copyBill" style="--from:${-68*i}px;--delay:${.2+i*.55}s">${row}</g>`:row
+  })+group(text(135,304,'3 prints',G,30)+text(350,304,'6 frames',M,30)+text(554,304,'₹690',W,34)+line(58,264,617,264,D,3,0),2.4)
+ }
+ const subtract=cafe?s===1:s===2
+ const rows=cafe?[[2,3,150],[2,1,110]]:[[subtract?3:1,subtract?6:2,subtract?690:230],[3,1,240]]
+ const left=j=>cafe?99+j*72:84+j*51
+ const right=j=>cafe?270+j*80:240+j*44
+ const result=cafe?'2 teas = ₹40':'5 frames = ₹450'
+ const calculation=cafe?'₹150 − ₹110 = ₹40':'₹450 ÷ 5 = ₹90 per frame'
+ return headings+rows.map(([n,m,price],i)=>{
+  const y=92+i*96
+  const matched=(art,x,delay)=>art+line(x-23,y+30,x+23,y-30,R,5,delay)
+  return rect(51,y-39,566,78,B,13)+
+   rep(n,j=>{
+    const art=item(cafe?roll:print,left(j),y)
+    return subtract?matched(art,left(j),.15+j*.35):art
+   })+rep(m,j=>{
+    const art=item(cafe?tea:frame,right(j),y)
+    return subtract&&j===0?matched(art,right(j),1.36):art
+   })+text(554,y+12,'₹'+price,W,34)
+ }).join('')+(subtract?
+  text(30,201,'−',R,38)+line(45,240,615,240,D,3,1.75)+
+  group(text(320,285,result,M,36)+text(320,332,calculation,W,30),2.7):
+  note(cafe?'Which items match?':'Can we cancel all the prints?',G))
+}
+
 function linear(p,s){
  if(p===1||p===2){
   const rows=p===1?[[0,6],[1,4],[2,2]]:[[1,3],[2,2],[3,1]]
@@ -192,17 +250,7 @@ function linear(p,s){
   [0,1].map(i=>group(rect(200,88+i*86,96,58,M,9)+text(248,128+i*86,s===2?'₹200':'x',N,24)+
    (i?rect(296,174,240,58,G,9)+text(416,213,'₹500',N):''),i*.15)).join('')+
   note(['What does the case cost?','x + (x + 500) = 900','2x = 400   →   x = 200'][s])
- if(p===8||p===9){
-  const cups=p===8,a=cups?2:s?3:1
-  const rows=cups?[[2,1,110],[2,3,150]]:[[a,2*a,230*a],[3,1,240]]
-  return title(cups?'Rolls + teas':'Prints + frames')+
-   rows.map(([n,m,total],i)=>{
-    const y=112+110*i
-    return group(rect(33,y-41,575,82,B,13)+rep(n,j=>rect(54+45*j,y-23,38,46,s?F:G,cups?17:4))+
-     rep(m,j=>rect(201+45*j,y-23,35,46,M,5)+(cups?line(206+45*j,y-12,232+45*j,y-12,N):rect(208+45*j,y-15,21,30,N,2)))+
-     text(539,y+11,'₹'+total,W,31)+(s?line(46,y+23,54+n*45,y-23,R,4,.4):''),i*.12)
-   }).join('')+note((cups?['Find the cost of one tea','2 teas cost ₹150 − ₹110','Tea ₹20 · roll ₹45']:['The print counts differ','Triple every part of the first bill','Frame ₹90 · print ₹50'])[s])
- }
+ if(p===8||p===9)return receipt(s,p===8)
  return eqs('Compare with x + 2y = 3',s,['2x + ky = 6','2x + 4y = 6','2x + 4y = 7'],['Which k repeats the first line?','k = 4 · same line','Different total · parallel lines'])
 }
 
