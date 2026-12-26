@@ -3,42 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#061635">
-  <title>Moonlight Express • The Math Games</title>
-  <meta name="description" content="Board a night train with Biscuit the cat. Play 14 story chapters inspired by CBSE Class 10 maths, from Real Numbers to Probability.">
-  <link rel="icon" href="assets/engine.svg">
-  <link rel="preload" href="assets/express.jpg" as="image">
-  <link rel="preload" href="assets/lilita.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="puzzles.css">
-  <link rel="stylesheet" href="sky.css">
-  <link rel="stylesheet" href="learn.css">
-  <link rel="stylesheet" href="models.css">
-  <link rel="stylesheet" href="polyLab.css">
-  <link rel="stylesheet" href="lineLab.css">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>The Math Games · Visual maths for Class 10</title>
+  <meta name="description" content="Explore 14 CBSE Class 10 maths chapters through 140 illustrated lessons with worked examples. Learn at your own pace.">
+  <link rel="icon" href="assets/marks.svg">
+  <link rel="stylesheet" href="course.css">
 </head>
 <body>
-  <div id="backdrop" aria-hidden="true"></div>
   <header></header>
-  <main id="game" tabindex="-1">
-    <section class="boarding">
-      <img src="assets/engine.svg" width="72" height="72" alt="">
-      <h1>Moonlight Express</h1>
-      <noscript>Please enable JavaScript to play.</noscript>
-      <p id="boardingStatus" role="status">Biscuit is warming up the engine…</p>
-      <a class="gold" href="./" hidden>Try again</a>
-    </section>
+  <main id="app" tabindex="-1">
+    <h1>The Math Games</h1>
+    <noscript>Please enable JavaScript to see the visual lessons.</noscript>
+    <p role="status">Opening your lessons…</p>
+    <a href="./" hidden>Reload lessons</a>
   </main>
-  <dialog id="pop" aria-labelledby="popTitle"></dialog>
+  <dialog aria-labelledby="dialog-title"></dialog>
   <script>
-    function boardingDelay() {
-      const status = document.getElementById('boardingStatus')
-      if (!status) return
-      status.textContent = 'The train is delayed. Check your connection and try again.'
-      status.nextElementSibling.hidden = false
+    function showError(){
+      const line=document.querySelector('#app > [role=status]')
+      if(line){line.textContent='The lessons could not load. Check your connection and try again.';line.nextElementSibling.hidden=false}
     }
-    setTimeout(boardingDelay, 12000)
+    setTimeout(showError,15000)
   </script>
-  <script type="module" src="game.js" onerror="boardingDelay()"></script>
+  <script type="module" src="./course.js" onerror="showError()"></script>
 </body>
 </html>

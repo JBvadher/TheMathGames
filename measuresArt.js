@@ -1,0 +1,284 @@
+// Coordinates belong to the 640 × 360 lesson stage. All labels are SVG text.
+const mint='#63ebbf',gold='#ffce71',violet='#b5a2ff',rose='#ff8b89',ice='#edf4ff',muted='#a6b8d8',ink='#101b31'
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const motion=(kind,i=0)=>`class="${kind}" style="--delay:${i*.07}s"`
+const text=(x,y,t,color=ice,size=25,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${color};font-size:${size}px">${t}</text>`
+const box=(x,y,w,h,fill,edge='none',radius=9)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${radius}" stroke="${edge}" stroke-width="2"/>`
+const path=(d,c,w=3,fill='none',extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="${fill}" ${extra}/>`
+const line=(x,y,a,b,c,w=3,dash=false)=>path(`M${x} ${y}L${a} ${b}`,c,w,'none',dash?'stroke-dasharray="6 7"':'')
+const trace=(d,c,w=4,i=0)=>path(d,c,w,'none',`pathLength="1" ${motion('draw',i)}`)
+const oval=(x,y,a,b,fill,c='none',w=2)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill}" stroke="${c}" stroke-width="${w}"/>`
+const dot=(x,y,c=gold,r=6)=>oval(x,y,r,r,c)
+const layer=(content,i=0,cls='rise')=>`<g ${motion(cls,i)}>${content}</g>`
+function notes(rows,cx=480,width=280){
+ const H=rows.length*54+16,top=180-H/2
+ return box(cx-width/2,top,width,H,'#172943','#344965',18)+rows.map((item,i)=>{
+  const [s,c]=typeof item==='string'?[item,i===rows.length-1?mint:ice]:item
+  return layer(text(cx,top+43+i*54,s,c,Math.min(26,Math.floor((width-16)/(s.length*.6)))),i*2)
+ }).join('')
+}
+const size=(x,y,x2,y2,label,c=gold)=>{
+ const v=x===x2
+ return line(x,y,x2,y2,c,2)+[ [x,y],[x2,y2] ].map(([u,w])=>line(u-(v?6:0),w-(v?0:6),u+(v?6:0),w+(v?0:6),c,2)).join('')+
+ text(v?x+10:(x+x2)/2,v?(y+y2)/2+8:y+28,label,c,23,v?'start':'middle')
+}
+function wedges(){
+ const r=76,a=Math.PI/16,w=2*r*Math.sin(a),h=r*Math.cos(a),y=206
+ return many(16,i=>{
+  const x=42+i*w/2,k=i%2?1:-1,b=k===1?y-h:y
+  return layer(path(`M${x} ${b}L${x+w/2} ${b+k*h}A${r} ${r} 0 0 ${k===1?1:0} ${x-w/2} ${b+k*h}Z`,ink,2,k===1?violet:mint),i,'pop')
+ })+size(42-w/2,230,42+7.5*w,230,'≈ πr')+size(298,y-h,298,y,'r')
+}
+function circles(p,s){
+ const x=172,y=178,r=125
+ const ring=oval(x,y,r,r,'#16374b',muted,3)
+ if(p===1)return ring+many(30,i=>`<g transform="rotate(${12*i} ${x} ${y})">${dot(x,y-108,muted,2.5)}</g>`)+
+  oval(x,y,81,81,'#163048','#375779')+oval(x,y,45,45,'#10233d','#34516b')+trace('M172 178H297',gold)+text(231,163,'7 cm',gold)+
+  (s?trace('M172 178H47',mint,5,2)+text(111,163,'7 cm',mint):'')+dot(x,y)+notes(s===0?['Centre → rim','7 cm']:s===1?['Two radii','7 cm + 7 cm']:['Diameter','2 × 7 cm','14 cm'])
+ if(p===2){
+  const b=128,R=72,a=84,travel=2*Math.PI*R
+  const wheel=oval(a,b,R,R,'#172943',violet,6)+many(12,i=>`<g transform="rotate(${i*30} ${a} ${b})">${line(a,b,a,b-R+4,muted,2)}</g>`)+
+    line(a,b,a,b+R,gold,4)+dot(a,b)+dot(a,b+R,gold,7)
+  if(!s)return wheel+size(a-R,226,a+R,226,'70 cm')+notes(['One turn','How far?'],431,286)
+  // The marker returns to the ground after one rotation and 2πr of travel.
+  return oval(a,b,R,R,'none','#586889',2)+line(a,b+R,a+travel,b+R,muted,2)+
+   path(`M${a} ${b+R}h${travel}`,gold,5,'none','class="rollTrail" pathLength="1"')+
+   `<g class="rollAlong" style="--trip:${travel}px"><g class="rollWheel">${wheel}</g></g>`+
+   size(a,235,a+travel,235,'One full turn')+
+   text(320,322,s===1?'Rim laid flat · C = π × d':'70π cm ≈ 220 cm',mint,28)
+ }
+ if(p===3){
+  if(s===1)return wedges()+notes(['Thin wedges','Height ≈ r','Width ≈ πr'])
+  const disk=(cx,R,n)=>oval(cx,164,R,R,'#a55135',gold,9)+oval(cx,164,R-6,R-6,'#f0b751')+many(10,i=>{
+   const a=i*2*Math.PI/10
+   return dot(cx+R*.7*Math.cos(a),164+R*.7*Math.sin(a),'#b94839',R*.09)
+  })+line(cx,164,cx+R,164,ink,3)+dot(cx,164,ink,4)+text(cx,322,n,mint)
+  return disk(143,60,s?'9π cm²':'r = 3 cm')+layer(disk(441,120,s?'36π cm²':'r = 6 cm'),2,'pop')+
+   (s?text(248,172,'×4',gold,26):'')
+ }
+ if(p===10){
+  return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
+   [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
+   (s===1?trace('M152 102A84 84 0 0 0 152 270',gold,7)+trace('M488 102A84 84 0 0 1 488 270',gold,7):'')+
+   (s===2?trace('M152 102H488A84 84 0 0 1 488 270H152A84 84 0 0 1 152 102Z',gold,5):'')+
+   text(320,192,s===2?'800 m²':'20 m across',ice)+text(320,323,s===0?'A lap and the area inside':s===1?'Two halves make a full circle':'Total area = 800 + 100π m²',mint)
+ }
+ const [deg,L]=[[120,6],[60,9],[90,8],[90,10],[60,6],[120,4]][p-4]
+ const a=Math.PI*deg/360,d=r*Math.sin(a),h=r*Math.cos(a),l=x-d,u=x+d,v=y-h
+ const arc=`M${l} ${v}A125 125 0 0 1 ${u} ${v}`
+ const tri=`M${l} ${v}L172 178L${u} ${v}`
+ const rows=[
+  [['120° of 360°','r = 6 m'],['120 ÷ 360','1/3 of a disc'],['Disc = 36π m²','36π ÷ 3','12π m²']],
+  [['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
+  [['90° garden','r = 8 m'],['Arc only','16π ÷ 4','4π m'],['Two radii','8 m + 8 m','(4π + 16) m']],
+  [['Radius 10 cm','90° cut'],['Chord + arc','form the edge'],['Sector 25π','Triangle 50','(25π − 50) cm²']],
+  [['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
+  [['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
+ ][p-4][s]
+ const chord=p>=7
+ return ring+path(arc+'L172 178Z',violet,2,'#504588')+
+  (chord?layer(path(arc+'Z',mint,2,'#20806e'),1)+(s?trace(`M${l} ${v}H${u}`,gold):''):'')+
+  (p===9&&s===2?layer(path(`M${u} ${v}A125 125 0 1 1 ${l} ${v}Z`,gold,4,'#70512a')):'')+
+  (p===6&&s===2?trace(tri,rose,6,2):path(tri,ice,2))+
+  ((p===8&&s===2)||(p===9&&s)?line(x,v,x,y,gold,3,true)+path(`M172 ${v+10}h10v-10`,gold,2):'')+
+  trace(arc,p===9&&s===2?muted:mint,p===5?9:5)+dot(x,y)+text(x,218,deg+'°',gold)+
+  text(x,263,chord?(p===9&&s===2?'Larger part':'Chord cut'):p===5?'Arc':'Sector',ice,23)+notes(rows)
+}
+export function measuresArt(ch,part,step){
+ return [circles,solids,statistics,probability][ch-11](part,step)
+}
+const shade=(x,y,R,H)=>many(12,i=>line(x-R+i*R/12,y,x-R+i*R/12,y+H,'#d8fff7',1,false).replace('<path','<path opacity=".12"'))
+function cylinder(x,y,R,H,top=true){
+ const b=R*.25
+ return path(`M${x-R} ${y}v${H}a${R} ${b} 0 0 0 ${R*2} 0v-${H}Z`,mint,2,'#164e59')+shade(x,y,R,H)+
+  oval(x,y,R,b,top?'#207875':'none',mint)
+}
+function sphere(x,y,r){
+ return oval(x,y,r,r,'#8d5f37',gold,3)+many(16,i=>oval(x-i*.024*r,y-i*.023*r,r*(1-.06*i),r*(1-.06*i),'#fff0a315'))+
+ oval(x-r*.36,y-r*.44,r*.19,r*.11,'#fff9d5aa')+oval(x,y,r,r*.25,'none',gold,1.3)
+}
+function dome(x,y,r){
+ return path(`M${x-r} ${y}a${r} ${r} 0 0 1 ${2*r} 0a${r} ${r*.25} 0 0 1 -${2*r} 0Z`,gold,3,'#946039')+
+ many(7,i=>path(`M${x-r+i*r*.135} ${y}Q${x-r+i*r*.135} ${y-r*.75} ${x} ${y-r}`,'#ffcf7335',2))+
+ oval(x-r*.32,y-r*.62,r*.22,r*.105,'#fff0ae77')
+}
+function solids(p,s){
+ let art='',rows
+ if(p===1||p===10){
+  const hollow=p===10,y=hollow?124:166,h=hollow?149:91,w=hollow?146:186,j=hollow?78:62,X=51,b=y+h
+  art=path(`M51 ${y}h${w}v${h}H51Z`,mint,2,'#225557')+path(`M${X+w} ${y}l${j} -63v${h}l-${j} 63Z`,mint,2,'#15384c')+
+   path(`M51 ${y}l${j} -63h${w}l-${j} 63Z`,mint,2,'#2e8c85')+
+   size(X,b+12,X+w,b+12,hollow?'8 cm':'6 cm')
+  if(hollow){
+   art+=layer(oval(163,92,55,24,'#10283b',gold,3)+oval(160,97,44,17,'#235269')+line(163,92,218,92,gold)+dot(163,92,gold,4))+
+   (s===1?layer(path('M108 92a55 55 0 0 0 110 0','#f7cf84',3,'#16213699','stroke-dasharray="6 6"')):'')+
+   (s===2?layer(oval(163,92,55,24,'#60412e',gold,3)+oval(153,95,37,14,'#e6a84b55')):'')
+   rows=[['Side 8 cm','Bowl r = 3 cm'],['Cube 512 cm³','Remove 18π cm³','512 − 18π'],['Lose disc 9π','Gain bowl 18π','(384 + 9π) cm²']]
+  }else{
+   art+=text(25,y+53,'3',ice)+text(293,y-31,'4',ice)
+   if(s===1)art+=many(5,i=>line(82+i*31,y,82+i*31,b,mint,1)+line(82+i*31,y,144+i*31,y-63,mint,1))+
+    many(2,i=>trace(`M51 ${y+30+i*30}h186l62 -63`,gold,2,i*3))+many(3,i=>line(66.5+15.5*i,y-16-i*16,252.5+15.5*i,y-16-i*16,mint,1))
+   if(s===2)art+=layer(text(144,220,'18',gold)+text(174,142,'24',gold)+text(269,192,'12',gold))
+   rows=[['6 by 4 by 3 cm','Fill or cover?'],['24 per layer','3 layers','72 cm³'],['2 of each face','2 × (24 + 18 + 12)','108 cm²']]
+  }
+ }else if(p===2||p===3){
+  if(p===3&&s){
+   art=layer(box(29,99,270,129,'#225557',mint,0)+size(29,236,299,236,'8π cm')+text(164,171,'12 cm high'))+
+    (s===2?layer(oval(91,55,42,42,'#433d74',violet)+oval(235,55,42,42,'#433d74',violet),3):'')
+  }else{
+   const R=p===2?62:66,H=p===2?206:198
+   art=cylinder(148,76,R,H)+size(148+R+14,76,148+R+14,76+H,p===2?'10 cm':'12 cm')+line(148,76,148+R,76,gold,4)+text(149,39,p===2?'3 cm':'4 cm',gold)
+   if(s)art+=many(s===1?1:10,i=>layer(oval(148,76+H-i*H/10,R,R*.25,'#5bead934',mint,1.7),i))
+  }
+  rows=p===2?[['Water depth','10 cm'],['Base area','π × 3²','9π cm²'],['10 × 9π','90π cm³','≈ 283 mL']]:[['Side or ends?','r = 4 cm'],['Side label','8π × 12','96π cm²'],['Two ends','2 × 16π','Total 128π cm²']]
+ }else if(p===4||p===5){
+  const x=p===4?150:95,R=p===4?89:52,H=p===4?213.6:139,y=p===4?63:106,b=y+H
+  art=path(`M${x} ${y}L${x-R} ${b}a${R} ${R/4} 0 0 0 ${R*2} 0Z`,violet,3,'#493f70')+oval(x,b,R,R/4,'none',violet,2)
+  if(p===4){
+   art+=line(x,y,x,b,mint,3,true)+text(x-13,212,'12',ice,24,'end')+line(x,b,x+R,b,mint,3)+text(x+45,251,'5',mint)+
+    (s?layer(path(`M${x} ${y}V${b}h${R}Z`,gold,3,'#ffce712d')+path(`M150 ${b-13}h13v13`,gold,2)+text(235,172,s===2?'13':'?',gold)):'')
+   rows=[['Height 12 cm','Radius 5 cm'],['Right triangle','ℓ² = 12² + 5²','ℓ² = 169'],['Slant 13 cm','π × 5 × 13','65π cm²']]
+  }else{
+   art+=cylinder(247,y,R,H)+text(171,55,'r = 3 cm  ·  h = 8 cm')+
+    (s?many(s===1?1:3,i=>layer(box(197,b-(i+1)*H/3,100,H/3,'#63ebbf46',mint,2)+text(247,b-(i+.5)*H/3+8,String(i+1)),i*3)):'')
+   rows=[['Same height','Same base'],['Full cylinder','9π × 8','72π cm³'],['Three fills','72π ÷ 3','24π cm³']]
+  }
+ }else if(p===6||p===7){
+  if(p===6){
+   art=s===1?many(4,i=>layer(oval(105+i%2*125,111+124*Math.floor(i/2),57,57,'#865937',gold),i*2,'pop')):sphere(165,165,116)+line(165,165,281,165,ice,3)
+   rows=[['Sphere','r = 3 cm'],['Four discs','4 × 9π','36π cm²'],['Volume','4π × 27 ÷ 3','36π cm³']]
+  }else{
+   art=dome(165,s===2?153:196,117)+(s===2?layer(oval(165,265,117,30,'#244e60',mint)+text(165,274,'9π cm²',mint)):text(164,265,'r = 3 cm',gold))
+   rows=[['Paint the dome','r = 3 cm'],['Half the skin','2 × 9π','18π cm²'],['Add one disc','18π + 9π','27π cm²']]
+  }
+ }else{
+  const tube=p===9,r=tube?61:65,y=s===1?141:117,h=tube?122:173
+  if(tube){
+   art=`<g transform="rotate(180 163 ${y+h+(s===1?22:0)})">${dome(163,y+h+(s===1?22:0),r)}</g>`
+  }
+  art+=cylinder(163,y,r,h)+layer(dome(163,y-(s===1?48:0),r))+
+   size(249,y,249,y+h,tube?'6 mm':'8 cm')+
+   (!tube&&s===2?layer(oval(163,y+h,r,r/4,'#674276',violet)+text(164,331,'9π cm²',violet)):'')
+  rows=tube?[['Inner r = 3 mm','Two caps'],['Cylinder','π × 9 × 6','54π mm³'],['One sphere','54π + 36π','90π mm³']]:[['r = 3 cm','Paint outside'],['Wall 48π','Dome 18π','Skip the join'],['Base 9π','48π + 18π + 9π','75π cm²']]
+ }
+ return art+notes(rows[s])
+}
+function statistics(p,s){
+ if(p===1){
+  const scores=s?[4,4,5,7,30]:[4,7,5,4,30]
+  return scores.map((v,i)=>{
+   const x=81+i*94,y=251-(s===2?10:v)*6,c=s===1?(i===2?gold:i<2?violet:muted):mint
+   return layer(box(x,y,72,251-y,c,'none',5)+text(x+36,y-12,s===2?'10':String(v),c),i)
+  }).join('')+text(320,41,['Lunch waits · min','Sorted waits · min','Shared equally · min'][s],ice)+
+   line(62,253,548,253,muted,2)+text(320,308,['Five orders','Mode 4  ·  Median 5','50 ÷ 5 = 10'][s],gold)
+ }
+ if(p<=5||p===10){
+  const freq=[2,5,3],marks=p===4||p===5?[105,115,125]:[5,15,25]
+  const rows={
+   2:[['Where is 10?','First or second?'],['10 starts here','10 ≤ time < 20'],['Midpoint','(10 + 20) ÷ 2','15 seconds']],
+   3:[['Total rounds','2 + 5 + 3 = 10'],['2 × 5 = 10','5 × 15 = 75','3 × 25 = 75'],['Total ≈ 160','160 ÷ 10','16 seconds']],
+   4:[['Assume 115','for each score'],['Differences','−10 · 0 · +10'],['−20 + 0 + 30','10 ÷ 10 = 1','115 + 1 = 116']],
+   5:[['Step size','10 points'],['−10 ÷ 10 = −1','0 ÷ 10 = 0','10 ÷ 10 = 1'],['−2 + 0 + 3 = 1','0.1 step = 1 point','115 + 1 = 116']],
+   10:[['Mean = 16','How many?'],['Count = 7 + x','Total = 85 + 25x'],['27 = 9x','x = 3','160 ÷ 10 = 16']]
+  }[p][s]
+  return text(170,44,p===2?'Seconds':p===10?'Missing count':'One dot per score',ice,23)+marks.map((m,i)=>{
+   const c=[violet,mint,gold][i],x=77+i*92,unknown=p===10&&s<2&&i===2
+   const label=p===2&&s<2?(m-5)+'–'+(m+5):p===4&&s?['−10','0','+10'][i]:p===5&&s?['−1','0','+1'][i]:String(m)
+   return box(x-44,64,88,193,'#172943',p===2&&s&&i===1?gold:'#344965')+
+    (unknown?text(x,168,s?'x':'?',gold,34):many(freq[i],j=>layer(dot(x,232-j*35,c,13),i+j,'pop')))+
+    text(x,287,label,c,p===2?22:26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
+  }).join('')+notes(rows)
+ }
+ const counts=p===6&&s?[2,10,15,18]:[2,8,5,3],Y=n=>268-n*(counts[3]===18?11:23)
+ const rows={
+  6:[['18 concert fans','Find the middle'],['Running total','2 → 10 → 15 → 18'],['Halfway = 9','2 < 9 < 10','10–20 min']],
+  7:[['Target = 9','Start at 10 min'],['2 before','Need 7 of 8','7/8 of the band'],['10 + 7/8 × 10','18.75 min']],
+  8:[['Which band','has most waits?'],['8 people','10–20 min'],['Left 2 · Right 5','Peak leans right']],
+  9:[['Peak = 8','10–20 min'],['Left rise = 6','Right drop = 3'],['6/(6 + 3) = 2/3','10 + 10 × 2/3','≈ 16.67 min']]
+ }[p][s]
+ const peak=p===9&&s===2,med=p===7&&s===2
+ return counts.map((n,i)=>{
+  const x=36+i*72,c=i===1&&s?mint:violet
+  return layer(box(x,Y(n),72,268-Y(n),i===1&&s?'#225e5d':'#343561',c,1)+text(x+36,Y(n)-12,String(n),c),i)
+ }).join('')+many(5,i=>text(36+72*i,295,10*i,ice,21))+text(177,333,'Wait in minutes',muted,22)+
+  (p===6&&s===2?trace(`M30 ${Y(9)}H328`,gold,3)+text(71,Y(9)-12,'9',gold):'')+
+  (p===7&&s?many(7,i=>line(108+9*(i+1),Y(8),108+9*(i+1),268,'#95f0d6',1)):'')+
+  (peak?trace(`M108 ${Y(8)}L180 ${Y(5)}`,gold,3)+trace(`M108 ${Y(2)}L180 ${Y(8)}`,gold,3,1):'')+
+  (peak||med?trace(peak?`M156 ${Y(6)}V268`:`M171 ${Y(8)}V268`,rose,5,3)+layer(dot(peak?156:171,peak?Y(6):Y(8),rose,7),5,'pop'):'')+
+  notes(rows,486,273)
+}
+function probability(p,s){
+ const rows=[
+  [['One fair die','Win above 4'],['6 equal chances','1, 2, 3, 4, 5, 6'],['2 winning faces','2 ÷ 6 = 1/3']],
+  [['Two colours','Same chance?'],['Four equal parts','90° each'],['Green 3/4','Gold 1/4']],
+  [['Any purple?','Six tokens'],['Purple 0/6','Green or gold 6/6'],['Impossible = 0','Certain = 1']],
+  [['12 tracks','3 adverts'],['Adverts 3/12','Music 9/12'],['1 − 3/12','Music 3/4']],
+  [['Two coins','One head?'],['First · Second','4 equal chances'],['HT and TH','2 ÷ 4 = 1/2']],
+  [['Sum 7 or 12?','Two fair dice'],['36 pairs','Six add to 7'],['7 gets 6/36','12 gets 1/36']],
+  [['Hearts or kings','52 cards'],['13 hearts','4 kings','1 overlap'],['13 + 4 − 1 = 16','16/52 = 4/13']],
+  [['Green 6','Chance 2/5'],['2 shares = 6','1 share = 3'],['5 shares = 15','15 − 6 = 9 gold']],
+  [['Three fair coins','At least one H?'],['2 × 2 × 2','8 outcomes'],['Only TTT loses','1 − 1/8 = 7/8']],
+  [['Four tickets','A and B win'],['No repeat','16 − 4 = 12'],['AB or BA','2/12 = 1/6']]
+ ][p-1][s]
+ let art=''
+ if(p===1){
+  art=many(6,i=>{
+   const x=75+93*(i%3),y=130+102*Math.floor(i/3)
+   const points=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][i]
+   return layer(box(x-40,y-40,80,80,s===2&&i>3?mint:ice,'none',15)+
+    (s===1?text(x,y+11,i+1,ink,34):points.map(j=>dot(x-21+j%3*21,y-21+Math.floor(j/3)*21,ink,7)).join('')),i,'pop')
+  })
+ }else if(p===2){
+  art=oval(170,177,126,126,mint)+path('M170 177V51A126 126 0 0 1 296 177Z',gold,1,gold)+
+   (s?trace('M170 51V303',ink,4)+trace('M44 177H296',ink,4,1):'')+dot(170,177,ink,9)+
+   (s===2?many(4,i=>layer(text(170+(i%2?53:-53),133+101*Math.floor(i/2),'¼',ink,31),i)):'')
+ }else if(p===3||p===8){
+  const count=p===3?6:15,cols=p===3?3:5
+  art=many(cols,i=>{
+   const x=p===3?76+93*i:60+56*i
+   return (p===8&&s?box(x-24,73,48,216,'#172943',muted,7):'')+many(count/cols,j=>{
+    const n=i*count/cols+j,y=p===3?135+92*j:115+66*j,c=n<(p===3?4:6)?mint:gold
+    const hidden=p===8&&s!==2&&i>=2
+    if(hidden)return j===1?text(x,y+8,'?',muted,32):''
+    return layer(dot(x,y,c,p===3?32:19)+oval(x,y,p===3?24:14,p===3?24:14,'none',ink,1.5)+(p===3&&s?text(x,y+8,s===1?String(n+1):'✓',ink):''),i+j,'pop')
+   })
+  })
+ }else if(p===4){
+  art=many(12,i=>{
+   const x=37+69*(i%4),y=85+68*Math.floor(i/4),ad=[2,5,11].includes(i)
+   return layer(box(x,y,57,57,ad?(s===2?'#542d49':rose):mint)+
+    (ad&&s===2?path(`M${x+15} ${y+15}l27 27m0 -27l-27 27`,rose,4):
+    text(x+28,y+38,ad?'Ad':s?'✓':'♫',ink,25)),i,'pop')
+  })
+ }else if(p===5||p===9){
+  const n=p===5?4:8
+  art=many(n,i=>{
+   const x=33+146*(i%2),y=n===4?96+91*Math.floor(i/2):44+70*Math.floor(i/2)
+   const label=i.toString(2).padStart(n===4?2:3,'0').replaceAll('0','H').replaceAll('1','T')
+   const win=p===5?(i===1||i===2):i!==7,c=s===2?(win?mint:rose):violet
+   return layer(box(x,y,127,n===4?77:59,s===2&&win?'#155657':'#182945',c,13)+text(x+63,y+(n===4?49:39),s?label:'?',c,28),i,'pop')
+  })
+ }else if(p===6||p===10){
+  const n=p===6?6:4,unit=258/n
+  const label=i=>p===6?String(i+1):'ABCD'[i]
+  art=many(n,i=>text(64+(i+.5)*unit,50,label(i),gold,21)+text(42,65+(i+.5)*unit+7,label(i),violet,21))+
+   many(n*n,k=>{
+    const i=k%n,j=Math.floor(k/n),x=64+i*unit,y=65+j*unit
+    const out=p===10&&i===j
+    const hot=p===6?i+j===5:i+j===1
+    const c=s===0?'#26395d':out?'#4b2b44':hot&&(s===2||p===6)?mint:p===6&&i+j===10&&s===2?gold:'#294264'
+    const content=p===6?i+j+2:out?'×':label(j)+label(i)
+    return layer(box(x,y,unit-3,unit-3,c,'none',5)+text(x+(unit-3)/2,y+unit/2+6,s?content:'·',c===mint||c===gold?ink:out?rose:ice,n===4?24:20),i+j,'pop')
+   })
+ }else if(p===7){
+  art=many(4,i=>{
+   const y=65+60*i,c=i===0?rose:ice
+   return text(38,y+35,['♥','♣','♦','♠'][i],c,24)+many(13,j=>{
+    const king=j===12,high=s>0&&(i===0||king)
+    const color=high?(king?(i===0?gold:violet):rose):'#395075'
+    return layer(box(58+j*20,y,17,44,color,'none',3),i+j/4)
+   })
+  })+(s?text(305,51,'K',gold):'')+(s===2?trace('M290 60h29v54h-29Z',ice,3)+text(172,331,'One shared card',gold,22):'')
+ }
+ return art+notes(rows,484,276)
+}

@@ -105,3 +105,11 @@ In Junction detective dispatch 6 the published clue told a player with k = 3 to 
 Both Chrome and WebKit passed the complete walkthrough, 39 dial settings, 116 checks of the linear activities, both poster routes and a 320 px trip from a story puzzle through the skatepark and shoot and back. Reload retained both badges. Both simulated phones played the new dialogue and the audio test decoded all 254 files. No physical phone or student outcomes were tested.
 
 Next, let the player predict which scooter deal can ever catch up before showing the bills. Include a meeting between the times available on the buttons. Try building the two equations directly from the deal cards, then move a single charge and check for stale feedback.
+
+## 26 December 2026 · a self-paced visual course
+
+Students described a rushed start, missing context, confusing story dialogue and sound after leaving. Replaced the campaign entry with 14 chapter outlines and 140 stand-alone lessons. Each opens with one goal, then shows the example and reasoning before a new question. The three subject teams prepared lessons and diagrams. Independent review corrected probability, similarity, tangency and angle assumptions. The previous game save remains untouched. Reviewing a completed part now bookmarks the exact step. Completion is self-reported.
+
+R001 and R216–218 checked the crossing at 2.5 min and ₹12, parallel lines ₹5 apart and the signed-pair report. The site shows current arithmetic for every input. The local Chrome and WebKit runs passed at 320 px across 420 teaching diagrams, all 242 signed inputs, 24 graph positions, touch navigation, review, reset and settings. The audio tests passed for delayed media, mute, blur, background, navigation and tab close. The decoder found signal in 140 clips totalling about 20 minutes. Speech starts only on request. These are browser tests. They cannot identify what played on the original device.
+
+Next experiment for Chapter 3. Show cancellation in two aligned bills one term at a time. Check whether a newcomer can explain why two rolls cancel, then solve a changed receipt before viewing the answer. Include a counterexample where the numbers of rolls differ. Keep the comparison readable as a still. No post-redesign student results yet.

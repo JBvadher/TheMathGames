@@ -1,0 +1,239 @@
+import assert from 'node:assert/strict'
+import {chromium,webkit} from 'playwright'
+import {serve} from './serve.mjs'
+import {algebra} from '../algebra.js'
+import {geometry} from '../geometry.js'
+import {measures} from '../measures.js'
+import {focus} from '../focus.js'
+import {coach} from '../coach.js'
+
+const groups=[...algebra,...geometry,...measures]
+assert.equal(groups.length,14)
+for(const [i,lessons] of groups.entries()){
+ assert.ok(lessons.length>=10)
+ assert.equal(coach[i+1].length,lessons.length)
+ assert.equal(focus[i].length,lessons.length)
+ for(const fields of lessons){
+  assert.equal(fields.length,7)
+  assert.ok(fields.every(s=>typeof s==='string'&&s.trim().length>0))
+ }
+}
+const total=groups.flat().length
+const live=process.argv.includes('--live'),server=live?null:await serve()
+const url=live?'https://jbvadher.github.io/TheMathGames/':'http://127.0.0.1:'+server.address().port+'/TheMathGames/'
+const mobile={viewport:{width:320,height:568},hasTouch:true,reducedMotion:'no-preference'}
+
+async function journey(p){
+ const tap=s=>p.locator(s).first().tap()
+ const action=op=>tap('[data-action="'+op+'"]')
+ const close=()=>tap('dialog [data-action=close]')
+ const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
+ const fits=async name=>assert.ok(await p.evaluate(()=>{
+  const modal=document.querySelector('dialog[open]')
+  return document.documentElement.scrollWidth<=innerWidth+1&&(!modal||modal.scrollWidth<=modal.clientWidth+1)
+ }),name+' overflows')
+ const visible=s=>p.locator(s).first().waitFor({state:'visible'})
+ const legacy=JSON.stringify({badges:[2,3],pages:{0:{plays:2}},sound:true})
+ await p.addInitScript(value=>{if(!localStorage.getItem('moonlight-express-v1'))localStorage.setItem('moonlight-express-v1',value)},legacy)
+ await p.goto(url)
+ await visible('.chapterCard')
+ assert.equal(await p.locator('.chapterCard').count(),14)
+ await fits('home')
+ await p.fill('#search','probability')
+ assert.ok(await p.locator('#chapters a[href="#chapter/14"]').count())
+ await p.fill('#search','no-such-part-9988')
+ assert.equal(await p.locator('.chapterCard').count(),0)
+ await p.fill('#search',groups[0][0][0])
+ assert.ok(await p.locator('#chapters a[href="#lesson/1/1/0"]').count())
+ await p.fill('#search','')
+ await tap('a[href="#chapter/1"]')
+ await visible('.parts a')
+ assert.equal(await p.locator('.parts a').count(),groups[0].length)
+ await fits('chapter')
+ await tap('.parts a')
+ await visible('#picture svg')
+ await action('outline')
+ assert.equal(await p.locator('dialog .parts a').count(),groups[0].length)
+ await fits('outline')
+ await close()
+ await action('all')
+ assert.equal(await p.locator('dialog .diagram').count(),3)
+ await fits('read all')
+ await close()
+ await action('expand')
+ await visible('dialog .diagram')
+ // The larger diagram is intentionally pannable in its dialog.
+ assert.ok(await p.locator('dialog').evaluate(modal=>{
+  const svg=modal.querySelector('.diagram')
+  const main=document.querySelector('#picture svg')
+  if(svg.clientWidth<=main.clientWidth||document.documentElement.scrollWidth>innerWidth+1)return false
+  modal.scrollLeft=modal.scrollWidth
+  const close=modal.querySelector('[data-action=close]').getBoundingClientRect()
+  return close.left>=0&&close.right<=innerWidth+1
+ }),'Enlarged diagram must keep the close button on screen')
+ await close()
+ await action('replay')
+ await action('hold')
+ assert.ok(await p.locator('.frozen').count())
+ await action('hold')
+ assert.equal(await p.locator('.frozen').count(),0)
+ await action('settings')
+ await tap('#still')
+ await close()
+ assert.equal((await saved()).still,true)
+ await p.keyboard.press('ArrowRight')
+ await visible('.stageBottom a.on[href="#lesson/1/1/1"]')
+ await p.keyboard.press('ArrowLeft')
+ await visible('.stageBottom a.on[href="#lesson/1/1/0"]')
+ for(const s of [1,2,3]){
+  await tap('.stepNav .primary')
+  await visible('.stageBottom a.on[href="#lesson/1/1/'+s+'"]')
+  assert.equal(await p.textContent('.copy'),groups[0][0][s===3?5:s+1])
+  await fits('step '+s)
+ }
+ await tap('#answer summary')
+ assert.equal(await p.innerText('#answer p'),groups[0][0][6])
+ await action('finish')
+ await visible('.stageBottom a.on[href="#lesson/1/2/0"]')
+ assert.deepEqual((await saved()).done,['1/1'])
+ await p.reload()
+ await visible('#picture svg')
+ assert.equal((await saved()).last,'1/2')
+ assert.ok(await p.locator('html.still').count())
+ assert.equal(await p.locator('#picture').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+ // Reviewing a completed explanation must preserve this exact step.
+ await p.goto(url+'#lesson/1/1/2')
+ await visible('.takeaway')
+ await tap('.brand')
+ await tap('.hero a[href="#lesson/1/1/2"]')
+ await visible('.takeaway')
+ await action('progress')
+ assert.ok((await p.innerText('dialog')).includes('1 of '+total))
+ await fits('progress')
+ await action('clear')
+ await action('erase')
+ await visible('.chapterCard')
+ await p.reload()
+ await visible('.hero a[href="#lesson/1/1/0"]')
+ const cleared=await saved()
+ assert.deepEqual(cleared.done,[])
+ assert.equal(cleared.last,'','Reset from inside a lesson must not re-save that lesson')
+ assert.equal(cleared.still,true)
+ assert.equal(await p.evaluate(()=>localStorage.getItem('moonlight-express-v1')),legacy)
+}
+
+// Limit the number of history changes per document for browsers with a
+// history API rate limit. Use the actual router, including direct entry.
+async function explore(p){
+ const visit=async part=>{
+  await p.goto(url+'#lesson/'+part)
+  await p.waitForFunction(hash=>location.hash==='#lesson/'+hash&&document.querySelector('.explore summary')!==null,part)
+  await p.locator('.explore summary').tap()
+ }
+ for(const s of [2,3]){
+  await visit('2/9/'+s)
+  const x=p.locator('#pairTest input').first(),y=p.locator('#pairTest input').last()
+  await p.locator('#pairTest').evaluate((box,step)=>{
+   const [x,y]=box.querySelectorAll('input')
+   const output=box.querySelector('output')
+   for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){
+    x.value=a
+    y.value=b
+    y.dispatchEvent(new Event('input',{bubbles:true}))
+    const text=output.textContent.replaceAll('−','-')
+    const correct=step===2?a+b===-3&&a*b===-4:a+b===1&&a*b===-6
+    if(!text.includes('= '+(a+b)+' · ')||!output.querySelector('b').textContent.replaceAll('−','-').endsWith('= '+a*b)||text.includes('Both clues fit')!==correct)throw Error('Stale clue '+[step,a,b,text])
+   }
+  },s)
+  for(const [a,b] of [[-2,2],[-4,1],[1,-4],[0,-3],[3,-2],[-2,3],[0,0]]){
+   await x.fill(String(a));await y.fill(String(b))
+   const text=await p.innerText('#pairTest output')
+   assert.ok(text.replaceAll('−','-').includes('= '+(a+b)+' · '),text)
+   assert.equal(text.includes('Both clues fit'),s===2?a+b===-3&&a*b===-4:a+b===1&&a*b===-6)
+  }
+ }
+ for(const part of [4,5]){
+  await visit('3/'+part+'/2')
+  for(let i=0;i<=(part===4?10:12);i++){
+   const t=i/2,a=(part===4?7:10)+2*t,b=part===4?2+4*t:15+2*t
+   await p.locator('#scan input').fill(String(t))
+   assert.ok((await p.innerText('#scan output')).includes('Gold ₹'+a+' · Green ₹'+b))
+   assert.ok((await p.textContent('#picture')).includes('₹'+a+' and ₹'+b))
+  }
+ }
+}
+
+async function audit(p,start,chapters){
+ await p.goto(url+'#chapter/'+start)
+ await p.locator('.parts').waitFor()
+ return p.evaluate(({start,chapters})=>{
+  const problems=[]
+  const get=s=>document.querySelector(s)
+  function check(ok,why){
+   if(!ok)problems.push([location.hash,why])
+  }
+  function route(hash){
+   history.replaceState(null,'','#'+hash)
+   dispatchEvent(new Event('hashchange'))
+   check(document.documentElement.scrollWidth<=innerWidth+1,'overflow')
+  }
+  for(const [i,parts] of chapters.entries()){
+   const chapter=start+i
+   route('chapter/'+chapter)
+   check(document.querySelectorAll('.parts a').length===parts.length,'part count')
+   for(const [j,lesson] of parts.entries()){
+    const scenes=new Set()
+    for(let step=0;step<4;step++){
+     route('lesson/'+chapter+'/'+(j+1)+'/'+step)
+     const svg=get('#picture svg')
+     check(get('h1')?.textContent===lesson[0],'title')
+     check(get('.copy')?.textContent===lesson[step===3?5:step+1],'step content')
+     check(svg&&svg.getAttribute('aria-label')&&svg.querySelector('path,rect,circle,ellipse,polygon,line'),'missing diagram')
+     if(!svg)continue
+     const bounds=svg.getBoundingClientRect()
+     check(bounds.width>0&&bounds.height>0&&bounds.left>=-1&&bounds.right<=innerWidth+1,'diagram outside screen')
+     check(!/NaN|Infinity|="undefined"/.test(svg.innerHTML),'invalid diagram')
+     if(step<3){
+      scenes.add(svg.innerHTML)
+      for(const label of svg.querySelectorAll('text')){
+       const box=label.getBoundingClientRect()
+       check(box.left>=bounds.left-1&&box.right<=bounds.right+1&&box.top>=bounds.top-1&&box.bottom<=bounds.bottom+1,'clipped label '+label.textContent)
+      }
+     }
+     if(step===2)check(get('.takeaway')?.textContent===lesson[4],'takeaway')
+     if(step===3){
+      get('#tip').open=true
+      get('#answer').open=true
+      check(get('#answer p')?.textContent===lesson[6],'answer')
+      check(document.documentElement.scrollWidth<=innerWidth+1,'expanded answer overflow')
+     }
+    }
+    check(scenes.size===3,'repeated diagram')
+   }
+  }
+  return problems
+ },{start,chapters})
+}
+
+try{
+ for(const engine of [chromium,webkit]){
+  const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
+  try{
+   const issues=[]
+   async function run(fn,reducedMotion){
+    const p=await browser.newPage({...mobile,reducedMotion})
+    p.setDefaultTimeout(15000)
+    p.on('pageerror',err=>issues.push(err.message))
+    p.on('response',r=>{if(r.status()>=400)issues.push(r.url()+' '+r.status())})
+    try{await fn(p)}finally{await p.close()}
+   }
+   await run(journey,'no-preference')
+   await run(explore,'reduce')
+   for(let i=0;i<groups.length;i+=2){
+    await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
+   }
+   assert.deepEqual(issues.slice(0,25),[],issues.length+' issues in '+engine.name()+': '+JSON.stringify(issues.slice(0,25)))
+   console.log(engine.name(),url,total+' lessons, '+3*total+' visual stages, touch navigation, settings and progress passed at 320 px.')
+  }finally{await browser.close()}
+ }
+}finally{server?.close()}

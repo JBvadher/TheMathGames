@@ -1,19 +1,19 @@
 import fs from 'node:fs'
 const chapters = [
- 'Real Numbers|identical cargo and signal cycles|confusing HCF and LCM',
- 'Polynomials|firefly intercepts|mistaking a y-intercept for a zero',
- 'Pair of Linear Equations in Two Variables|crossing tracks and cargo rates|assuming every pair has a unique solution',
- 'Quadratic Equations|the flying laddu and the arch|ignoring the physical domain of a root',
- 'Arithmetic Progressions|a string of station lamps|using n instead of n − 1 intervals',
- 'Triangles|bridge cables|mismatching corresponding vertices',
- 'Coordinate Geometry|location of the beacon|reversing section weights',
- 'Introduction to Trigonometry|the searchlight|confusing opposite with adjacent when the angle moves',
+ 'Real Numbers|photo rows and repeating events|confusing HCF and LCM',
+ 'Polynomials|zeroes on a graph|mistaking a y-intercept for a zero',
+ 'Pair of Linear Equations in Two Variables|scooter meters and delivery fees|assuming every pair has a unique solution',
+ 'Quadratic Equations|area and side lengths|ignoring the physical domain of a root',
+ 'Arithmetic Progressions|daily spending and a budget|using n instead of n − 1 intervals',
+ 'Triangles|similar shapes and shadows|mismatching corresponding vertices',
+ 'Coordinate Geometry|points on a grid|reversing section weights',
+ 'Introduction to Trigonometry|a right triangle and a chosen angle|confusing opposite with adjacent when the angle moves',
  'Some Applications of Trigonometry|height of a tower|forgetting eye height',
- 'Circles|the tangent rail|measuring the radius to the wrong point',
- 'Areas Related to Circles|a brass moon dial|confusing an arc with an area',
+ 'Circles|a tangent touching a circle|measuring the radius to the wrong point',
+ 'Areas Related to Circles|a rolling wheel|confusing an arc with an area',
  'Surface Areas and Volumes|the water tank|double-counting a hidden joint',
- 'Statistics|a delay distribution|reading a frequency as the measured value',
- 'Probability|the lottery drum|treating sums as equiprobable'
+ 'Statistics|a grouped frequency table|reading a frequency as the measured value',
+ 'Probability|coins and dice|treating sums as equiprobable'
 ].map(x=>x.split('|'))
 const lenses=[
  ['Syllabus editor','Compare each assessed verb against the official syllabus. Mark assessed, taught, enrichment and missing separately.','scope diff'],
@@ -24,7 +24,7 @@ const lenses=[
  ['Game designer','Propose two manipulable systems. Prototype the one where the correct action has a visible mathematical effect.','playable mechanic'],
  ['Comedy writer','Write three short setups and a callback that rewards discovery, with no insult to the learner.','tested dialogue'],
  ['Motion director','Animate a meaningful invariant changing or holding. Supply the equivalent still under reduced motion.','responsive visual'],
- ['Memory researcher','Build a retrieval task in another station using a new surface context and no visible formula.','delayed variant'],
+ ['Memory researcher','Build a retrieval task in a separate lesson using a new surface context and no visible formula.','delayed variant'],
  ['Basic examiner','Build an original familiar-context task and a worked marking rationale with intermediate credit.','guided exam bridge'],
  ['Standard examiner','Build an unfamiliar multi-step transfer task. Accept equivalent correct methods.','transfer and rationale'],
  ['Sceptical tester','Try the misconception, boundary values and a correct alternative. Verify against an independent oracle.','regression test']
@@ -32,7 +32,7 @@ const lenses=[
 const cross=[
  'Continuing CBSE and NCERT research|Reconcile academic year, circulars, syllabus and sample papers at each release',
  'Executive producer|Prioritize the biggest observed obstacle to a memorable first session',
- 'Narrative continuity|Check how every lost object and clue pays off on screen',
+ 'Narrative continuity|Check that each example explains its own context and question',
  'Character voice|Revise lines until characters can be identified without their names',
  'Indian setting|Check local details, units and idioms for familiarity and respect',
  'Comedy timing|Measure setup, reversal and callback beats during control handoffs',
@@ -44,7 +44,7 @@ const cross=[
  'Learning evidence|Check empirical claims against study populations and limitations',
  'Storyboarding|Draw the next shot and specify its transition and skip path',
  'Art direction|Check palette, silhouette, depth and icon clarity at phone size',
- 'Character animation|Give Biscuit meaningful reactions to player choices',
+ 'Character animation|Show what a person can see from the marked position and eye height',
  'Cinematography|Direct a short original story clip with captions and a still alternative',
  'Sound design|Tune opt-in audio feedback and its silent equivalent',
  'Interaction design|Make primary actions and recovery discoverable with one thumb',
@@ -71,12 +71,12 @@ const extension=[
  ['Visual tutor','Build a control that changes one quantity and animates its effect on the others. Make the same relationship legible with motion off.','phone-tested interactive model'],
  ['Difficulty editor','Replace the weakest repeated practice item with a new constraint, reversal or unfamiliar use. Preserve a way back to a simpler example.','challenging variant and independent solution'],
  ['Feedback auditor','Try a wrong answer, change one value, then correct it. Compare each displayed claim to the active controls, including negative signs and units.','reproduction and regression test'],
- ['Story and sound director','Write a two-voice exchange where a character changes their mind after seeing the maths. Keep a quiet alternative and listen for pronunciation.','auditioned dialogue and captions'],
- ['Transfer examiner','Find a novel use outside the train. Check each distractor and require the learner to distinguish the right method from a tempting alternative.','worked case and distractor audit'],
+ ['Story and sound director','Write a single optional spoken tip for a confusing step. Supply the same text and check pronunciation.','auditioned tip and transcript'],
+ ['Transfer examiner','Find a novel application beyond the example. Check each distractor and require the learner to distinguish the right method from a tempting alternative.','worked case and distractor audit'],
  ['Comprehension coach','Build one tiny action that exposes a misconception before solving. After help, check understanding with changed numbers and fade one cue.','miniature challenge and recovery path']
 ]
 chapters.forEach(([topic,prop,trap],i)=>extension.forEach(([job,brief,output])=>roles.push({chapter:i+1,name:topic+' / '+job,task:brief+' Start with '+prop+'. Check for '+trap+'.',output})))
-roles.push({name:'Cross-chapter story editor',task:'Connect two otherwise unrelated scenes through a decision that changes a later puzzle. Review continuity, agency and replay.',output:'tested story fork and return path'})
+roles.push({name:'Cross-chapter story editor',task:'Check that two examples of one idea make sense in either order without a shared plot.',output:'independent lesson entry checks'})
 roles.push({name:'Learning cycle reviewer',task:'Read the last three reviews. Try to break a claimed improvement and define one more demanding check for the next round.',output:'independent release check and next experiment'})
 roles.forEach((r,i)=>r.id='R'+String(i+1).padStart(3,'0'))
 if (roles.length!==300 || new Set(roles.map(r=>r.name)).size!==300) throw Error('Invalid crew')

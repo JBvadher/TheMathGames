@@ -1,0 +1,326 @@
+// Shared drawing vocabulary, in a 640 by 360 coordinate system.
+const mint='#63ebbf',gold='#ffce71',rose='#ff8b89',violet='#b5a2ff',white='#f4f7ff',muted='#8ca2c4',night='#101b31'
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const path=(d,c=muted,w=3,fill='none',extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`
+const line=([x,y],[u,v],c,w,extra='')=>path(`M${x} ${y}L${u} ${v}`,c,w,'none',extra)
+const dash='stroke-dasharray="6 9"'
+const draw='pathLength="1" class="draw"'
+const poly=(pts,c=mint,alpha='18')=>path('M'+pts.join('L')+'Z',c,4,c+alpha)
+const dot=([x,y],c=mint,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const txt=(x,y,s,c=white,size=25,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${c}" stroke="${night}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${s}</text>`
+const label=([x,y],dx,dy,s,c=white,size=24)=>txt(x+dx,y+dy,s,c,size)
+const group=(s,cls='rise',delay=.12)=>`<g class="${cls}" style="--delay:${delay}s">${s}</g>`
+const right=([x,y],i=-1,j=-1,n=15)=>path(`M${x+i*n} ${y}v${j*n}h${-i*n}`,white,2.5)
+const ring=([x,y],r,c=mint,fill='none',w=3)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="${fill}"/>`
+const banner=(s,c=gold)=>group(txt(320,335,s,c,27))
+const lerp=([x,y],[u,v],k=.5)=>[x+k*(u-x),y+k*(v-y)]
+const degree=Math.PI/180
+function arc([x,y],r,a,b,c=gold){
+ const coord=d=>[x+r*Math.cos(d*degree),y+r*Math.sin(d*degree)]
+ return path(`M${coord(a)}A${r} ${r} 0 0 1 ${coord(b)}`,c,4,'none',draw)
+}
+function triangles(p,s){
+ if(p<=6){
+  const flip=p===3
+  function shape(second){
+   const k=second&&!flip?2:1
+   const c=second?(p===2?rose:violet):mint
+   const h=p===2&&second?5:3*k
+   const width=4*k
+   const scale=34,sign=second&&flip?-1:1
+   const x=second?(flip?402:570):224
+   const B=[x,254],A=[x-sign*width*scale,254],C=[x,254-scale*(p===4?width/Math.sqrt(3):h)]
+   let out=poly([A,B,C],c)+right(B,-sign)
+   if(flip){
+    out+=label(A,0,32,second?'P':'A',gold)+label(B,0,32,second?'Q':'B',mint)+label(C,0,-14,second?'R':'C',rose)
+    if(s)out+=arc(A,32,second?180:323.13,second?216.87:360)
+    if(s===2)out+=line(A,B,gold,6,draw)
+   }else if(p===4){
+    out+=arc(A,31,330,360)+label(A,45,-18,'30°',gold,21)+arc(C,26,90,150,rose)+label(C,-27,39,'60°',rose,21)
+    if(s)out+=label(B,-37,-9,'90°',white,21)
+   }else{
+    const hidden=p===1&&second&&s<2
+    out+=label(lerp(A,B),0,33,width,c)+label(lerp(B,C),30,9,hidden?'?':h,c)
+    if(p===5){out+=label(lerp(A,C),-16,-13,k*5,c);if(s)out+=line(A,C,gold,5,draw)}
+    if(p===6&&s)out+=group(arc(B,39,180,270,gold)+label(B,-41,-19,'90°',gold,22))
+    if(s&&p<=2)out+=line(A,B,gold,5,draw)
+    if(s===2&&p<=2)out+=line(B,C,p===2?rose:gold,6,draw)
+   }
+   return out
+  }
+  const caption=['','4 × 2 = 8   ·   3 × 2 = 6','8/4 ≠ 5/3','A ↔ P     B ↔ Q     C ↔ R','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
+  return shape(false)+group(shape(true),'pop')+(s===2?banner(caption[p]):'')
+ }
+ if(p<=9){
+  const A=[157,45],B=[88,261],C=[A[0]+Math.sqrt(4*(69**2+216**2)-216**2),261],D=lerp(A,B,.4),E=lerp(A,C,.4)
+  let out=poly([A,B,C],muted,'09')
+  if(p===8){
+   if(!s)out+=poly([A,D,E],gold,'22')
+   if(s)out+=group(poly([B,D,E],mint,'38')+poly([C,D,E],violet,'38'))+line(B,E,mint,3,draw)+line(C,D,violet,3,draw)
+   if(s===2)out+=group(poly([A,D,E],gold,'38'))
+  }else{
+   for(const [U,V,n,i] of [[A,D,2,-1],[D,B,3,-1],[A,E,4,1],[E,C,p===7&&s<2?'?':6,1]]){
+    const color=U===A?mint:violet
+    out+=line(U,V,color,4)+label(lerp(U,V),19*i,i<0?6:-11,n,color)
+   }
+  }
+  out+=line(D,E,gold,5,draw)+line(B,C,gold,5)
+  for(const [point,dx,dy,name] of [[A,0,-10,'A'],[B,-19,17,'B'],[C,19,15,'C'],[D,-24,6,'D'],[E,26,-6,'E']])out+=dot(point,white,5)+label(point,dx,dy,name)
+  if(s&&p!==8)out+=txt(477,73,p===7&&s===1?'2/3 = 4/?':'2/3 = 4/6',mint)
+  return out+(s===2?banner(p===7?'EC = 6':p===8?'AD/DB = AE/EC':'DE ∥ BC'):s===1&&p===8?banner('Area BDE = Area CDE'):'')
+ }
+ function tower(x,k){
+  const B=[x,268],T=[x,268-44*k],S=[x+66*k,268]
+  return line(T,B,violet,k===4?14:6)+line(B,S,mint,5)+line(T,S,gold,3,draw)+right(B,1,-1,10)+
+   label(lerp(B,S),0,29,3*k+' m',mint,22)+label(lerp(T,B),-35,6,k===4&&s<2?'?':2*k+' m',violet,22)+
+   (s?arc(S,26,180,213.69):'')+(k===4?seq(8,i=>line([x-3,110+i*19],[x+3,110+i*19],gold,4)):'')
+ }
+ return dot([108,65],gold,27)+ring([108,65],38,gold+'66')+line([32,268],[612,268])+tower(91,1)+tower(302,4)+(s===2?banner('12 ÷ 3 = 4    ·    2 × 4 = 8 m'):'')
+}
+
+export function geometryArt(ch,part,step){return [triangles,coordinates,trig,applications,circles][ch-6](part,step)}
+
+function coordinates(p,s){
+ const [x,y,u,v]=[[0,0,3,2],[0,0,-3,-2],[-3,1,1,4],[-2,-1,2,2],[3,2,-1,-1],[-1,-1,2,2],[-4,-2,2,2],[-3,-2,3,1],[-2,1,3,-2],[-3,-1,3,3]][p-1]
+ const at=(a,b)=>[181+34*a,180-34*b],A=at(x,y),B=at(u,v),C=at(u,y)
+ const sign=n=>String(n).replace('-','−')
+ const name=(a,b)=>'('+sign(a)+', '+sign(b)+')'
+ const move=name(u-x,v-y)
+ const side=(pos,str,c=white,n=24)=>txt(480,pos,str,c,n)
+ const factor=p===8?1/3:p===9?2/5:1/2
+ const P=lerp(A,B,factor)
+ let panel=''
+ for(let j=-4;j<=4;j++){
+  panel+=line(at(j,-4.4),at(j,4.4),j?'#314460':muted,j?1.5:3)+line(at(-4.4,j),at(4.4,j),j?'#314460':muted,j?1.5:3)
+  if(j&&j%2===0){
+   panel+=label(at(j,0),0,22,sign(j),muted,19)
+   if(!(j===-2&&(p===5||p===6)))panel+=label(at(0,j),-18,6,sign(j),muted,19)
+  }
+ }
+ panel+=txt(348,188,'x',white,22)+txt(181,22,'y',white,22)+line([371,38],[371,320],muted+'66',2)
+ if(p<7){
+  if(p>=3)panel+=line(A,B,s===2?gold:muted,s===2?4:2,s===2?draw:dash)
+  if(s)panel+=line(A,C,mint,5,draw)+dot(C,mint)
+  if(s===2||s&&p>=4)panel+=line(C,B,violet,5,draw)+right(C,x>u?1:-1,y<v?-1:1,11)
+  panel+=side(66,p<=2?'Origin (0, 0)':'A '+name(x,y),white)+side(106,(p<=2?'Pin ':'B ')+name(u,v),gold)
+  if(s)panel+=group(side(165,'x change',mint,21)+side(197,sign(u)+' − '+(x<0?'('+sign(x)+')':x)+' = '+sign(u-x),mint))
+  if(s===2||s&&p>=4)panel+=group(side(242,'y change',violet,21)+side(274,sign(v)+' − '+(y<0?'('+sign(y)+')':y)+' = '+sign(v-y),violet))
+  if(s===2)panel+=group(side(326,['','I · upper right','III · lower left','Move '+move,'d = √25 = 5','d = √25 = 5','d = 3√2'][p],gold))
+ }else{
+  const letter=p===7||p===10?'M':'P'
+  panel+=line(A,B,muted,3,dash)+side(60,'A '+name(x,y),mint)+side(99,p===10?'M (0, 1)':'B '+name(u,v),p===10?violet:gold)
+  if(s||p===10){
+   panel+=line(A,P,mint,5,draw)
+   if(p!==10||s===2)panel+=line(P,B,violet,5,draw)
+   if(p===8||p===9)panel+=seq(p===8?2:4,k=>dot(lerp(A,B,(k+1)/(p===8?3:5)),white,4))
+   panel+=dot(P,violet,9)+label(P,0,-16,letter,violet)
+  }
+  if(s)panel+=group(side(159,p===10?'First move':'Total move',white,21)+side(193,p===10?'(3, 2)':move)+side(242,p===10?'Repeat it':p===7?'Take 1/2':p===8?'Take 1/3':'Take 2/5',mint))
+  if(s===2)panel+=group(side(304,['M (−1, 0)','P (−1, −1)','P (0, −1/5)','B (3, 3)'][p-7],gold))
+ }
+ panel+=dot(A,mint,7)
+ if(p>=3)panel+=label(A,0,y>v?-14:31,'A',mint)
+ if((p<=2&&s===2)||(p>=3&&p!==10)||p===10&&s===2)panel+=dot(B,gold,8)+ring(B,13,gold+'99')+(p>=3?label(B,0,v>y?-17:34,'B',gold):'')
+ return panel
+}
+
+function trig(p,s){
+ const A=[52,267],B=[332,57],C=[332,267]
+ const panel=(y,text,c=white,size=25)=>txt(510,y,text,c,size)
+ if(p===7){
+  const U=[76,56],V=[296,56],W=[296,276],Z=[76,276]
+  return poly([U,V,W,Z],muted)+poly([Z,W,V],mint)+right(W)+line(Z,V,gold,5,draw)+
+   label(lerp(W,Z),0,32,1,mint)+label(lerp(W,V),24,8,1,mint)+
+   (s?group(arc(Z,50,315,360)+arc(V,50,90,135)+label(Z,70,-18,'45°',gold)+label(V,-35,75,'45°',gold)):'')+
+   (s===2?group(label(lerp(Z,V),-27,-10,'√2',gold)+panel(110,'sin = cos',mint)+panel(148,'1 / √2')+panel(222,'tan = 1',violet)):'')
+ }
+ if(p===8){
+  const U=[205,44],V=[68,44+137*Math.sqrt(3)],W=[342,V[1]],M=lerp(V,W)
+  return poly([U,V,W],mint)+label(lerp(U,V),-22,3,'2',mint)+label(lerp(U,W),22,3,'2',mint)+
+   (!s?label(M,0,34,'2',mint)+arc(U,53,60,120)+label(U,0,93,'60°',gold):
+   group(poly([U,M,W],violet)+line(U,M,gold,4,draw)+right(M,1)+label(M,-70,34,'1')+label(M,70,34,'1')+
+    arc(U,63,60,90)+label(U,27,110,'30°',gold,21)+arc(W,38,180,240)+label(W,-63,-18,'60°',gold,21)))+
+   (s===2?group(label(lerp(U,M),-29,6,'√3',gold)+panel(97,'sin 30°',mint)+panel(136,'1 / 2')+panel(201,'sin 60°',violet)+panel(240,'√3 / 2')):'')
+ }
+ if(p===9){
+  const O=[80,267],X=[300,267],Y=[80,47]
+  const angle=[36,0,90][s],P=[80+220*Math.cos(angle*degree),267-220*Math.sin(angle*degree)]
+  return arc(O,220,270,360,muted)+line(O,X,muted,3)+line(O,Y,muted,3)+
+   line(O,[P[0],267],mint,5)+line([P[0],267],P,violet,5)+line(O,P,gold,3,draw)+
+   group(dot(P,gold,8)+label(P,13,-12,angle+'°',gold),'pop')+dot(O,white)+
+   label(lerp(O,P),s===2?-25:0,s===2?8:28,'1',gold)+
+   panel(91,s?'Angle '+angle+'°':'Unit radius',gold)+
+   panel(153,s?'cos = '+(s===1?1:0):'Run = cos',mint)+panel(205,s?'sin = '+(s===1?0:1):'Rise = sin',violet)+
+   (s===2?banner('cos 90° = 0, so tan 90° is undefined',rose):s?banner('tan 0° = 0 / 1 = 0'):'')
+ }
+ const top=p===5&&s
+ const rise=top?mint:violet,run=top?violet:mint
+ const scale=p===4&&s===2?2:1
+ const marks=()=>line(A,C,run,5)+line(B,C,rise,5)+line(A,B,gold,5)+right(C)+
+  label(A,-15,27,'A')+label(B,0,-16,'B')+
+  label(lerp(A,B),-20,-12,5*scale,gold)+label(lerp(A,C),0,35,4*scale,run)+label(lerp(B,C),27,9,3*scale,rise)
+ const info=[
+  [],['Name each side','Longest · 5','Opposite · 3','Adjacent · 4'],
+  ['Which height?','Opposite · 3','Cable · 5','sin A = 3/5'],
+  ['Which reach?','Adjacent · 4','Cable · 5','cos A = 4/5'],
+  ['Which slope?','Rise · 3','Run · 4','tan A = 3/4'],
+  ['Stand at A','Top angle B','Opposite · 4','Adjacent · 3'],
+  ['Flip each pair','cosec A = 5/3','sec A = 5/4','cot A = 4/3'],
+  [],[],[],['3² + 4² = 5²','9/25 + 16/25','= 25/25','= 1']
+ ][p]
+ let out=poly([A,C,B],muted)+marks()+(top?arc(B,50,90,143.13):arc(A,54,323.13,360))
+ if(s===0)return out+panel(171,info[0],white,23)
+ const highlights={1:[gold,violet,mint],2:[violet,gold,white],3:[mint,gold,white],4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
+ out+=group(panel(103,info[1],highlights[0],23)+panel(156,info[2],highlights[1],23))
+ if(s===2)out+=group(panel(218,info[3],highlights[2],23))
+ if(p===4&&s===2)out+=poly([A,lerp(A,C),lerp(A,B)],white)+txt(168,221,'3')+txt(125,255,'4')+panel(274,'6/8 = 3/4',gold)
+ if(p===5&&s===2)out+=banner('sin A = cos B = 3/5')
+ if(p===10&&s===2)out+=banner('sin² A + cos² A = 1')
+ if(p===1&&s===1)out+=line(A,B,gold,8,draw)
+ if(s===2&&[2,3].includes(p))out+=line(p===2?B:A,C,p===2?violet:mint,8,draw)
+ return out
+}
+
+function applications(p,s){
+ // Sight lines use one common pixels-per-metre scale within each scene.
+ const H=272,root=Math.sqrt(3)
+ const skyline=seq(15,i=>{
+  const x=i*44,h=12+((i*i*41+11*i)%74)
+  return path(`M${x} ${H}v-${h}h39v${h}`,'none',0,'#203653')+seq(4,j=>line([x+7+j*8,H-h+8],[x+9+j*8,H-h+8],i%3?muted+'55':gold+'55',3))
+ })
+ const floor=line([22,H],[618,H],muted,3)+seq(29,i=>line([30+20*i,H+2],[23+20*i,H+9],muted+'66',2))
+ const sky=skyline+floor+seq(21,i=>dot([17+i*30,28+(i*i*23)%140],white+'48',i%3?1:2))
+ const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
+  path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
+ const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
+ if(p<=6){
+  const a=[30,45,45,30,60,30][p-1],w=[333,207,190,350,124,333][p-1],h=w*Math.tan(a*degree)
+  const x=300-w/2,o=p===1?42:p===3?28.5:p===6?51:0
+  const A=[x,H-o],T=[x+w,H-o-h],B=[T[0],H],E=[T[0],A[1]]
+  let out=sky
+  if(p===4){
+   out+=dot([T[0]+68,T[1]-68/root],gold,22)+line([T[0]+39,T[1]-39/root],T,gold,2,dash)+line(T,E,white,8)
+  }else if(p===6){
+   out+=poly([[T[0],T[1]-26],[T[0]+22,T[1]],[T[0],T[1]+30],[T[0]-22,T[1]]],rose,'66')+
+    line([T[0],T[1]-26],[T[0],T[1]+30],white,2)+line([T[0]-22,T[1]],[T[0]+22,T[1]],white,2)+
+    path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)
+  }else out+=wall(T,B)
+  if(p===1||p===3)out+=line(A,[x-13,H],muted,3)+line(A,[x+13,H],muted,3)
+  if(p===1)out+=line(A,[x,34],violet,3)+arc(A,47,270,330,violet)+label(A,34,-64,'60°',violet)
+  out+=line(A,T,gold,4,draw)+(p!==4&&p!==6?camera(A,-a):dot(A,mint))
+  if(s||p!==1)out+=line(A,E,mint,3,o?dash:'')+line(T,E,violet,3,p===6?dash:'')+right(E)+
+   arc(A,46,-a,0)+label(A,a===60?54:66,a===60?-21:-11,p===1&&s<2?'?':a+'°',gold,22)
+  if(p===1)return out+(s===2?banner('90° − 60° = 30°'):'')
+  const run=['','12 m','10 m','9 m','x',''][p-1]
+  const rise=['','h','h','h','12 m','h'][p-1]
+  if(run)out+=label(lerp(A,E),0,o?23:29,run,mint,22)
+  out+=label(lerp(T,E),p===6?30:65,7,rise,violet)
+  if(p===3)out+=label(lerp(E,B),73,8,'1.5 m',rose,23)+line(E,B,rose,4)
+  if(p===6)out+=label(lerp(A,T),-19,-12,'20 m',gold)
+  if(s)out+=group(txt(148,41,['','tan 45° = h/12','tan 45° = h/10','tan 30° = h/9','tan 60° = 12/x','sin 30° = h/20'][p-1],white,23))
+  if(s===2)out+=banner(['','h = 12 m','10 + 1.5 = 11.5 m','h = 3√3 m','x = 4√3 m','h = 10 m'][p-1])
+  return out
+ }
+ if(p===7||p===8){
+  const B=[112,H],T=[112,68],near=[316,H],far=[112+204*root,H]
+  function target(U,a){
+   const icon=p===8?path(`M${U[0]-30} 257h60l-12 15h-36Z`,rose,2,rose+'66')+line([U[0],254],[U[0],237],white,3):
+    ring([U[0]-14,261],10,white)+ring([U[0]+14,261],10,white)+path(`M${U[0]-14} 261l10 -17 18 17h-28`,rose,3)
+   return icon+line(T,U,gold,3,draw)+dot(U,white,4)
+  }
+  let out=sky+line(B,T,violet,9)+right(B,1)+line(T,[565,68],mint,3,dash)+dot(T,white,7)+
+   label(lerp(B,T),-43,5,p===7?'15 m':'10 m',violet,23)+target(near)+(p===7?arc(T,53,0,45,gold)+label(T,77,22,'45°',gold,21):arc(near,54,180,225,gold)+label(near,-84,-18,'45°',gold,21))
+  if(p===8){
+   out+=target(far)+arc(far,58,180,210,rose)+label(far,-86,-12,'30°',rose,21)
+   out+=line([20,282],[620,282],'#388eaf',3)
+   if(s)out+=txt(214,309,'10 m',mint)
+   if(s===2)out+=line(near,far,rose,5,draw)+txt(390,309,'gap',rose)+txt(324,347,'10√3 − 10 m',gold)
+  }else if(s)out+=line(B,near,mint,4,draw)+arc(near,59,180,225)+label(near,-92,-17,'45°',gold)
+  return out+(p===7&&s===2?banner('Run = 15 m'):'')
+ }
+ if(p===9){
+  const T=[364,56],B=[364,H],A=[364-216,H],C=[364+216/root,H]
+  return sky+line(B,T,violet,6)+label(lerp(B,T),-42,5,'18 m',violet,23)+right(B)+line(A,T,gold,3,draw)+line(C,T,gold,3,draw)+
+   arc(A,51,315,360)+arc(C,41,180,240)+label(A,72,-18,'45°',gold,21)+label(C,-61,-17,'60°',gold,21)+
+   camera(A,-45)+camera(C,240)+(s?line(A,B,mint,5,draw)+txt(254,301,'18 m',mint):'')+
+   (s===2?line(B,C,rose,5,draw)+txt(431,301,'6√3 m',rose)+banner('18 + 6√3 m'):'')
+ }
+ const A=[112,H],B=[496,H],C=[368,H],T=[496,H-128*root]
+ return sky+wall(T,B)+line(A,T,gold,3,draw)+line(C,T,rose,3,draw)+right(B)+
+  camera(A,-30)+camera(C,-60)+arc(A,46,330,360)+arc(C,40,300,360,rose)+
+  label(A,66,-12,'30°',gold,21)+label(C,52,-16,'60°',rose,21)+label(lerp(T,B),57,6,'h',violet)+
+  label(lerp(A,C),0,31,'20 m',mint)+line(A,C,mint,4)+
+  (s?label(lerp(C,B),0,31,'x',rose)+line(C,B,rose,4)+group(txt(170,51,'h = x√3',rose)+txt(170,91,'h = (x + 20)/√3',gold)):'')+
+  (s===2?banner('x = 10 m     ·     h = 10√3 m'):'')
+}
+
+function circles(p,s){
+ const O=[221,170],R=112,L=[109,170],T=[221,282],Q=[221+R*4/3,282]
+ const panel=(y,str,c=white,n=24)=>txt(487,y,str,c,n)
+ const base=ring(O,R,mint,mint+'0c',4)+dot(O,white,5)+label(O,-18,-9,'O')
+ if(p===1){
+  const whole=[333,170]
+  const pizza=ring(O,R-10,gold,gold+'18',12)+seq(6,i=>{
+   const a=(i*60+14)*degree
+   return dot([221+68*Math.cos(a),170+68*Math.sin(a)],rose+'cc',12)
+  })+seq(3,i=>{const a=(i*120+45)*degree;return ring([221+44*Math.cos(a),170+44*Math.sin(a)],8,white+'88',night,5)})
+  return pizza+base+line(L,whole,white,2,dash)+ring(whole,10,white,night,5)+
+   panel(105,'Diameter',white)+panel(140,'28 cm',gold)+
+   (s?line(O,whole,gold,5,draw)+panel(201,'Radius',white)+panel(236,s===1?'?':'14 cm',mint):'')+
+   (s===2?line(O,L,violet,5,draw)+banner('14 + 14 = 28 cm'):'')
+ }
+ if(p===2){
+  const d=[3,6,5][s],v=O[1]+R*d/5,dx=R*4/5
+  return base+line(O,[221,v],violet,3,dash)+txt(258,(170+v)/2+7,d+' cm',violet,21)+
+   line([51,v],[376,v],gold,4,draw)+right([221,v],1,-1,12)+
+   group(s===0?dot([221-dx,v],gold,8)+dot([221+dx,v],gold,8):s===2?dot([221,v],gold,8):'','pop')+
+   panel(102,'Radius 5 cm',mint)+panel(169,['Secant','Miss','Tangent'][s],gold,28)+panel(217,['2 contacts','0 contacts','1 contact'][s])
+ }
+ if(p===3){
+  const P=[[263,170],[333,170],[445,170]][s]
+  let out=base+dot(P,gold,8)+label(P,s===1?21:0,-14,'P',gold)
+  if(s===0)out+=line([56,170],[372,170],rose,3,draw)+dot(L,rose)+dot([333,170],rose)
+  if(s===1)out+=line([333,30],[333,307],gold,4,draw)+line(O,P,violet,4)+right(P)
+  if(s===2)for(const j of [-1,1]){
+   const A=[277,170+j*56*Math.sqrt(3)]
+   out+=line(P,A,gold,4,draw)+dot(A,mint,6)
+  }
+  return out+banner(['Inside · no tangent','On the circle · 1 tangent','Outside · 2 tangents'][s])
+ }
+ if(p<=6){
+  const name=p===6?'P':'Q'
+  return base+line([49,T[1]],[404,T[1]],gold,4)+dot(T,gold,7)+label(T,0,30,'T',gold)+line(O,T,violet,4,draw)+
+   (p===4&&!s?'':dot(Q,white,6)+label(Q,0,30,name)+line(O,Q,mint,4,draw))+
+   (p===5||s===2||s&&p===6?right(T,1):'')+
+   (p===6?label(lerp(O,T),-23,10,'3',violet)+label(lerp(O,Q),18,-6,'5',mint)+label(lerp(T,Q),0,-12,s===2?'4':'?',gold)+panel(131,'5² − 3²',white,26)+
+    (s===2?panel(184,'PT = 4 cm',gold):''):
+    s?panel(126,p===4?'OQ > OT':'OT ⟂ TQ',mint)+
+     (s===2?panel(177,p===4?'OT ⟂ TQ':'OQ > OT',gold):''):'')
+ }
+ if(p===10){
+  const A=[116,279],B=[116,51],C=[420,279],I=[192,203],D=[116,203],E=[192,279],F=[237.6,142.2]
+  const pair=(V,X,Y,c)=>line(V,X,c,5,draw)+line(V,Y,c,5,draw)
+  let out=poly([A,B,C],muted,'09')+ring(I,76,white,mint+'0f',3)+
+   txt(46,169,'6')+txt(268,337,'8')+txt(302,141,'10')
+  if(s)out+=pair(A,D,E,mint)+pair(B,D,F,gold)+pair(C,E,F,violet)+
+   txt(92,248,'x',mint)+txt(154,309,'x',mint)+txt(92,131,'y',gold)+txt(191,81,'y',gold)+
+   txt(308,309,'z',violet)+txt(355,204,'z',violet)
+  return out+dot(D,white)+dot(E,white)+dot(F,white)+
+   (s?panel(74,'x + y = 6',mint)+panel(113,'x + z = 8',violet)+panel(152,'y + z = 10',gold):'')+
+   (s===2?panel(235,'x = 2',mint,29):'')
+ }
+ const P=[445,170],A=[277,170-56*Math.sqrt(3)],B=[277,170+56*Math.sqrt(3)]
+ const norm=(U,V)=>lerp(U,V,15/Math.hypot(V[0]-U[0],V[1]-U[1]))
+ let out=base+line(A,P,gold,4,draw)+line(B,P,violet,4,draw)+dot(P,white)+label(P,25,8,'P')
+ for(const [V,j] of [[A,-1],[B,1]]){
+  const q=norm(V,O),r=norm(V,P)
+  out+=dot(V,white)+label(V,10,j<0?-12:33,j<0?'A':'B')
+  if(s||p===9)out+=line(O,V,mint,4,draw)
+  if(s&&p!==8)out+=path(`M${q}l${r[0]-V[0]} ${r[1]-V[1]}L${r}`,white)
+ }
+ if(p===7&&s)out+=line(O,P,white,3,dash)+poly([A,O,P],gold,'14')+poly([B,O,P],violet,'14')
+ if(p===8)out+=txt(395,100,s===2?'5':'x + 2',gold)+txt(413,267,s===2?'5':'2x − 1',violet)
+ if(p===9)out+=arc(O,53,300,420,mint)+label(O,92,8,'120°',mint)+arc(P,42,150,210,gold)+label(P,-67,8,s===2?'60°':'?',gold)
+ if(s===2)out+=banner(p===7?'△OAP ≅ △OBP    ·    PA = PB':p===8?'x + 2 = 2x − 1    ·    x = 3':'180° − 120° = 60°')
+ return out
+}
