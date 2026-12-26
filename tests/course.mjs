@@ -307,6 +307,82 @@ async function contacts(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
+async function counts(p){
+ const diagram=p.locator('#picture svg')
+ const scene=async path=>{
+  await p.goto(url+'#lesson/'+path)
+  await p.locator('.stageBottom a.on[href="#lesson/'+path+'"]').waitFor()
+ }
+ const verify=async()=>{
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  assert.equal(await diagram.evaluate(svg=>svg.getAnimations({subtree:true}).length),0)
+ }
+ const expand=async()=>{
+  await p.locator('[data-action=expand]').tap()
+  const clone=p.locator('dialog .diagram')
+  assert.equal(await clone.textContent(),await diagram.textContent())
+  assert.equal(await clone.getAttribute('aria-label'),await diagram.getAttribute('aria-label'))
+  await p.locator('dialog [data-action=close]').first().tap()
+ }
+ const choose=async(id,attr,n,retry)=>{
+  const panel=p.locator('#'+id)
+  await panel.locator('button[data-'+attr+'="'+n+'"]').tap()
+  assert.equal(await panel.locator('[aria-pressed=true]').getAttribute('data-'+attr),String(n))
+  assert.equal(await panel.evaluate(el=>el.classList.contains('retry')),retry)
+  await verify()
+  return panel.locator('output[aria-live=polite]').innerText()
+ }
+ await scene('4/10/0')
+ for(const n of [12,6,12])assert.match(await choose('pairLab','guess',n,n!==6),/6 handshakes/)
+ await scene('4/10/1')
+ assert.equal(await diagram.locator('.samePair').count(),6)
+ await scene('4/10/2')
+ assert.equal(await diagram.locator('.pairDot').count(),28)
+ await scene('4/10/3')
+ assert.equal(await diagram.locator('.snapshot').count(),45)
+ for(const n of [9,10,11,10]){
+  let pairs=0
+  for(let i=1;i<n;i++)pairs+=i
+  assert.ok((await choose('pairLab','guess',n,pairs!==45)).includes(pairs+' photos'))
+  assert.equal(await diagram.locator('.snapshot').count(),pairs)
+  if(n===11)await expand()
+ }
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/10 × 9 ÷ 2 = 45/)
+ await scene('5/3/2')
+ const lab=p.locator('#savingLab'),slider=lab.locator('input')
+ for(const start of [1,0,1]){
+  await choose('savingLab','start',start,false)
+  for(let last=start;last<=5;last++){
+   await slider.fill(String(last))
+   const balances=[10]
+   for(let day=start;day<last;day++)balances.push(balances.at(-1)+5)
+   const message=await lab.locator('output').innerText()
+   assert.ok(message.includes('Day '+last+' is term '+balances.length+'.'),message)
+   assert.ok(message.includes('Balance ₹'+balances.at(-1)+'.'),message)
+   assert.equal(await diagram.locator('.deposit').count(),balances.length-1)
+   assert.deepEqual(await diagram.locator('.balanceIn text').allTextContents(),balances.slice(1).map(n=>'₹'+n))
+   await verify()
+   if(last===5&&start===0)await expand()
+  }
+ }
+ await slider.press('ArrowLeft')
+ assert.equal(await slider.inputValue(),'4')
+ await p.locator('.stepNav .primary').tap()
+ await p.locator('.stageBottom .on[href="#lesson/5/3/3"]').waitFor()
+ for(const n of [30,33,36,33]){
+  assert.ok((await choose('savingLab','amount',n,n!==33)).includes('₹33'))
+  assert.equal(await diagram.locator('.deposit').count(),7)
+  assert.ok((await diagram.textContent()).includes('₹12 + 7 × ₹3 = ₹33'))
+ }
+ await p.reload()
+ await lab.waitFor()
+ assert.equal(await lab.locator('[aria-pressed=true]').count(),0)
+ assert.ok(!(await diagram.textContent()).includes('₹33'))
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/7 × ₹3 = ₹33/)
+}
+
 async function audit(p,start,chapters){
  await p.goto(url+'#chapter/'+start)
  await p.locator('.parts').waitFor()
@@ -376,6 +452,7 @@ try{
    await run(receipts,'reduce')
    await run(posters,'reduce')
    await run(contacts,'reduce')
+   await run(counts,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

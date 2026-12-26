@@ -1,3 +1,5 @@
+import {pairScene} from './pairs.js'
+import {savingScene} from './savings.js'
 import {contactScene} from './contacts.js'
 // Diagrams are drawn in lesson coordinates. Colour has the same role
 // across scenes: mint is the target, gold is a clue, coral flags a miss.
@@ -365,12 +367,7 @@ function quadratic(p,s){
  if(p===7)return eqs('2x² − 3x − 2 = 0',s,['a = 2     b = −3     c = −2','D = (−3)² − 4 × 2 × (−2)','x = (3 ± 5) / 4'],['Keep both minus signs','D = 9 + 16 = 25','x = 2 or x = −1/2'])
  if(p===8)return eqs('x² − 4x − 4 = 0',s,['D = 16 + 16 = 32','√32 = √16 × √2 = 4√2','x = (4 ± 4√2) / 2'],['Which square divides 32?','Take the 4 outside','x = 2 ± 2√2'])
  if(p===9)return contactScene(s)
- const count=s===2?8:4
- const coords=Array.from({length:count},(_,i)=>[320+142*Math.cos(2*Math.PI*i/count),161+90*Math.sin(2*Math.PI*i/count)])
- return title(s===2?'The full club':'Try a small club first')+
-  coords.map(([x,y],i)=>coords.slice(i+1).map(([u,v],j)=>line(x,y,u,v,!i?M:V,s===2?2:4,(i+j)*.065)).join('')).join('')+
-  coords.map(([x,y],i)=>group(dot(x,y,16,i?V:M,N),i*.05,'pop')).join('')+
-  note(['4 people · 6 handshakes','4 × 3 counts every pair twice','8 × 7 ÷ 2 = 28'][s])
+ return pairScene(s)
 }
 
 function progression(p,s){
@@ -385,18 +382,18 @@ function progression(p,s){
    (i<4||s===2?rect(x-27,204-1.1*n,54,1.1*n,c,6):'')+
    text(x,251,i<4||s===2?n+'%':'?',c,25)+(i<4&&s?text(x+55,151,'−7',R,23):''),i*.15)
  }).join('')+note(['What happens next?','83 − 90 = −7','69 − 7 = 62%'][s])
- if([3,4,5,6,7].includes(p)){
+ if(p===3)return savingScene(s)
+ if([4,5,6,7].includes(p)){
   const [label,values,indices,step,shown,feet]={
-   3:['Marks in metres',[2,6,10,14,18],[1,2,3,4,5],'+4',[3,3,5],['How many jumps to the fifth?','3 marks · 2 jumps','5 marks · 4 jumps']],
    4:['Seats by row',[8,11,14,'…',80],[1,2,3,'…',25],'+3',[2,3,5],['Find row 25','24 jumps of 3 add 72','8 + 24 × 3 = 80']],
    5:['Score after each level',[7,11,'…',27,31],[0,1,'…',5,6],'+4',[2,2,5],['Can we reach 30?','23 ÷ 4 = 5.75 jumps','27 → 31 skips 30']],
    6:['Rows 3 and 8 are visible',[10,13,16,'…',31],[1,2,3,'…',8],'+3',[0,0,5],['What is the first row?','15 ÷ 5 = 3 seats per gap','16 − 2 × 3 = 10']],
    7:['Pixel positions',[10,11.5,13,14.5,16],[1,2,3,4,5],'+1.5',[0,0,5],['Where are the middle frames?','6 pixels ÷ 4 gaps = 1.5','Four equal jumps of 1.5']]
   }[p]
-  return title(label)+text(320,87,p===5?'Levels completed':p===7?'Frame number':p===3?'Mark number':'Row number',V,23)+
+  return title(label)+text(320,87,p===5?'Levels completed':p===7?'Frame number':'Row number',V,23)+
    values.map((n,i)=>{
     const x=92+i*114,visible=i<shown[s]||n==='…'||p===6&&(i===2||i===4)||p===7&&(i===0||i===4)
-    const arc=i<4&&n!=='…'&&values[i+1]!=='…'&&s&&!(p===3&&i>1&&s===1)
+    const arc=i<4&&n!=='…'&&values[i+1]!=='…'&&s
     return group(text(x,128,indices[i],V,25)+
      (arc?path(`M${x+11} 204q46 -70 92 0l-12 -5m12 5l1 -13`,G,3,i*.11)+text(x+57,160,step,G,22):'')+
      pill(x,236,visible?n:'?',visible?M:F,88,25),i*.09)

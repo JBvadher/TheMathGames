@@ -106,12 +106,12 @@ export const coach={
 "Identify the three coefficients with their signs. Work out the part under the root first. Remember to divide the entire top by twice the leading coefficient.",
 "Take out any perfect square inside the root. Keep the remaining root as it is. Rounding early can turn an exact solution into a near miss.",
 "Our robot fish is sneaking past a sensor. Its dot crosses the line twice. Two real roots. Lift the path until the dot just brushes the line. Busted! A touch still counts. That's one repeated root. Lift it higher and the fish slips by. No real roots.",
-"Everyone shakes hands with everyone else except themselves. Counting from each person's point of view counts every handshake twice. Divide by two."
+"You shake my hand. We both write it down. Did we shake twice? Nice try! Four friends each write down three handshakes. That's twelve entries, but each handshake appears twice. So there were six handshakes. With eight friends, eight times seven gives fifty-six entries. Divide by two. That's twenty-eight handshakes."
 ],
 5:[
 "Compare the gap from one row to the next. If you add the same amount every time, you've spotted an arithmetic progression.",
 "The order of subtraction matters. Take the next term minus the current one. A negative answer simply means the sequence is heading down.",
-"Look at your first position. You haven't moved yet. By the time you get to position ten, you've only taken nine steps.",
+"Day one starts with ten rupees. Add five rupees each time you cross a gap. Count the gaps to day five. Four! That's thirty rupees. Now call the starting day zero. You get five gaps to day five, so you have thirty-five rupees. Same piggy bank, one extra deposit.",
 "Start with the first value. Multiply the common difference by the number of gaps and add that total change to the starting value.",
 "Landing near the target isn't enough. The position has to be a positive whole number. There's no seat halfway between two terms.",
 "Compare two known positions. Divide the change in value by the change in position. That gives the step for a single gap.",

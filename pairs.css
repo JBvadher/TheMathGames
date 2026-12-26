@@ -1,0 +1,23 @@
+#pairLab{background:#1b314d;border-radius:14px;padding:12px;margin:0 14px 10px;text-align:center}
+#pairLab p{color:#fff;font-size:16px;font-weight:600;line-height:1.4}
+#pairLab div{display:flex;gap:8px;margin-top:10px}
+#pairLab button{min-height:44px;border:1px solid #7494b6;border-radius:9px;font-size:16px;flex:1}
+#pairLab button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+#pairLab.retry button[aria-pressed=true]{background:#ffce71;border-color:#ffce71}
+#pairLab output:not(:empty){display:block;font-size:15px;line-height:1.45;margin-top:10px}
+.diagram .pairMerge{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .pairEntry{animation:pairEntry 1s ease-in-out calc(1.4s + var(--wait)) both}
+ html:not(.still) .diagram .pairFirst{animation:mergeRows 1.2s ease-in-out var(--wait) both;--meet:24px}
+ html:not(.still) .diagram .pairSecond{animation:mergeRows 1.2s ease-in-out var(--wait) both;--meet:-24px}
+ html:not(.still) .diagram .pairMerge{animation:pairMerge 1s ease-in-out calc(1.8s + var(--wait)) both;transform-origin:center;transform-box:fill-box}
+}
+@keyframes pairEntry{
+ from{opacity:1;transform:translateY(0)}
+ to{opacity:0;transform:translateY(var(--shift))}
+}
+@keyframes pairMerge{
+ 0%,38%{opacity:0;transform:scaleY(.44)}
+ 70%,100%{opacity:1;transform:scaleY(1)}
+}
+@keyframes mergeRows{0%{transform:translateY(0)}48%,100%{transform:translateY(var(--meet));opacity:0}}

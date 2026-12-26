@@ -312,3 +312,23 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes waterFlow{to{stroke-dashoffset:-360}}
 @keyframes signalPing{from{opacity:0;transform:scale(1)}10%{opacity:1}to{opacity:0;transform:scale(3)}}
+#savingLab{background:#1b314d;padding:12px;margin:0 14px 10px;border-radius:14px;text-align:center}
+#savingLab div{display:flex;gap:8px}
+#savingLab p{color:#fff;font-size:16px;margin-bottom:8px}
+#savingLab button{flex:1;min-height:44px;border:1px solid #7494b6;border-radius:9px;font-size:16px}
+#savingLab button[aria-pressed=true]{background:var(--mint);color:var(--navy)}
+#savingLab.retry button[aria-pressed=true]{background:#ffd275}
+#savingLab label{display:flex;align-items:center;gap:5px;font-size:15px;margin-top:6px}
+#savingLab input{flex:1;min-width:0;margin-left:8px;accent-color:var(--mint);min-height:44px}
+#savingLab output:not(:empty){display:block;line-height:1.45;font-size:15px;margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .bankCoin{animation:depositCoin 2.2s ease-in-out .7s both}
+ html:not(.still) .diagram .gapTrace{stroke-dasharray:1;animation:trace .72s ease-in-out var(--wait) both}
+ html:not(.still) .diagram .gapAmount{animation:rise .55s ease-out var(--wait) both}
+ html:not(.still) .diagram .balanceIn{animation:rise .45s ease-out var(--wait) both}
+}
+@keyframes depositCoin{
+ 0%{transform:translateY(-15px)}
+ 58%{transform:translateY(16px)}
+ 100%{transform:translateY(0)}
+}

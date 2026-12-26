@@ -133,6 +133,7 @@ function chapter(c){
  <div class="parts">${group.map(([title],i)=>link(path(c,i+1),`<span class="index ${visited(c+'/'+(i+1))?'complete':''}">${visited(c+'/'+(i+1))?icon('done'):pad(i+1)}</span><span>${safe(title)}<span class="partGoal">${safe(aims[c-1][i])}</span></span>${icon('chev')}`)).join('')}</div></section></div>`
 }
 let current
+const practiceLabels={'4/4':'Remember the poster?','4/9':'Remember the fish?','4/10':'Remember the handshakes?','5/3':'Remember the piggy bank?'}
 const stages=['The question','See it happen','Why it works','Your turn']
 function graphic(c,p,s,description){
  const draw=c<=5?algebraArt:c<=10?geometryArt:measuresArt
@@ -143,7 +144,7 @@ function lesson(c,p,s){
  current={c,p,s,l}
  last=id;resumeStep=s;save()
  const check=s===3
- const practiceArt=check&&c===4&&(p===4||p===9)
+ const practiceArt=check&&practiceLabels[id]
  const figure=practiceArt?graphic(c,p,3,l[5]):graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])
  const prev='chapter/'+c
  const next=p<group.length?'Next part':'Finish chapter'
@@ -162,7 +163,7 @@ function lesson(c,p,s){
  ${check?`<details id="answer"><summary>Show worked answer</summary><p>${safe(l[6])}</p></details>`:''}</div>
  <div class="stepNav">${link(s?path(c,p,s-1):prev,icon('left')+'Back','quiet')}
  ${check?action('finish',next+icon('right'),'primary'):link(path(c,p,s+1),['Show me','Why it works','Try an example'][s]+icon('right'),'primary')}</div></div></section>
- <section class="coach"><div><div class="coachHeading"><b>${practiceArt?(p===4?'Remember the poster?':'Remember the fish?'):'Need a simpler explanation?'}</b>
+ <section class="coach"><div><div class="coachHeading"><b>${practiceArt||'Need a simpler explanation?'}</b>
  ${action('listen',icon('audio')+'Listen','listen',`id="listen" ${muted?'hidden':''}`)}
  ${action('stop','Stop','quiet','id="stopAudio" hidden')}</div>
  <div id="audioStatus" role="status"></div>
@@ -202,7 +203,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(a&&a.hash){audio.stop();if(dialog.open)dialog.close();if(a.hash===location.hash){e.preventDefault();render()}return}
  // Optional experiments can show different numbers from the spoken example.
- if(e.target.closest('#billCheck,#posterLab,#contactLab'))audio.stop()
+ if(e.target.closest('#billCheck,#posterLab,#contactLab,#pairLab,#savingLab'))audio.stop()
  const op=e.target.closest('button')?.dataset.action
  if(!op)return
  if(op==='listen'){
@@ -238,7 +239,7 @@ document.addEventListener('click',e=>{
  }
  if(op==='finish')finish()
 })
-document.addEventListener('input',e=>{if(e.target.closest('#posterLab'))audio.stop()})
+document.addEventListener('input',e=>{if(e.target.closest('#posterLab,#savingLab'))audio.stop()})
 document.addEventListener('keydown',e=>{
  if(!current||dialog.open||e.metaKey||e.altKey||e.ctrlKey||e.target.matches('select,input'))return
  const {c,p,s}=current,dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0

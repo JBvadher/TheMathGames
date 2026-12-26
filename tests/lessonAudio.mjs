@@ -121,6 +121,19 @@ async function playback(browser){
    await p.locator('#contactLab button').first().tap()
    await released('Changing a graph ends the current tip')
   }
+  for(const [part,step] of [['4/10',0],['4/10',3],['5/3',2],['5/3',3]]){
+   const path='#lesson/'+part+'/'+step
+   await p.goto(url+path)
+   await p.locator('.stageBottom .on[href="'+path+'"]').waitFor()
+   await play(part.replace('/','-'))
+   await p.locator('#pairLab button,#savingLab button').first().tap()
+   await released('Trying a new count')
+   if(part==='5/3'&&step===2){
+    await play('5-3')
+    await p.locator('#savingLab input').fill('3')
+    await released('Changing the last day')
+   }
+  }
   // Withhold a never-before-requested clip while leaving its lesson.
   let release
   const gate=new Promise(resolve=>{release=resolve})

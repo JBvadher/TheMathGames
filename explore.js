@@ -1,3 +1,5 @@
+import {pairControls,bindPairs} from './pairs.js'
+import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
 import {posterBoard} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
@@ -16,6 +18,8 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===4&&p===10&&(s===0||s===3))return pairControls(s)
+ if(c===5&&p===3&&s>=2)return savingControls(s)
  if(c===4&&p===9&&s>=2)return contactControls(s)
  if(c===4&&(p===1||p===4)&&s===2)return `<details class="explore" id="posterLab"><summary>${p===1?'Resize the poster':'Test both roots'}</summary><div>
   <input type="range" min="${p===1?1:-8}" max="${p===1?8:6}" step="1" value="${p===1?4:-8}" aria-label="Try a value for x">
@@ -87,6 +91,8 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===4&&p===10&&(s===0||s===3))return bindPairs(s)
+ if(c===5&&p===3&&s>=2)return bindSavings(s)
  if(c===4&&p===9&&s>=2)return bindContacts(s)
  const lab=document.querySelector('#posterLab')
  if(lab)return tryWidths(lab)
