@@ -105,7 +105,7 @@ export const coach={
 "Halve the middle coefficient after making the leading coefficient one. Square that half. Add it to both sides to complete the square.",
 "Identify the three coefficients with their signs. Work out the part under the root first. Remember to divide the entire top by twice the leading coefficient.",
 "Take out any perfect square inside the root. Keep the remaining root as it is. Rounding early can turn an exact solution into a near miss.",
-"Check the number under the square root. Positive gives two choices, zero makes them identical, and negative means there are no real roots.",
+"Our robot fish is sneaking past a sensor. Its dot crosses the line twice. Two real roots. Lift the path until the dot just brushes the line. Busted! A touch still counts. That's one repeated root. Lift it higher and the fish slips by. No real roots.",
 "Everyone shakes hands with everyone else except themselves. Counting from each person's point of view counts every handshake twice. Divide by two."
 ],
 5:[

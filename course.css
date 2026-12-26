@@ -287,3 +287,28 @@ dialog[data-kind=all] .diagram *{animation:none!important}
  html:not(.still) .widthBoard :is(.paper,.extension,.mark){transition:transform .22s ease-out}
 }
 @keyframes attachStrip{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:none}}
+#contactLab{margin:0 14px 10px;padding:12px;border-radius:14px;background:#1b314d;text-align:center}
+#contactLab p{color:#fff;font-weight:600;line-height:1.35;font-size:16px}
+#contactLab div{display:flex;gap:6px;margin:10px 0 0}
+#contactLab button{flex:1;min-height:44px;border:1px solid #7494b6;border-radius:9px;font-size:16px}
+#contactLab button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+#contactLab.retry button[aria-pressed=true]{background:#ffcf65;border-color:#ffcf65}
+#contactLab output:not(:empty){display:block;margin:10px 0 0;line-height:1.4;font-size:15px}
+#contactLab strong{display:block;color:#9bf7db}
+#contactLab output span{display:block;color:#d2e0fa;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.swimAcross{transform:translateX(424px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .swimAcross{animation:swimAcross 5s linear .35s both}
+ html:not(.still) .swimDown{animation:swimDown 5s linear .35s both}
+ html:not(.still) .ping{animation:signalPing .9s ease-out var(--when) both;transform-box:fill-box;transform-origin:center}
+ html:not(.still) .waterFlow{animation:waterFlow 4s linear both}
+}
+@keyframes swimAcross{from{transform:translateX(0)}to{transform:translateX(424px)}}
+/* A quadratic drop then rise, synchronised with the constant horizontal speed. */
+@keyframes swimDown{
+ 0%{transform:translateY(0);animation-timing-function:cubic-bezier(.333333,.666667,.666667,1)}
+ 50%{transform:translateY(120px);animation-timing-function:cubic-bezier(.333333,0,.666667,.333333)}
+ 100%{transform:translateY(0)}
+}
+@keyframes waterFlow{to{stroke-dashoffset:-360}}
+@keyframes signalPing{from{opacity:0;transform:scale(1)}10%{opacity:1}to{opacity:0;transform:scale(3)}}

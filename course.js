@@ -143,14 +143,14 @@ function lesson(c,p,s){
  current={c,p,s,l}
  last=id;resumeStep=s;save()
  const check=s===3
- const border=check&&c===4&&p===4
- const figure=border?graphic(c,p,3,l[5]):graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])
+ const practiceArt=check&&c===4&&(p===4||p===9)
+ const figure=practiceArt?graphic(c,p,3,l[5]):graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])
  const prev='chapter/'+c
  const next=p<group.length?'Next part':'Finish chapter'
  main.innerHTML=`<div class="crumb">${link('chapter/'+c,icon('left')+'<span>'+titles[c-1]+'</span>')}${action('outline',icon('list')+'Part '+p+' of '+group.length)}</div>
  <div class="lessonTitle"><h1>${safe(l[0])}</h1>${action('all',icon('list')+'Read all')}</div>
  <section class="player">
- <div class="stage"><div class="stageTools"><span><i></i>${border?'YOUR TURN':check?'WORKED EXAMPLE':'VISUAL '+(s+1)+' / 3'}</span>
+ <div class="stage"><div class="stageTools"><span><i></i>${practiceArt?'YOUR TURN':check?'WORKED EXAMPLE':'VISUAL '+(s+1)+' / 3'}</span>
  <div>${round('hold','Pause animation','pause')}${round('replay','Replay animation','refresh')}${round('expand','Enlarge diagram','expand')}</div></div>
  <div id="picture">${figure}</div>
  ${explore(c,p,s)}
@@ -162,7 +162,7 @@ function lesson(c,p,s){
  ${check?`<details id="answer"><summary>Show worked answer</summary><p>${safe(l[6])}</p></details>`:''}</div>
  <div class="stepNav">${link(s?path(c,p,s-1):prev,icon('left')+'Back','quiet')}
  ${check?action('finish',next+icon('right'),'primary'):link(path(c,p,s+1),['Show me','Why it works','Try an example'][s]+icon('right'),'primary')}</div></div></section>
- <section class="coach"><div><div class="coachHeading"><b>${border?'Remember the poster?':'Need a simpler explanation?'}</b>
+ <section class="coach"><div><div class="coachHeading"><b>${practiceArt?(p===4?'Remember the poster?':'Remember the fish?'):'Need a simpler explanation?'}</b>
  ${action('listen',icon('audio')+'Listen','listen',`id="listen" ${muted?'hidden':''}`)}
  ${action('stop','Stop','quiet','id="stopAudio" hidden')}</div>
  <div id="audioStatus" role="status"></div>
@@ -202,7 +202,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(a&&a.hash){audio.stop();if(dialog.open)dialog.close();if(a.hash===location.hash){e.preventDefault();render()}return}
  // Optional experiments can show different numbers from the spoken example.
- if(e.target.closest('#billCheck,#posterLab'))audio.stop()
+ if(e.target.closest('#billCheck,#posterLab,#contactLab'))audio.stop()
  const op=e.target.closest('button')?.dataset.action
  if(!op)return
  if(op==='listen'){

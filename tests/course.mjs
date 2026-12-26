@@ -249,6 +249,64 @@ async function posters(p){
  assert.ok(answer.includes('−9')&&answer.includes('96'),answer)
 }
 
+async function contacts(p){
+ const lab=p.locator('#contactLab')
+ const selected=lab.locator('button[aria-pressed="true"]')
+ const feedback=lab.locator('output[aria-live="polite"]')
+ const diagram=p.locator('#picture svg')
+ const at=step=>p.locator('.stageBottom a.on[href="#lesson/4/9/'+step+'"]').waitFor()
+ const choose=n=>lab.locator('button[data-level="'+n+'"]').tap()
+ await p.goto(url+'#lesson/4/9/2')
+ await at(2)
+ for(const middle of [4,9]){
+  if(middle===4)assert.equal(await selected.getAttribute('data-level'),'4')
+  else assert.equal(await selected.count(),0)
+  // Both curves give D = 4, 0, −4 one unit below, at and above the touch.
+  for(const delta of [-1,0,1,0]){
+   const n=middle+delta,hits=1-delta
+   await choose(n)
+   assert.equal(await selected.count(),1)
+   assert.equal(await selected.getAttribute('data-level'),String(n))
+   const text=await feedback.innerText()
+   assert.ok(text.includes(hits+(hits===1?' contact':' contacts')),text)
+   assert.ok(text.includes('D = '+['4','0','−4'][delta+1]),text)
+   assert.equal(await diagram.locator('circle.hit').count(),hits,text)
+   const xs=await diagram.locator('circle.hit').evaluateAll(dots=>dots.map(dot=>+dot.getAttribute('cx')))
+   const origin=middle===4?108:92,unit=middle===4?106:76
+   const solutions=xs.map(cx=>(cx-origin)/unit)
+   const midpoint=middle===4?2:3
+   assert.deepEqual(solutions,delta===0?[midpoint]:delta===1?[]:[midpoint-1,midpoint+1])
+   for(const x of solutions)assert.equal(x*x-2*midpoint*x+n,0)
+   assert.ok(text.includes((4*middle)+' − 4 × '+n+' = '+['4','0','−4'][delta+1]),text)
+   assert.equal(await diagram.evaluate(svg=>svg.getAnimations({subtree:true}).length),0)
+   assert.ok(await lab.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),'Contact feedback overflows at '+n)
+   if(delta===-1){
+    await p.locator('[data-action=expand]').tap()
+    const clone=p.locator('dialog .diagram')
+    assert.equal(await clone.textContent(),await diagram.textContent())
+    assert.equal(await clone.locator('circle.hit').count(),hits)
+    await p.locator('dialog [data-action=close]').first().tap()
+   }
+  }
+  if(middle===4){
+   await choose(5)
+   await p.locator('.stepNav .primary').tap()
+   await at(3)
+  }
+ }
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/9\s*m/)
+ await p.locator('.stepNav a.quiet').tap()
+ await at(2)
+ assert.equal(await selected.getAttribute('data-level'),'4')
+ assert.equal(await diagram.locator('circle.hit').count(),1)
+ await p.locator('.stepNav .primary').tap()
+ await at(3)
+ assert.equal(await selected.count(),0)
+ assert.equal(await diagram.locator('circle.hit').count(),0)
+ assert.equal(await p.locator('#answer').getAttribute('open'),null)
+}
+
 async function audit(p,start,chapters){
  await p.goto(url+'#chapter/'+start)
  await p.locator('.parts').waitFor()
@@ -317,6 +375,7 @@ try{
    await run(explore,'reduce')
    await run(receipts,'reduce')
    await run(posters,'reduce')
+   await run(contacts,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

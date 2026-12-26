@@ -114,6 +114,13 @@ async function playback(browser){
     await released('Changing the width')
    }
   }
+  for(const step of [2,3]){
+   await p.goto(url+'#lesson/4/9/'+step)
+   await p.locator('.stageBottom .on[href="#lesson/4/9/'+step+'"]').waitFor()
+   await play('4-9')
+   await p.locator('#contactLab button').first().tap()
+   await released('Changing a graph ends the current tip')
+  }
   // Withhold a never-before-requested clip while leaving its lesson.
   let release
   const gate=new Promise(resolve=>{release=resolve})

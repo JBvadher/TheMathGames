@@ -1,3 +1,4 @@
+import {contactScene} from './contacts.js'
 // Diagrams are drawn in lesson coordinates. Colour has the same role
 // across scenes: mint is the target, gold is a clue, coral flags a miss.
 const M='#63ebbf',V='#b5a2ff',G='#ffce71',R='#ff8b89',W='#f4f7ff',D='#acc1dd',B='#203450',N='#101b31',F='#416082'
@@ -363,12 +364,7 @@ function quadratic(p,s){
   note(['Split 6x into two equal strips','Missing corner · 3 × 3','(x + 3)² = 7 + 9 = 16'][s])
  if(p===7)return eqs('2x² − 3x − 2 = 0',s,['a = 2     b = −3     c = −2','D = (−3)² − 4 × 2 × (−2)','x = (3 ± 5) / 4'],['Keep both minus signs','D = 9 + 16 = 25','x = 2 or x = −1/2'])
  if(p===8)return eqs('x² − 4x − 4 = 0',s,['D = 16 + 16 = 32','√32 = √16 × √2 = 4√2','x = (4 ± 4√2) / 2'],['Which square divides 32?','Take the 4 outside','x = 2 ± 2√2'])
- if(p===9){
-  const offsets=s===2?[[0,G],[1,R]]:s===1?[[-1,M]]:[[-1,M],[0,G],[1,R]]
-  return graph(['y = x² − 4x + c','c = 3   ·   D = 4','c = 4 and c = 5'][s],['D = 16 − 4c','Two real roots','One touch at c = 4 · none at c = 5'][s],
-   {box:[-1,5,-2,6],curves:offsets.map(([h,color])=>[x=>(x-2)**2+h,0,4,color]),
-    points:s===1?[[1,0,'1',M,0,32],[3,0,'3',M,0,32]]:s===2?[[2,0,'2',G,0,32],[2,1,'',R]]:[]})
- }
+ if(p===9)return contactScene(s)
  const count=s===2?8:4
  const coords=Array.from({length:count},(_,i)=>[320+142*Math.cos(2*Math.PI*i/count),161+90*Math.sin(2*Math.PI*i/count)])
  return title(s===2?'The full club':'Try a small club first')+
