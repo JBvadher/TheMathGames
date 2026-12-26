@@ -99,6 +99,21 @@ async function playback(browser){
    await p.locator('#billCheck [data-choice="0"]').tap()
    await released('Selecting a receipt stays silent')
   }
+  for(const part of [1,3,4]){
+   await p.goto(url+'#lesson/4/'+part+'/2')
+   await p.locator('.stageBottom .on[href="#lesson/4/'+part+'/2"]').waitFor()
+   await play('4-'+part)
+   if(part===3){
+    await p.locator('.stepNav .primary').tap()
+    await released('Switching to a new square')
+   }else{
+    await p.locator('#posterLab summary').tap()
+    await released('Opening the poster model')
+    await play('4-'+part)
+    await p.locator('#posterLab input').fill('5')
+    await released('Changing the width')
+   }
+  }
   // Withhold a never-before-requested clip while leaving its lesson.
   let release
   const gate=new Promise(resolve=>{release=resolve})

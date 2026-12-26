@@ -97,10 +97,10 @@ export const coach={
 "Carving takes away volume but exposes a new curved surface. Remove the flat circle that used to sit over the opening."
 ],
 4:[
-"Multiply the two sides of the rectangle. If both sides contain the unknown length, the multiplication creates a square term.",
+"Imagine a tiny square poster, x centimetres wide. Add a strip three centimetres tall across the full width. The square gives you x squared. The strip adds three times x. Together they cover forty square centimetres.",
 "First expand the brackets and collect similar terms. If the square terms cancel out, you've lost the quadratic, even if it looked impressive at first.",
-"A negative times a negative is positive too. When a square equals sixteen, both four and negative four deserve a seat at the table.",
-"Solve the equation first. Then read the question again. An answer can be perfectly good algebra and still make a ridiculous length.",
+"Start at zero on a number line. Take four steps left and you land on minus four. Go right instead and you land on plus four. Squaring either gives sixteen. Both solve the equation. The square root symbol on its own picks the nonnegative answer, four.",
+"Minus eight works on paper. Now try cutting it out of paper! Minus eight times minus five gives forty. A position can be left of zero, but a poster needs a positive width. Cut five centimetres wide and eight centimetres tall.",
 "Find two numbers that add to the middle coefficient and multiply to the product of the outside coefficients. Split the middle term and group the pieces.",
 "Halve the middle coefficient after making the leading coefficient one. Square that half. Add it to both sides to complete the square.",
 "Identify the three coefficients with their signs. Work out the part under the root first. Remember to divide the entire top by twice the leading coefficient.",

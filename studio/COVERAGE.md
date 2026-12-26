@@ -7,7 +7,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 1 Real Numbers | Rows of photos | Prime factors and irrationality | Adapt the proof to √3 |
 | 2 Polynomials | An input and its output | Recover zeroes and determine scale | Compare a repeated zero with two crossings |
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Test transfer with a fixed fee |
-| 4 Quadratic Equations | A floor plan | Discriminant and valid roots | Contrast a root with a valid measurement |
+| 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Compare a repeated root with a rejected measurement |
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Identify the first unaffordable day |
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Reverse the order of vertices |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse a division ratio |

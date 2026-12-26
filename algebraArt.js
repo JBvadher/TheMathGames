@@ -7,7 +7,7 @@ const rect=(x,y,w,h,c,r=12,edge='none')=>`<rect x="${x}" y="${y}" width="${w}" h
 const dot=(x,y,r,c,edge='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${edge}" stroke-width="3"/>`
 const path=(d,c,w=3,delay=0,fill='none',anim=true)=>`<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${anim?'class="draw" pathLength="1" style="--delay:'+delay+'s"':''}/>`
 const line=(x,y,a,b,c=F,w=3,delay=0)=>path(`M${x} ${y}L${a} ${b}`,c,w,delay)
-const text=(x,y,s,c=W,z=26,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${z}px;font-weight:700;fill:${c}">${s}</text>`
+const text=(x,y,s,c=W,z=26,anchor='middle',cls='')=>`<text ${cls?'class="'+cls+'" ':''}x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${z}px;font-weight:700;fill:${c}">${s}</text>`
 const pill=(x,y,s,c=M,w=102,z=26)=>rect(x-w/2,y-25,w,50,c,13)+text(x,y+9,s,N,z)
 const title=s=>text(320,41,s,D,25)
 const note=(s,c=M)=>group(rect(44,287,552,58,B,16)+text(320,325,s,c,27),.35)
@@ -254,21 +254,101 @@ function linear(p,s){
  return eqs('Compare with x + 2y = 3',s,['2x + ky = 6','2x + 4y = 6','2x + 4y = 7'],['Which k repeats the first line?','k = 4 · same line','Different total · parallel lines'])
 }
 
+// A small screenprint. The horizon is also the cut between the 3 cm
+// strip of sky and a square of side x.
+function printArt(x,y,scale=1){
+ return `<g transform="translate(${x} ${y}) scale(${scale})">
+  <path fill="#7362bd" d="M0 0H120V192H0Z"/>
+  <circle cx="80" cy="54" r="31" fill="${G}"/>
+  <path d="M0 72H120V192H0Z" fill="#245c78"/>
+  <path fill="#3f879a" d="M0 72V24L48 72Z"/>
+  <path d="M45 72L120 43V72Z" fill="#205477"/>
+  <path d="M51 82h52M63 90h28M74 99h11M69 108h8" stroke="#ffdf93" stroke-width="4"/>
+  <path fill="#113952" d="M0 85L63 133L120 109V192H0Z"/>
+  <path fill="${M}" d="M120 120L20 150L76 159L0 184V192H28L99 156L42 149Z"/>
+  <path d="M12 18q7 -2 11 4q1 -6 7 -7M32 32q7 -3 10 3q3 -7 9 -8" stroke="#faf6ff" stroke-width="3" fill="none"/>
+  <rect width="120" height="192" stroke="#edf3ff" stroke-width="3" fill="none"/>
+ </g>`
+}
+function poster(s,solve=false){
+ const split=s>0
+ return title(solve?'Width × height = 40 cm²':['A 40 cm² poster','Add a strip to a square','Add the two areas'][s])+
+  text(175,76,'x',W,32)+
+  (split?
+   rect(115,164,120,120,'#154344',0,M)+text(175,234,'x²',M,36)+
+   group(rect(115,92,120,72,V,0)+text(175,140,'3x',N,33)+text(74,139,'3',V,30),.2,'skyStrip')+
+   text(74,231,'x',M,30):
+   printArt(115,92))+
+  path('M115 85H235M115 80v10M235 80v10',W,2)+
+  path('M250 92h13v192h-13',D,3)+
+  (split?
+   group(text(447,131,s===1?'Strip · 3 × x':'Strip · 3x',V,30)+text(447,228,s===1?'Square · x × x':'Square · x²',M,30),1.25):
+   text(439,180,'Height',D,28)+text(439,223,'x + 3',G,38))+
+  group(text(320,336,solve?'x(x + 3) = 40':['Width and height in cm','x × (x + 3) = 40','x² + 3x − 40 = 0'][s],W,30),split?1.9:.2)
+}
+function positions(s){
+ const chest='<path d="M-28 0v-12q0 -14 14 -14h28q14 0 14 14V0Z" fill="#df8854"/><rect y="1" x="-28" width="56" height="28" rx="4" fill="#ad5e3f"/><path d="M-19 -25V29M19 -25V29M-28 1H28" stroke="#ffce71" stroke-width="5"/><rect x="-5" y="-3" width="10" height="13" rx="3" fill="#ffe5a4"/>'
+ return title(['The clue is x² = 16','Four steps either way','Two positions · one distance'][s])+
+  rect(47,171,546,4,D,2)+rep(11,i=>{
+   const x=60+52*i
+   return rect(x-2,161,4,23,D,1)+text(x,221,(i-5+'').replace('-','−'),i===5?W:D,27)
+  })+
+  [-1,1].map(d=>{
+   const x=320+208*d,c=d<0?V:M
+   if(!s)return group(text(x,126,'?',c,56),d<0?.7:.15)
+   return rep(4,i=>group(dot(320+52*(i+1)*d,173,8,c,N),.15+.27*i,'pop'))+
+    `<g transform="translate(${x} 110)">${group(chest,1.15,'pop')}</g>`+
+    group(text(320+145*d,274,d<0?'(−4)² = 16':'4² = 16',c,31),1.35)
+  }).join('')+dot(320,173,10,G,N)+
+  group(text(320,333,['Where would you dig?','x = −4 or x = 4','√16 = 4     ·     x² = 16 gives ±4'][s],W,30),s?2:.1)
+}
+function roots(s){
+ if(!s)return poster(0,true)
+ if(s===1)return title('x² + 3x − 40 = 0')+
+  group(pill(179,100,'8',G,90,32)+pill(285,100,'−5',V,90,32)+text(464,108,'Sum 3',W,30),.15)+
+  group(text(320,176,'8 × (−5) = −40',W,32),.85)+
+  group(text(320,244,'(x + 8)(x − 5) = 0',M,38),1.45)+
+  group(text(320,315,'Which factor could be zero?',D,29),2.1)
+ return title('Two roots · one possible width')+
+  rect(61,78,518,5,D,2)+rep(15,i=>rect(66+36*i,70,4,21,D,1))+
+  text(356,125,'0',D,26)+
+  [[68,'−8',V],[536,'5',M]].map(([x,v,c],i)=>group(dot(x,80,12,c,N)+text(x,127,v,c,33),i*.4,'pop')).join('')+
+  group(rect(32,150,284,138,B,13)+text(174,192,'(−8) × (−5)',W,30)+text(174,232,'= 40',W,30)+text(174,271,'No cut',R,28),.7)+
+  group(rect(326,150,282,138,B,13)+printArt(347,168,.53)+text(508,197,'5 × 8',W,31)+text(508,238,'= 40',W,31)+text(508,273,'Fits',M,28),1.4)+
+  group(text(320,333,'Both lengths must be positive',G,29),2)
+}
+function border(){
+ return title('Photo + border = 96 cm²')+
+  rect(71,78,160,240,'#413753',2,G)+printArt(91,98,'1 1.041666667')+
+  rep(2,i=>group(rect(71+140*i,78,20,240,G,0)+rect(91,78+220*i,120,20,V,0),i*.6))+
+  text(443,108,'Photo',D,27)+text(443,151,'6 cm × 10 cm',W,33)+
+  group(text(443,218,'Width · 6 + 2b',G,29),1.1)+
+  group(text(443,265,'Height · 10 + 2b',V,29),1.6)+
+  group(text(443,322,'Each edge adds b',W,27),2)
+}
+// The scale is fixed across trials, including the negative test values.
+// The cyan square and purple strip only represent physical lengths.
+export function posterBoard(min,max){
+ const count=max-min,span=530/count
+ return title('Does x(x + 3) equal 40?')+
+  rect(37,54,222,212,B,16)+
+  '<g class="paper">'+rect(0,-17,17,17,M,0)+'</g>'+
+  '<g class="extension">'+rect(0,-51,17,51,V,0)+'</g>'+
+  '<g class="noPaper">'+text(148,157,'No poster',R,32)+text(148,202,'x must be > 0',D,26)+'</g>'+
+  text(442,99,'x + 3',D,31,'middle','heightValue')+
+  text(442,164,'×',W,33,'middle','productValue')+
+  text(442,226,'?',G,29,'middle','sizeStatus')+
+  rect(54,291,532,4,D,2)+rep(count+1,i=>{
+   const x=55+span*i,n=min+i
+   return rect(x-2,282,4,21,D,1)+(count<10||[min,-4,0,3,5].includes(n)?text(x,340,String(n).replace('-','−'),D,27):'')
+  })+'<g class="mark"><path d="M-12 -26H12L0 -6Z" fill="'+G+'"/></g>'
+}
+
 function quadratic(p,s){
- if(p===1||p===4){
-  const solved=p===4&&s===2
-  return title(p===1?'A poster with area 40 cm²':'Which width can we print?')+
-   rect(198,62,125,200,V,4)+rect(198,137,125,125,B,4,M)+
-   text(261,110,s||p===4?solved?'15':'3x':'?',N,29)+text(261,209,s||p===4?solved?'25':'x²':'?',M,34)+
-   text(163,106,'3',V)+text(163,210,solved?'5':'x',M)+
-   path('M338 62h10v200h-10',W,3)+text(422,175,solved?'8 cm':'x + 3',W,31)+
-   (s?group(text(470,213,solved?'5 × 8 = 40':'x(x + 3)',G)): '')+
-   note((p===1?['Width x · height x + 3','x² + 3x = 40','x² + 3x − 40 = 0']:['x² + 3x − 40 = 0','(x + 8)(x − 5) = 0','5 cm fits · −8 cm cannot'])[s])
- }
+ if(p===1)return poster(s)
+ if(p===4)return s===3?border():roots(s)
  if(p===2)return eqs('Does a square survive?',s,['(x + 1)² = x² + 7','x² + 2x + 1 = x² + 7','2x + 1 = 7'],['Expand the bracket','Subtract x² from both sides','Linear equation · x = 3'])
- if(p===3)return graph(['y = x² − 16','Both signs give 16','(x − 4)(x + 4) = 0'][s],
-  ['Where does y reach 0?','(−4)² = 16    ·    4² = 16','x = −4 or x = 4'][s],
-  {box:[-6,6,-18,12],curves:[[x=>x*x-16,-5,5,V]],points:s===0?[]:[[-4,0,'−4',M,31,-26],[4,0,'4',M,-31,-26]]})
+ if(p===3)return positions(s)
  if(p===5)return title('2x² + 7x + 3')+
   text(281,88,s?'x':'?',M)+text(438,88,s?'3':'?',M)+text(145,149,s?'2x':'?',G)+text(145,229,s?'1':'?',G)+
   ['2x²','6x','x','3'].map((v,i)=>{

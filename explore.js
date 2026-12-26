@@ -1,3 +1,4 @@
+import {posterBoard} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
 const wrap=x=>x<0?'('+signed(x)+')':String(x)
@@ -14,6 +15,9 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===4&&(p===1||p===4)&&s===2)return `<details class="explore" id="posterLab"><summary>${p===1?'Resize the poster':'Test both roots'}</summary><div>
+  <input type="range" min="${p===1?1:-8}" max="${p===1?8:6}" step="1" value="${p===1?4:-8}" aria-label="Try a value for x">
+  <output aria-live="polite"></output></div></details>`
  if(c===3&&bills[p]&&s===0){
   const {prompt,choices}=bills[p]
   return `<details class="explore" id="billCheck"><summary>${p===8?'What if we add a roll?':'Try three orders'}</summary><div>
@@ -33,7 +37,56 @@ export function explore(c,p,s){
   <output></output></div></details>`
  return ''
 }
+function tryWidths(lab){
+ const input=lab.querySelector('input'),output=lab.querySelector('output')
+ const min=+input.min,max=+input.max
+ const picture=document.querySelector('#picture')
+ // A range input can arrive before the browser dispatches the queued
+ // details toggle. Always update this board, never the worked diagram.
+ const svg=picture.querySelector('svg').cloneNode(false)
+ svg.classList.add('widthBoard')
+ svg.innerHTML=posterBoard(min,max)
+ let original
+ function update(){
+  const x=+input.value,h=x+3,product=x*h
+  const fits=x>0&&product===40
+  const rule=wrap(x)+' × '+wrap(h)+' = '+signed(product)
+  const why=x===-8?'The equation works, but both lengths are negative.':
+   x<=0?'The width must be greater than zero.':fits?'Fits! A 5 cm by 8 cm poster covers 40 cm².':
+   'The area is '+Math.abs(product-40)+' cm² too '+(product<40?'small.':'large.')
+  const label='x = '+signed(x)
+  input.setAttribute('aria-valuetext',label)
+  output.textContent=label+' gives '+signed(product)+'. '+why
+  svg.setAttribute('aria-label',label+'. '+rule+'. '+why)
+  svg.querySelector('.heightValue').textContent='x + 3 = '+signed(h)
+  svg.querySelector('.productValue').textContent=rule
+  svg.querySelector('.sizeStatus').textContent=x<=0?'Invalid width':fits?'Fits':product<40?'Too small':'Too large'
+  const size=Math.max(0,x)
+  svg.style.setProperty('--size',size)
+  svg.style.setProperty('--left',(148-size*8.5)+'px')
+  svg.style.setProperty('--top',(254-size*17)+'px')
+  svg.style.setProperty('--mark',(55+530*(x-min)/(max-min))+'px')
+  svg.querySelector('.noPaper').style.display=size?'none':''
+ }
+ lab.ontoggle=()=>{
+  if(!lab.isConnected)return
+  if(lab.open){
+   if(!original){
+    original=picture.querySelector('svg')
+    original.replaceWith(svg)
+   }
+   update()
+  }else if(original){
+   picture.replaceChildren(original)
+   original=null
+  }
+ }
+ input.oninput=update
+}
+
 export function activate(c,p,s){
+ const lab=document.querySelector('#posterLab')
+ if(lab)return tryWidths(lab)
  const bill=document.querySelector('#billCheck')
  if(bill){
   const buttons=bill.querySelectorAll('button')

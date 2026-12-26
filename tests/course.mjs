@@ -199,6 +199,56 @@ async function receipts(p){
  }
 }
 
+async function posters(p){
+ const lab=p.locator('details#posterLab')
+ const slider=lab.locator('input[type=range]')
+ const diagram=p.locator('#picture svg')
+ const numbers=text=>text.replaceAll('−','-').match(/-?\d+/g)||[]
+ for(const [part,min,max] of [[1,1,8],[4,-8,6]]){
+  const hash='#lesson/4/'+part+'/2'
+  await p.goto(url+hash)
+  await p.locator('.stageBottom a.on[href="'+hash+'"]').waitFor()
+  const original=await diagram.textContent()
+  const description=await diagram.getAttribute('aria-label')
+  // Input and the opening tap can share a task before the toggle event.
+  await lab.evaluate(el=>{
+   el.open=true
+   el.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  await p.locator('#picture .widthBoard').waitFor()
+  await lab.locator('summary').tap()
+  await p.waitForFunction(text=>document.querySelector('#picture svg').textContent===text,original)
+  assert.equal(await diagram.getAttribute('aria-label'),description)
+  await lab.locator('summary').tap()
+  await p.locator('#picture .widthBoard').waitFor()
+  for(let x=min;x<=max;x++){
+   await slider.fill(String(x))
+   const product=String(x*(x+3))
+   const feedback=await lab.locator('output').innerText()
+   const labels=await diagram.locator('.productValue').textContent()
+   assert.ok(numbers(feedback).includes(String(x))&&numbers(feedback).includes(product),hash+' x='+x+' '+feedback)
+   assert.equal(numbers(labels).at(-1),product,hash+' x='+x+' '+labels)
+   assert.equal(feedback.includes('Fits'),x===5,feedback)
+   if(x===5)assert.match(feedback,/x = 5/)
+   if(x===-8)assert.match(feedback,/negative/i)
+   assert.ok(await lab.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),'Poster overflows at '+x)
+   if(x===min){
+    await p.locator('[data-action=expand]').tap()
+    assert.equal(await p.locator('dialog .diagram').textContent(),await diagram.textContent())
+    await p.locator('dialog [data-action=close]').first().tap()
+   }
+  }
+  await lab.locator('summary').tap()
+  await p.waitForFunction(text=>document.querySelector('#picture svg').textContent===text,original)
+ }
+ await p.locator('.stepNav .primary').tap()
+ await p.locator('.stageBottom a.on[href="#lesson/4/4/3"]').waitFor()
+ for(const length of ['6 cm','10 cm'])assert.ok((await diagram.textContent()).includes(length))
+ await p.locator('#answer summary').tap()
+ const answer=await p.innerText('#answer p')
+ assert.ok(answer.includes('−9')&&answer.includes('96'),answer)
+}
+
 async function audit(p,start,chapters){
  await p.goto(url+'#chapter/'+start)
  await p.locator('.parts').waitFor()
@@ -259,13 +309,14 @@ try{
    async function run(fn,reducedMotion){
     const p=await browser.newPage({...mobile,reducedMotion})
     p.setDefaultTimeout(15000)
-    p.on('pageerror',err=>issues.push(err.message))
+    p.on('pageerror',err=>issues.push(err.stack||err.message))
     p.on('response',r=>{if(r.status()>=400)issues.push(r.url()+' '+r.status())})
     try{await fn(p)}finally{await p.close()}
    }
    await run(journey,'no-preference')
    await run(explore,'reduce')
    await run(receipts,'reduce')
+   await run(posters,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

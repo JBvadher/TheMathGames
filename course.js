@@ -143,13 +143,14 @@ function lesson(c,p,s){
  current={c,p,s,l}
  last=id;resumeStep=s;save()
  const check=s===3
- const figure=graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])
+ const border=check&&c===4&&p===4
+ const figure=border?graphic(c,p,3,l[5]):graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])
  const prev='chapter/'+c
  const next=p<group.length?'Next part':'Finish chapter'
  main.innerHTML=`<div class="crumb">${link('chapter/'+c,icon('left')+'<span>'+titles[c-1]+'</span>')}${action('outline',icon('list')+'Part '+p+' of '+group.length)}</div>
  <div class="lessonTitle"><h1>${safe(l[0])}</h1>${action('all',icon('list')+'Read all')}</div>
  <section class="player">
- <div class="stage"><div class="stageTools"><span><i></i>${check?'WORKED EXAMPLE':'VISUAL '+(s+1)+' / 3'}</span>
+ <div class="stage"><div class="stageTools"><span><i></i>${border?'YOUR TURN':check?'WORKED EXAMPLE':'VISUAL '+(s+1)+' / 3'}</span>
  <div>${round('hold','Pause animation','pause')}${round('replay','Replay animation','refresh')}${round('expand','Enlarge diagram','expand')}</div></div>
  <div id="picture">${figure}</div>
  ${explore(c,p,s)}
@@ -161,7 +162,7 @@ function lesson(c,p,s){
  ${check?`<details id="answer"><summary>Show worked answer</summary><p>${safe(l[6])}</p></details>`:''}</div>
  <div class="stepNav">${link(s?path(c,p,s-1):prev,icon('left')+'Back','quiet')}
  ${check?action('finish',next+icon('right'),'primary'):link(path(c,p,s+1),['Show me','Why it works','Try an example'][s]+icon('right'),'primary')}</div></div></section>
- <section class="coach"><div><div class="coachHeading"><b>Need a simpler explanation?</b>
+ <section class="coach"><div><div class="coachHeading"><b>${border?'Remember the poster?':'Need a simpler explanation?'}</b>
  ${action('listen',icon('audio')+'Listen','listen',`id="listen" ${muted?'hidden':''}`)}
  ${action('stop','Stop','quiet','id="stopAudio" hidden')}</div>
  <div id="audioStatus" role="status"></div>
@@ -200,8 +201,8 @@ function finish(){
 document.addEventListener('click',e=>{
  const a=e.target.closest('a')
  if(a&&a.hash){audio.stop();if(dialog.open)dialog.close();if(a.hash===location.hash){e.preventDefault();render()}return}
- // The optional receipt comparison can have different numbers from the tip.
- if(e.target.closest('#billCheck'))audio.stop()
+ // Optional experiments can show different numbers from the spoken example.
+ if(e.target.closest('#billCheck,#posterLab'))audio.stop()
  const op=e.target.closest('button')?.dataset.action
  if(!op)return
  if(op==='listen'){
@@ -220,7 +221,12 @@ document.addEventListener('click',e=>{
  const {c,p,s,l}=current
  if(op==='all')overview()
  if(op==='outline')heading('outline',titles[c-1],`<div class="parts">${course[c-1].map(([title],i)=>link(path(c,i+1),pad(i+1)+' · '+safe(title),i+1===p?'selected':'')).join('')}</div>`)
- if(op==='expand')heading('expand',safe(l[0]),graphic(c,p,Math.min(s,2),l[Math.min(s,2)+1])+'<p>'+safe(l[Math.min(2,s)+1])+'</p>')
+ if(op==='expand'){
+  // The current model can differ from the original worked illustration.
+  const picture=$('#picture svg')
+  heading('expand',safe(l[0]),'<p>'+safe(picture.getAttribute('aria-label'))+'</p>')
+  dialog.querySelector('p').before(picture.cloneNode(true))
+ }
  if(op==='hold'||op==='replay'){
   const box=$('#picture'),toggle=$('[data-action=hold]')
   const paused=op==='hold'&&!box.classList.contains('frozen')
@@ -232,6 +238,7 @@ document.addEventListener('click',e=>{
  }
  if(op==='finish')finish()
 })
+document.addEventListener('input',e=>{if(e.target.closest('#posterLab'))audio.stop()})
 document.addEventListener('keydown',e=>{
  if(!current||dialog.open||e.metaKey||e.altKey||e.ctrlKey||e.target.matches('select,input'))return
  const {c,p,s}=current,dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0

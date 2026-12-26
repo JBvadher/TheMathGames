@@ -277,3 +277,13 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 #billCheck button[aria-pressed=true]{background:var(--mint);color:var(--navy)}
 #billCheck button[data-choice="0"][aria-pressed=true]{background:#ffce71}
 #billCheck output:not(:empty){text-align:left;padding-top:12px;line-height:1.55}
+#answer p{white-space:pre-line}
+.widthBoard .paper{transform:translate(var(--left),254px) scale(var(--size))}
+.widthBoard .extension{transform:translate(var(--left),var(--top)) scaleX(var(--size))}
+.widthBoard .mark{transform:translate(var(--mark),293px)}
+.stage:has(#posterLab[open]) :is([data-action=hold],[data-action=replay]){display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .skyStrip{animation:attachStrip 1.2s ease-out var(--delay) both}
+ html:not(.still) .widthBoard :is(.paper,.extension,.mark){transition:transform .22s ease-out}
+}
+@keyframes attachStrip{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:none}}
