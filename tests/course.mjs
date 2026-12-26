@@ -307,7 +307,7 @@ async function contacts(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
-async function counts(p){
+function countTools(p){
  const diagram=p.locator('#picture svg')
  const scene=async path=>{
   await p.goto(url+'#lesson/'+path)
@@ -332,6 +332,11 @@ async function counts(p){
   await verify()
   return panel.locator('output[aria-live=polite]').innerText()
  }
+ return {scene,diagram,verify,expand,choose}
+}
+
+async function counts(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
  await scene('4/10/0')
  for(const n of [12,6,12])assert.match(await choose('pairLab','guess',n,n!==6),/6 handshakes/)
  await scene('4/10/1')
@@ -381,6 +386,73 @@ async function counts(p){
  assert.ok(!(await diagram.textContent()).includes('₹33'))
  await p.locator('#answer summary').tap()
  assert.match(await p.innerText('#answer p'),/7 × ₹3 = ₹33/)
+}
+
+async function budget(p){
+ const {scene,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
+ const feedback=lab.locator('output[aria-live=polite]')
+ const shows=(text,n)=>assert.match(text,new RegExp('₹'+n+'(?![0-9])'))
+ await scene('5/10/1')
+ assert.equal(await slider.inputValue(),'5')
+ // Build the receipts by direct addition, independently of the AP formula.
+ const totals=[0]
+ for(let day=1;day<=8;day++){
+  const cost=10+5*(day-1)
+  totals.push(totals.at(-1)+cost)
+  await slider.fill(String(day))
+  const msg=await feedback.innerText()
+  assert.ok(msg.includes('Day '+day),msg)
+  shows(msg,cost)
+  shows(msg,totals[day])
+  shows(await p.innerText('.explain .copy'),totals[day])
+  await verify()
+  if(day===5)await expand()
+ }
+ await scene('5/10/2')
+ assert.equal(await slider.inputValue(),'200')
+ // Check both sides of each exact boundary and move back after overshooting.
+ const checkCap=async cap=>{
+  const days=totals.filter(total=>total<=cap).length-1
+  const msg=await feedback.innerText()
+  assert.ok(msg.includes(days+' full day'+(days===1?'':'s')),msg)
+  assert.ok(msg.includes('₹'+(cap-totals[days])+' left'),msg)
+  shows(msg,10+5*days)
+  const takeaway=await p.innerText('.explain .takeaway')
+  shows(takeaway,cap)
+  assert.ok(takeaway.includes('₹'+(cap-totals[days])+' left'),takeaway)
+  const pic=await p.locator('#picture svg').textContent()
+  assert.ok(pic.includes('₹'+totals[days]+' + ₹'+(10+5*days)+' = ₹'+(totals[days]+10+5*days)),pic)
+  await verify()
+ }
+ await checkCap(200)
+ for(const cap of [0,...totals.slice(1).flatMap(t=>[t-1,t,t+1]),250,174]){
+  await slider.fill(String(cap))
+  await checkCap(cap)
+ }
+ await slider.press('ArrowRight')
+ assert.equal(await slider.inputValue(),'175')
+ await checkCap(175)
+ await lab.locator('[data-adjust="-1"]').tap()
+ await checkCap(174)
+ await lab.locator('[data-adjust="1"]').tap()
+ await checkCap(175)
+ await expand()
+ await scene('5/10/3')
+ const selected=lab.locator('[aria-pressed=true]')
+ assert.equal(await selected.count(),0)
+ const fresh=await feedback.textContent()
+ for(const rise of [5,4,3,4]){
+  const msg=await choose('budgetLab','rise',rise,rise!==4)
+  assert.equal(await selected.count(),1)
+  shows(msg,30+6*10+(0+1+2+3+4+5)*rise)
+  if(rise===3)await expand()
+ }
+ await scene('5/10/2')
+ await scene('5/10/3')
+ assert.equal(await selected.count(),0)
+ assert.equal(await feedback.textContent(),fresh)
+ assert.equal(await lab.evaluate(el=>el.classList.contains('retry')),false)
 }
 
 async function audit(p,start,chapters){
@@ -453,6 +525,7 @@ try{
    await run(posters,'reduce')
    await run(contacts,'reduce')
    await run(counts,'reduce')
+   await run(budget,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

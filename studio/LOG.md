@@ -151,3 +151,13 @@ R001 checked [CBSE Class X 2026–27 page 4](https://cbseacademic.nic.in/web_mat
 The first local integration run caught a timeline rendering error. Corrected it and inset the first and last cards after checking phone screenshots. Local Chrome and WebKit passed all 140 lessons at 320 px, including 11 date combinations, wrong and corrected predictions, keyboard, reduced motion, progress, reload, enlarged diagrams and audio shutdown. All clips decoded. Separate checks at 320 and 1280 px covered the eight changed screens, pause, replay and static overviews. These browser checks provide no new student or physical device results.
 
 Next experiment for Chapter 5. Compare the amount paid on day 5 with the total paid through day 5 before showing the sum formula. Test the exact budget boundary and the first unaffordable day. For a voluntary playtest ask why day 7 can be term 8 without requiring eight new payments.
+
+## 26 December 2026 · one bill or the whole stack?
+
+The old 5.10 chart skipped straight from three days to a seven-day total. The film club now shows the separate bills for its short film The Last Samosa. A gold ticket picks out one day in the stack. A budget marker compares the final affordable day with the first day over budget. The explanation, diagram and arithmetic follow the controls. The new festival question fixes the number of days and asks for the biggest daily increase after a one-time fee. Its gold blocks show why six days contain 15 copies of the increase.
+
+R001 checked [CBSE Class X 2026–27 page 4](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT Chapter 5 section 5.4](https://ncert.nic.in/textbook/pdf/jemh105.pdf). Three specialists covered independent solutions, regression tests and the optional spoken tip. Day 5 costs ₹30, all five bills total ₹100, and seven days cost ₹175. A ₹200 budget is ₹20 short of day 8. The practice increase of ₹3 fits but leaves room for ₹4, and ₹5 misses the fee by ₹15.
+
+Local Chrome and WebKit passed 140 lessons, progress, reduced motion, keyboard controls and sound interruption tests at 320 px. All clips decoded. Additional checks covered all 251 budgets in shuffled order against a running sum, plus pause, replay, overview and screenshots at 320 and 1280 px. No new learner or physical device results.
+
+Next, let students see why the middle term in an odd-length AP gets a partner in a reversed copy and why that method counts every term twice. A useful voluntary check is to ask whether the first five days fit exactly into ₹100 and how much more the sixth day needs.

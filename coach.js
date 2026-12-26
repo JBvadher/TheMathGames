@@ -118,7 +118,7 @@ export const coach={
 "Include the gap leading to the final value. Count the jumps carefully. There's no rule saying a jump has to be a whole number.",
 "Pair the first and last terms. Now move one place inwards on both sides. What one term gains, the other loses.",
 "Write the list again in reverse. Every column adds to the same total. You have two copies of the sum, so divide by two.",
-"A budget has to cover every term so far. Add the whole sequence and check whether including just one more term breaks the budget."
+"Our film club has two hundred rupees for ads. We spend ten on day one, then five more each day. Day five's bill? Thirty rupees. But we can't edit out the first four bills! Stack all five, and we've spent a hundred rupees."
 ],
 9:[
 "Draw a horizontal line through your eyes. The angle you look up from that line is the angle of elevation. Look carefully at where the angle starts.",

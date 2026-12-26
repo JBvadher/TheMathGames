@@ -134,6 +134,15 @@ async function playback(browser){
     await released('Changing the last day')
    }
   }
+  for(const step of [1,2,3]){
+   const path='#lesson/5/10/'+step
+   await p.goto(url+path)
+   await p.locator('.stageBottom .on[href="'+path+'"]').waitFor()
+   await play('5-10')
+   if(step===1)await p.locator('#budgetLab input').fill('4')
+   else await p.locator('#budgetLab button').first().tap()
+   await released('Change the film club spending example')
+  }
   // Withhold a never-before-requested clip while leaving its lesson.
   let release
   const gate=new Promise(resolve=>{release=resolve})

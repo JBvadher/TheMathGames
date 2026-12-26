@@ -307,11 +307,12 @@ export const algebra = [
    'Five columns give 80, but that counts every envelope twice. Divide by 2 to get ₹40. This works for any number of AP terms.',
    'Sum of n terms = n × (first + last) ÷ 2.',
    'Find the sum of 3, 7, 11, 15, 19, 23, 27.', 'There are seven terms. The sum is 7 × (3 + 27) ÷ 2 = 105.'],
-  ['How long can we afford?',
-   'A fundraiser gives ₹10 on day 1, then ₹5 more each day. With ₹200 available, how many full days can it run?',
-   'Day 7 needs ₹10 + 6 × ₹5 = ₹40. Seven days together cost 7 × (10 + 40) ÷ 2 = ₹175.',
-   'Day 8 needs another ₹45. That would bring the total to ₹220, over budget. Since each day adds a positive amount, day 7 is the last affordable day.',
-   'Sₙ = n[2a + (n − 1)d] ÷ 2. This uses the nth term for the last value.',
-   'With the same plan and ₹120, how many full days can run?', 'Five days cost 5 × (10 + 30) ÷ 2 = ₹100. Day 6 would raise the total to ₹135.']
+  ['Can we afford one more day?',
+   'Our film club made a thriller called The Last Samosa. The star has already been eaten. We have ₹200 for ads. Day 1 costs ₹10 and each new day costs ₹5 more than the day before. How many full days can we buy?',
+   'Day 5 is four jumps from day 1. Its bill is ₹10 + 4 × ₹5 = ₹30. Now collect all five bills. ₹10 + ₹15 + ₹20 + ₹25 + ₹30 = ₹100. The budget has to cover the whole stack.',
+   'The gold marks show our limit. Try seven days. The last bill is ₹10 + 6 × ₹5 = ₹40. Pair the bills from opposite ends. ₹10 and ₹40 average ₹25. So do ₹15 and ₹35, and ₹20 and ₹30. The middle bill is ₹25 too. Seven days cost 7 × ₹25 = ₹175.',
+   'With ₹200 we have ₹25 left. Day 8 costs ₹45, so we’re ₹20 short. Seven full days fit.\n\nFor n days, start at a and increase by d each day.\nLast bill = a + (n − 1)d\nTotal = n × (first + last) ÷ 2\nSₙ = n[2a + (n − 1)d] ÷ 2',
+   'A festival gives us ₹150. Entry costs ₹30 once. We need six days of ads, starting at ₹10 on day 1. What is the largest whole-rupee increase we can afford each day?',
+   'Pay the fee once. ₹150 − ₹30 leaves ₹120 for ads. Six basic ₹10 payments use ₹60, leaving ₹60 for increases.\nDay 1 has no increase. Day 6 has five. Count the gold blocks.\n0 + 1 + 2 + 3 + 4 + 5 = 15\n₹60 ÷ 15 = ₹4 per block.\nThe bills are ₹10, ₹14, ₹18, ₹22, ₹26 and ₹30. They add to ₹120. With the fee, that’s exactly ₹150.']
  ]
 ]

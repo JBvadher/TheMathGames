@@ -1,3 +1,4 @@
+import {budgetScene} from './budget.js'
 import {pairScene} from './pairs.js'
 import {savingScene} from './savings.js'
 import {contactScene} from './contacts.js'
@@ -408,11 +409,5 @@ function progression(p,s){
  if(p===9)return title('Prize envelopes · rupees')+list(136,91,[2,5,8,11,14],G,83)+
   (s?text(63,164,'+',D)+list(136,155,[14,11,8,5,2],V,83)+line(88,197,552,197,D,2)+list(136,239,[16,16,16,16,16],M,83):'')+
   note(['Who pairs with 8?','Five equal pairs · 5 × 16 = 80','Two copies · 80 ÷ 2 = 40'][s])
- return title('Running total · ₹200 available')+rep(8,i=>{
-  const x=112+65*i,n=10+i*5,cost=(i+1)*(10+n)/2
-  if(s===0&&i>2||s===1&&i>6)return ''
-  const h=cost*.8,c=cost>200?R:M
-  return group(rect(x-23,235-h,46,h,c,4)+text(x,i===6?112:227-h,cost,i===6?N:c,21)+text(x,266,i+1,W,22),i*.09)
- })+path('M69 75H611',G,2)+text(38,83,200,G,21)+
- note(['Day 1, day 2, day 3…','Day 7 · ₹175 spent','Day 8 · ₹220 is too much'][s])
+ return budgetScene(s)
 }

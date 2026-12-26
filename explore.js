@@ -1,3 +1,4 @@
+import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
@@ -18,6 +19,7 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===5&&p===10&&s>0)return budgetControls(s)
  if(c===4&&p===10&&(s===0||s===3))return pairControls(s)
  if(c===5&&p===3&&s>=2)return savingControls(s)
  if(c===4&&p===9&&s>=2)return contactControls(s)
@@ -91,6 +93,7 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===5&&p===10&&s>0)return bindBudget(s)
  if(c===4&&p===10&&(s===0||s===3))return bindPairs(s)
  if(c===5&&p===3&&s>=2)return bindSavings(s)
  if(c===4&&p===9&&s>=2)return bindContacts(s)
