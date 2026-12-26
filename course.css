@@ -332,17 +332,17 @@ dialog[data-kind=all] .diagram *{animation:none!important}
  58%{transform:translateY(16px)}
  100%{transform:translateY(0)}
 }
-#budgetLab{text-align:center;margin:0 14px 12px;background:#1b314d;border-radius:14px;padding:12px;line-height:1.42}
-#budgetLab label,#budgetLab p{font-size:16px;font-weight:650;color:#fff}
-#budgetLab b{color:var(--mint)}
-#budgetLab div{display:flex;align-items:center;gap:9px;margin-top:8px}
-#budgetLab button{min-height:44px;min-width:44px;border:1px solid #7494b6;border-radius:10px;font-size:19px}
-#budgetLab button:disabled{opacity:.5}
-#budgetLab button[data-rise]{flex:1;font-size:16px}
-#budgetLab button[aria-pressed=true]{background:var(--mint);color:var(--navy)}
-#budgetLab.retry button[aria-pressed=true]{background:#ffd275}
-#budgetLab input{accent-color:var(--mint);min-height:44px;flex:1;min-width:0;width:100%;margin:0}
-#budgetLab output:not(:empty){display:block;font-size:15px;margin-top:8px}
+:is(#budgetLab,.exampleLab){text-align:center;margin:0 14px 12px;background:#1b314d;border-radius:14px;padding:12px;line-height:1.42}
+:is(#budgetLab,.exampleLab) label,:is(#budgetLab,.exampleLab) p{font-size:16px;font-weight:650;color:#fff}
+:is(#budgetLab,.exampleLab) b{color:var(--mint)}
+:is(#budgetLab,.exampleLab) div{display:flex;align-items:center;gap:9px;margin-top:8px}
+:is(#budgetLab,.exampleLab) button{min-height:44px;min-width:44px;border:1px solid #7494b6;border-radius:10px;font-size:19px}
+:is(#budgetLab,.exampleLab) button:disabled{opacity:.5}
+:is(#budgetLab,.exampleLab) button:is([data-rise],[data-seats],[data-height]){flex:1;font-size:16px}
+:is(#budgetLab,.exampleLab) button[aria-pressed=true]{background:var(--mint);color:var(--navy)}
+:is(#budgetLab,.exampleLab).retry button[aria-pressed=true]{background:#ffd275}
+:is(#budgetLab,.exampleLab) input{accent-color:var(--mint);min-height:44px;flex:1;min-width:0;width:100%;margin:0}
+:is(#budgetLab,.exampleLab) output:not(:empty){display:block;font-size:15px;margin-top:8px}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .diagram .slateArm{animation:slateClap 1.4s ease-in-out both}
  html:not(.still) .diagram .billPiece{animation:addBill .48s ease-out var(--delay) both;transform-origin:left;transform-box:fill-box}
@@ -351,3 +351,20 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 @keyframes slateClap{0%,20%{transform:rotate(-15deg)}55%,100%{transform:none}65%{transform:rotate(-3deg)}}
 @keyframes addBill{from{transform:scaleX(0)}to{transform:none}}
 @keyframes stackFee{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .reverseTile{animation:reverseTile 1.1s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .prizeCap{animation:stackFee .8s ease-out var(--delay) both}
+ html:not(.still) .diagram .peakZoom{animation:peakZoom 1.55s ease-in-out .32s both}
+ html:not(.still) .diagram .peakStretch{animation:peakStretch 1.55s ease-in-out .32s both}
+ html:not(.still) .diagram .restorePeak{animation:peakHeight .85s ease-in-out both;--from:.5}
+ html:not(.still) .diagram .flattenPeak{animation:peakHeight .85s ease-in-out both;--from:2}
+}
+@keyframes reverseTile{
+ 0%{opacity:0;transform:translate(var(--offset),-96px)}
+ 25%{opacity:1;transform:translate(var(--offset),-48px)}
+ 75%{transform:translate(0,-48px)}
+ 100%{transform:none}
+}
+@keyframes peakZoom{from{transform:scale(.5)}to{transform:none}}
+@keyframes peakStretch{from{transform:scaleX(.5)}to{transform:none}}
+@keyframes peakHeight{from{transform:scaleY(var(--from))}to{transform:none}}

@@ -8,7 +8,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 2 Polynomials | An input and its output | Recover zeroes and determine scale | Compare a repeated zero with two crossings |
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Test transfer with a fixed fee |
 | 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Restrict the domain to half the fountain arch |
-| 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Explain the middle term in an odd-length sum |
+| 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Recover the number of rows from the total |
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Reverse the order of vertices |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse a division ratio |
 | 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Explain division by zero |

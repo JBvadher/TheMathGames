@@ -13,7 +13,7 @@ export const coach={
 "If adding two really turned an irrational number into a fraction, you could subtract two and still have a fraction. That's the impossible part."
 ],
 6:[
-"Zooming a photo doubles every length if you choose double size. The angles stay exactly the same. That's how a shape can grow without stretching.",
+"Zoom in on the triangle on your hoodie. The width doubles from four centimetres to eight. Double the height too, from three to six. Matching corners keep the same angles. Stretch just the width, and your triangle looks like someone sat on it.",
 "Don't trust your eyes alone. Divide each new side by its matching old side. A different answer anywhere means the picture has been distorted.",
 "Read both triangle names in order. First corner matches first corner, second matches second. Now follow the corners to find the matching sides.",
 "A triangle has a fixed angle budget of a hundred and eighty degrees. Match two angles and the third has no choice.",
@@ -117,7 +117,7 @@ export const coach={
 "Compare two known positions. Divide the change in value by the change in position. That gives the step for a single gap.",
 "Include the gap leading to the final value. Count the jumps carefully. There's no rule saying a jump has to be a whole number.",
 "Pair the first and last terms. Now move one place inwards on both sides. What one term gains, the other loses.",
-"Write the list again in reverse. Every column adds to the same total. You have two copies of the sum, so divide by two.",
+"Who pairs with the middle envelope? Photocopy the five prize amounts and line up the copy in reverse. Eight meets its twin! Eight plus eight makes sixteen, just like two plus fourteen. We've counted every prize twice, so divide the total by two.",
 "Our film club has two hundred rupees for ads. We spend ten on day one, then five more each day. Day five's bill? Thirty rupees. But we can't edit out the first four bills! Stack all five, and we've spent a hundred rupees."
 ],
 9:[

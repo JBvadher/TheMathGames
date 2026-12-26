@@ -388,6 +388,66 @@ async function counts(p){
  assert.match(await p.innerText('#answer p'),/7 × ₹3 = ₹33/)
 }
 
+async function copies(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#reverseLab'),slider=lab.locator('input[type=range]')
+ const labels=async()=>(await diagram.locator('text').allTextContents()).join(' ')
+ await scene('5/9/1')
+ const check=async n=>{
+  assert.equal(await slider.inputValue(),String(n))
+  const amounts=[2,5,8,11,14,17,20].slice(0,n)
+  const sum=amounts.reduce((a,b)=>a+b)
+  const reversed=await diagram.locator('.reverseTile text').evaluateAll(labels=>
+   labels.sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(el=>Number(el.textContent)))
+  assert.deepEqual(reversed,amounts.slice().reverse())
+  for(const text of [await labels(),await lab.locator('output[aria-live=polite]').innerText()]){
+   for(const value of [sum,2*sum])assert.ok(text.match(/\d+/g)?.includes(String(value)),text)
+  }
+  await verify()
+ }
+ await check(5)
+ await slider.press('ArrowLeft')
+ await check(4)
+ await lab.locator('[data-adjust="-1"]').tap()
+ await check(3)
+ await slider.fill('6')
+ await check(6)
+ await lab.locator('[data-adjust="1"]').tap()
+ await check(7)
+ await expand()
+ await slider.fill('5')
+ await check(5)
+ await scene('5/9/3')
+ assert.equal(await lab.locator('[aria-pressed=true]').count(),0)
+ const seats=3+7+11+15+19+23+27
+ let previous=await lab.locator('output').innerText()
+ for(const n of [119,seats,2*seats,seats]){
+  const msg=await choose('reverseLab','seats',n,n!==seats)
+  assert.notEqual(msg,previous)
+  for(const text of [msg,await labels()])assert.ok(text.includes(String(n)),text)
+  previous=msg
+ }
+ await p.locator('#answer summary').tap()
+ assert.ok((await p.innerText('#answer p')).includes(String(seats)))
+ await scene('6/1/1')
+ assert.equal(await p.locator('#zoomLab [aria-pressed=true]').getAttribute('data-height'),'6')
+ previous=await p.innerText('#zoomLab output')
+ for(const height of [3,6,3]){
+  const msg=await choose('zoomLab','height',height,height!==6)
+  const sun=await diagram.locator('circle').last().boundingBox()
+  assert.ok(Math.abs(sun.width/sun.height-6/height)<.02,'The sun should only flatten on a width-only stretch')
+  assert.notEqual(msg,previous)
+  for(const text of [msg,await labels()])assert.ok(text.includes(height+' cm'),text)
+  previous=msg
+ }
+ await expand()
+ await scene('6/1/3')
+ const [sketch,sail]=await diagram.locator('path[fill^="#63ebbf"]').evaluateAll(nodes=>nodes.map(n=>n.getBBox().width))
+ assert.equal(sail,4*sketch)
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/8 cm/)
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -525,6 +585,7 @@ try{
    await run(posters,'reduce')
    await run(contacts,'reduce')
    await run(counts,'reduce')
+   await run(copies,'reduce')
    await run(budget,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')

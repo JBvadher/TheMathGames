@@ -2,12 +2,12 @@
 // Worked examples and the independent check use different numbers.
 const triangles=[
  ['Zoom without stretching',
-  'A tiny triangular logo is 4 cm wide and 3 cm high. You double its width for a hoodie. How high should it be?',
-  'Zooming multiplies every length by the same number. The width goes from 4 to 8, so the zoom factor is 2.',
-  'Double the height too. The corners keep their angles. We call the two shapes similar.',
-  'Same shape, new size · 3 × 2 = 6 cm',
-  'A 5 cm by 2 cm logo becomes 15 cm wide. What height keeps its shape?',
-  'The width triples, so the height becomes 3 × 2 = 6 cm.'],
+  'Our hiking club wants a mountain logo on a hoodie. The right triangle is 4 cm wide and 3 cm tall. The printer sets the width to 8 cm. How tall should the logo be to keep its shape?',
+  'Match the square corners. The base grows from 4 cm to 8 cm, so the zoom factor is 8 ÷ 4 = 2. Double the height as well. Try keeping it at 3 cm and watch the mountain turn into a speed bump.',
+  'Follow the slope from the bottom left. The original climbs 3 cm for every 4 cm across. The bigger logo takes two of those same steps. Its slope stays the same, so the pointed corners keep their angles too.',
+  'Width factor = 8 ÷ 4 = 2\nHeight factor = 6 ÷ 3 = 2\n\nThe new height is 2 × 3 cm = 6 cm.\nThese triangles are similar. Matching angles are equal and every matching length uses the same scale factor.',
+  'A sailmaker enlarges a right triangle from a sketch. The base is 5 cm and the height is 2 cm. On the model boat, the base measures 20 cm. How tall should the sail be?',
+  'Match base to base. The scale factor is 20 ÷ 5 = 4.\nThe height also grows four times, from 2 cm to 4 × 2 cm = 8 cm.\nCheck the two ratios. 20 ÷ 5 and 8 ÷ 2 both give 4.'],
  ['Spot the stretched copy',
   'Someone resized a 4 by 3 right triangle to 8 by 5. The design team blames the printer. Fair?',
   'Compare matching sides. The width doubled. The height grew by a factor of only 5/3.',

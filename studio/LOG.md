@@ -161,3 +161,13 @@ R001 checked [CBSE Class X 2026–27 page 4](https://cbseacademic.nic.in/web_mat
 Local Chrome and WebKit passed 140 lessons, progress, reduced motion, keyboard controls and sound interruption tests at 320 px. All clips decoded. Additional checks covered all 251 budgets in shuffled order against a running sum, plus pause, replay, overview and screenshots at 320 and 1280 px. No new learner or physical device results.
 
 Next, let students see why the middle term in an odd-length AP gets a partner in a reversed copy and why that method counts every term twice. A useful voluntary check is to ask whether the first five days fit exactly into ₹100 and how much more the sixth day needs.
+
+## 26 December 2026 · a spare envelope and a stretched sun
+
+Part 5.9 used nearly identical lists for the example and reason. A student could read ₹80 and never see why half of it belonged to the copy. Animated tiles now carry each amount to its opposite column. Changing the count reveals when a middle term pairs with itself. The five green bars and their purple complements show why the total doubles. Pairing just the ends and keeping ₹8 once also gives ₹40. Cinema practice distinguishes counting seven jumps from counting two copies.
+
+In 6.1 the old example and practice both ended at 6 cm. Two new decisions help distinguish a remembered number from the method. Try a width-only stretch and watch the sun flatten, then find a model sail’s height from a different scale. The first sketch was drawn too large relative to the boat. The revised 5 cm and 20 cm bases now measure 80 and 320 diagram units.
+
+R001 checked [CBSE Class X 2026–27 pp. 4–5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf), [NCERT §5.4](https://ncert.nic.in/textbook/pdf/jemh105.pdf) and [§6.2](https://ncert.nic.in/textbook/pdf/jemh106.pdf). Three specialists checked independent solutions, wrote regression cases and auditioned two optional tips. Local Chrome and WebKit passed all 140 lessons at 320 px, progress and audio shutdown checks. All clips decoded. Extra checks covered 320 and 1280 px screenshots, animation positions, pause, replay, static overview, reduced motion and changing a wrong response to a correct one. No new student or physical phone results.
+
+For a voluntary check, ask why the middle amount appears twice in the drawing and once in the prize money. Then ask what a 3 cm by 4 cm logo would look like if only the width tripled. Next, test whether a flipped sticker helps match sides when labels change position.

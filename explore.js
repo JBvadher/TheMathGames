@@ -2,7 +2,8 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {posterBoard} from './algebraArt.js'
+import {logoScene} from './geometryArt.js'
+import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
 const wrap=x=>x<0?'('+signed(x)+')':String(x)
@@ -19,6 +20,15 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===5&&p===9&&s===1)return lab('reverse',`<label for="prizeCount">Envelopes <b>5</b></label>
+  <div><button data-adjust="-1" aria-label="One fewer envelope">−</button>
+  <input id="prizeCount" type="range" min="3" max="7" value="5">
+  <button data-adjust="1" aria-label="One more envelope">+</button></div>`)
+ if(c===5&&p===9&&s===3)return lab('reverse',`<p>How many seats altogether?</p>
+  <div>${[119,105,210].map(n=>`<button data-seats="${n}" aria-pressed="false">${n}</button>`).join('')}</div>`)
+ if(c===6&&p===1&&s===1)return lab('zoom',`<p>Keep the width at 8 cm</p>
+  <div><button data-height="3" aria-pressed="false">3 cm tall</button>
+  <button data-height="6" aria-pressed="true">6 cm tall</button></div>`)
  if(c===5&&p===10&&s>0)return budgetControls(s)
  if(c===4&&p===10&&(s===0||s===3))return pairControls(s)
  if(c===5&&p===3&&s>=2)return savingControls(s)
@@ -93,6 +103,8 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===5&&p===9&&(s===1||s===3))return bindExample(s,false)
+ if(c===6&&p===1&&s===1)return bindExample(s,true)
  if(c===5&&p===10&&s>0)return bindBudget(s)
  if(c===4&&p===10&&(s===0||s===3))return bindPairs(s)
  if(c===5&&p===3&&s>=2)return bindSavings(s)
@@ -155,4 +167,60 @@ export function activate(c,p,s){
   out.innerHTML=`<b>${unit} · Gold ₹${a} · Green ₹${b}</b>${a===b?'Both bills match at this point.':(a>b?'Gold':'Green')+' costs ₹'+Math.abs(a-b)+' more.'}`
  }
  input.oninput=scan.ontoggle=update
+}
+
+const lab=(name,controls)=>`<section class="exampleLab" id="${name}Lab">${controls}<output aria-live="polite"></output></section>`
+function bindExample(step,zoom){
+ const panel=document.querySelector('.exampleLab')
+ const slider=panel.querySelector('input')
+ const buttons=panel.querySelectorAll('button')
+ const copy=document.querySelector('.explain .copy'),original=copy.textContent
+ function update(n,initial=false){
+  let feedback
+  const changed=zoom&&!panel.querySelector('[data-height="'+n+'"][aria-pressed=true]')
+  if(slider){
+   const last=2+3*(n-1),pair=2+last,both=n*pair,mid=pair/2
+   const middle=n%2?'The middle ₹'+mid+' pairs with its copy.':'The middle two amounts swap places in the copy.'
+   feedback='Two lists give ₹'+both+'. One list gives ₹'+both/2+'.'
+   copy.textContent=n===5?original:'Reverse a copy of the '+n+' amounts. '+middle+' Read down the first column. ₹2 + ₹'+last+' makes ₹'+pair+'. Each time the top gains ₹3, the bottom loses ₹3. All '+n+' columns have the same total.'
+   panel.querySelector('b').textContent=n
+   for(const b of buttons)b.disabled=n===(b.dataset.adjust==='1'?+slider.max:+slider.min)
+  }else{
+   for(const b of buttons)b.setAttribute('aria-pressed',String(n===Number(zoom?b.dataset.height:b.dataset.seats)))
+   panel.classList.toggle('retry',zoom?n!==6:n!==105)
+   if(zoom){
+    feedback=n===6?'6 cm tall. Both lengths double. The sun stays round.':'3 cm tall. Only the width doubles. Look how flat the sun gets.'
+    copy.textContent=n===6?original:'The original and the print both climb 3 cm. Now the climb takes 8 cm across instead of 4 cm. That makes the slope flatter. Try doubling the height to keep the same steepness.'
+   }else{
+    feedback=n===119?'119 uses seven jumps. Row 1 starts with 3 seats. How many gaps take you to row 7?':
+     n===210?'210 counts two cinemas. Each row appears twice. How many seats are in one copy?':
+     '105 seats! Six jumps take us to 27. Seven pairs of 30 give 210, and half of that is 105.'
+   }
+  }
+  const svg=document.querySelector('#picture svg')
+  if(!initial){
+   svg.innerHTML=zoom?logoScene(step,n):prizeScene(step,n)
+   // Keep the width fixed while changing the height. A paused or
+   // reduced-motion diagram always shows the final measurements.
+   const moving=changed&&!svg.closest('.frozen')&&svg.getAnimations({subtree:true}).length
+   for(const a of svg.getAnimations({subtree:true}))a.finish()
+   if(moving){
+    const print=svg.querySelector('.peakZoom,.peakStretch')
+    print.classList.add(n===6?'restorePeak':'flattenPeak')
+   }
+  }
+  svg.setAttribute('aria-label',copy.textContent+' '+feedback)
+  panel.querySelector('output').textContent=feedback
+ }
+ if(slider){
+  slider.oninput=()=>update(+slider.value)
+  for(const b of buttons)b.onclick=()=>{
+   slider.value=+slider.value+Number(b.dataset.adjust)
+   update(+slider.value)
+  }
+  update(+slider.value,true)
+ }else{
+  for(const b of buttons)b.onclick=()=>update(Number(zoom?b.dataset.height:b.dataset.seats))
+  if(zoom)update(6,true)
+ }
 }

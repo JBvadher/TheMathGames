@@ -20,6 +20,7 @@ function arc([x,y],r,a,b,c=gold){
  return path(`M${coord(a)}A${r} ${r} 0 0 1 ${coord(b)}`,c,4,'none',draw)
 }
 function triangles(p,s){
+ if(p===1)return logoScene(s)
  if(p<=6){
   const flip=p===3
   function shape(second){
@@ -39,8 +40,7 @@ function triangles(p,s){
     out+=arc(A,31,330,360)+label(A,45,-18,'30°',gold,21)+arc(C,26,90,150,rose)+label(C,-27,39,'60°',rose,21)
     if(s)out+=label(B,-37,-9,'90°',white,21)
    }else{
-    const hidden=p===1&&second&&s<2
-    out+=label(lerp(A,B),0,33,width,c)+label(lerp(B,C),30,9,hidden?'?':h,c)
+    out+=label(lerp(A,B),0,33,width,c)+label(lerp(B,C),30,9,h,c)
     if(p===5){out+=label(lerp(A,C),-16,-13,k*5,c);if(s)out+=line(A,C,gold,5,draw)}
     if(p===6&&s)out+=group(arc(B,39,180,270,gold)+label(B,-41,-19,'90°',gold,22))
     if(s&&p<=2)out+=line(A,B,gold,5,draw)
@@ -48,7 +48,7 @@ function triangles(p,s){
    }
    return out
   }
-  const caption=['','4 × 2 = 8   ·   3 × 2 = 6','8/4 ≠ 5/3','A ↔ P     B ↔ Q     C ↔ R','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
+  const caption=['','','8/4 ≠ 5/3','A ↔ P     B ↔ Q     C ↔ R','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
   return shape(false)+group(shape(true),'pop')+(s===2?banner(caption[p]):'')
  }
  if(p<=9){
@@ -323,4 +323,63 @@ function circles(p,s){
  if(p===9)out+=arc(O,53,300,420,mint)+label(O,92,8,'120°',mint)+arc(P,42,150,210,gold)+label(P,-67,8,s===2?'60°':'?',gold)
  if(s===2)out+=banner(p===7?'△OAP ≅ △OBP    ·    PA = PB':p===8?'x + 2 = 2x − 1    ·    x = 3':'180° − 120° = 60°')
  return out
+}
+
+// 6.1. The peak sits over the square corner. Scale the whole print
+// around that corner so even the sun changes shape on a bad resize.
+function peak(x,y,scale=1,height=scale){
+ return `<g transform="translate(${x} ${y}) scale(${scale} ${height})">
+  <path d="M0 0H-160L0 -120Z" fill="#6be8cb"/>
+  <circle cx="-25" cy="-75" r="13" fill="#fcbd57"/>
+  <path d="M-160 0L-87 -55L-37 0Z" fill="#28847d"/>
+  <path d="M-119 -24L-87 -55L-67 -31L-81 -37L-92 -29L-97 -36Z" fill="#e9fffa"/>
+  <path d="M-100 0L-46 -53L0 -8V0Z" fill="#235174"/>
+  <path d="M-67 -32L-46 -53L-27 -34L-43 -38L-53 -32L-55 -39Z" fill="#e9fffa"/>
+  <path d="M0 0H-160L0 -120Z" fill="none" stroke="${mint}" stroke-width="3" stroke-linejoin="round"/>
+ </g>`
+}
+function hoodie(){
+ return `<g transform="translate(42 15)" stroke-linejoin="round">
+  <path fill="#575b9e" stroke="#bcb5ff" stroke-width="4" d="M78 75Q48 5 138 4Q224 5 198 75L246 99L296 244L247 263L217 183V314H59V183L29 263L-20 244L30 99Z"/>
+  <path fill="#33345a" d="M78 75Q138 -5 198 75L138 111Z"/>
+  <path fill="#7375bc" d="M59 314V141L30 99L78 75L138 111L198 75L246 99L217 141V314Z"/>
+  <path fill="#51538d" d="M76 290L92 255H184L200 290Z"/>
+  <path stroke="#d6daff" stroke-width="4" fill="none" d="M106 94V142M169 94V142M60 297H216M-13 228L33 246M242 246L290 228"/>
+  ${group(peak(194,234,.7),'pop',.35)}
+ </g>`+txt(475,55,'Original logo',white,30)+peak(535,215)+right([535,215])+
+ txt(455,252,'4 cm',mint,30)+txt(588,166,'3 cm',mint,27)+group(txt(475,318,'8 cm × ?',gold,36))
+}
+function resizeLogo(h){
+ const fit=h===6
+ return txt(137,44,'Original',white,29)+txt(422,44,fit?'Zoom × 2':'Width × 2 only',fit?mint:gold,29)+
+  peak(190,258,.8)+right([190,258])+
+  txt(126,300,'4 cm',white,29)+txt(59,188,'3 cm',white,27)+
+  `<g transform="translate(518 258)"><g class="${fit?'peakZoom':'peakStretch'}">${peak(0,0,1.6,h/3*.8)}</g></g>`+
+  right([518,258])+
+  path('M262 258L518 66',gold,4,'none','stroke-dasharray="8 9"')+
+  group(txt(390,300,'8 cm',white,29)+txt(575,268-h*16,h+' cm',fit?mint:gold,28),'rise',1.28)+
+  group(txt(320,344,fit?'Same slope · round sun':'Flatter slope · oval sun',fit?mint:gold,27),'rise',1.65)
+}
+function steps(){
+ return txt(320,38,'Two identical climbs',white,31)+
+  poly([[136,284],[424,284],[424,68]],violet)+right([424,284])+
+  seq(2,i=>{
+   const x=136+144*i,y=284-108*i
+   return group(path(`M${x} ${y}h144v-108Z`,mint,4,mint+'19')+
+    right([x+144,y])+txt(x+72,y+34,'4 cm',mint,28)+txt(x+198,y-30,'3 cm',gold,28),'rise',.5+i*1.2)
+  })+
+  seq(2,i=>path(`M${136+144*i} ${284-108*i}l144 -108`,gold,6,'none',draw+` style="--delay:${.8+i*1.2}s"`))
+}
+function sail(){
+ return txt(133,49,'Sketch',white,29)+txt(425,49,'Model sail',white,29)+
+  poly([[63,207],[143,207],[143,175]],mint)+right([143,207],-1,-1,9)+
+  txt(104,245,'5 cm',mint,28)+txt(148,152,'2 cm',mint,28)+
+  path('M170 273H592L553 309H216Z',violet,4,'#554988')+
+  path('M501 273V86',muted,7)+
+  group(poly([[181,237],[501,237],[501,109]],mint,'55')+right([501,237]),'pop',.4)+
+  txt(341,267,'20 cm',white,28)+txt(559,181,'? cm',gold,28)+
+  path('M209 328q30 -16 60 0t60 0t60 0t60 0t60 0t60 0t60 0',mint,4,'none',draw)
+}
+export function logoScene(step,height=6){
+ return [hoodie,resizeLogo,steps,sail][step](height)
 }

@@ -406,8 +406,69 @@ function progression(p,s){
    const x=85+94*i,y=71+44*i,c=[G,V,M][i]
    return path(`M${x} 193V${y}H${640-x}V193`,c,3,.17*i)+group(rect(296,y-17,48,34,c,8)+text(320,y+8,'7',N,23),.15*i+.2)
   }):'')+note(['What is the total?','1 + 6 = 2 + 5 = 3 + 4','3 × 7 = 21'][s])
- if(p===9)return title('Prize envelopes · rupees')+list(136,91,[2,5,8,11,14],G,83)+
-  (s?text(63,164,'+',D)+list(136,155,[14,11,8,5,2],V,83)+line(88,197,552,197,D,2)+list(136,239,[16,16,16,16,16],M,83):'')+
-  note(['Who pairs with 8?','Five equal pairs · 5 × 16 = 80','Two copies · 80 ÷ 2 = 40'][s])
+ if(p===9)return prizeScene(s)
  return budgetScene(s)
+}
+
+// 5.9. Each purple amount travels from its original to the opposite column.
+const prize=i=>2+3*i
+function envelopes(){
+ return text(320,39,'Five prizes · two pairs',W,31)+
+  rep(2,i=>{
+   const x=88+i*116,y=81+53*i,c=i?V:M
+   return path(`M${x} 165V${y}H${640-x}V165`,c,4,i*.5)+
+    group(rect(274,y-21,92,43,c,10)+text(320,y+10,'₹16',N,30),.65+i*.5)
+  })+
+  rep(5,i=>{
+   const x=88+i*116,c=[M,V,G,V,M][i]
+   return rect(x-50,181,100,86,c,8)+
+    path(`M${x-49} 184l49 27 49 -27`,N,3,0,'none',false)+
+    text(x,249,'₹'+prize(i),N,31)
+  })+group(text(320,327,'₹8 + ?  =  ₹16',G,37),1.65)
+}
+
+function reversed(n){
+ const gap=Math.min(108,530/n),total=prize(0)+prize(n-1),both=n*total
+ const at=i=>320+(i-(n-1)/2)*gap
+ const last=(n-1)*.68+1.16
+ return text(320,36,'Prizes + reversed copy  (₹)',W,29)+
+  rep(n,i=>{
+   const x=at(i),middle=i===(n-1)/2
+   return (middle?rect(x-gap/2+2,49,gap-4,232,'#493c32',12,G):'')+
+    pill(x,82,prize(i),M,gap-14,31)+
+    group(text(x,136,'+',middle?G:D,28),last)+
+    group(pill(x,248,total,middle?G:W,gap-14,30),last+.2)
+  })+
+  rep(n,i=>{
+   const j=n-1-i,x=at(j)
+   return `<g class="reverseTile" style="--offset:${at(i)-x}px;--delay:${i*.68}s">${pill(x,178,prize(i),V,gap-14,31)}</g>`
+  })+
+  line(42,213,598,213,D,3,last)+group(text(320,331,n+' × '+total+' = '+both+'  →  '+both+' ÷ 2 = '+both/2,G,30),last+.65)
+}
+
+function stacks(){
+ return text(166,39,'Prizes · ₹40',M,30)+text(463,39,'Copy · ₹40',V,30)+
+  rep(5,i=>{
+   const x=76+104*i,v=prize(i),h=v*10
+   return rect(x,77,72,160,B,5)+rect(x,237-h,72,h,M,3)+
+    group(rect(x,77,72,160-h-1,V,3),.4+i*.34,'prizeCap')+
+    group(text(x+36,273,'16',W,30),.95+i*.34)
+  })+group(text(320,330,'5 × ₹16 = ₹80',G,36),2.55)
+}
+
+function cinema(guess){
+ const hint=guess===119?'119? Count the gaps again.':guess===210?'210 seats in two copies':guess===105?'105 seats in one cinema':'7 rows · 4 more seats each time'
+ return text(46,34,'Row',D,25)+text(320,34,'Cinema',W,29)+text(586,34,'Seats',W,25)+
+  rep(7,i=>{
+   const count=3+i*4,y=55+i*34
+   return group(text(46,y+21,i+1,D,25)+
+    rep(count,j=>rect(320-count*8+16*j,y,13,21,i&&(j<2||j>=count-2)?G:M,4))+
+    text(591,y+21,i>1&&!guess?'?':count,W,27),i*.32)
+  })+text(320,336,hint,guess&&guess!==105?G:M,28)
+}
+export function prizeScene(step,value){
+ if(step===0)return envelopes()
+ if(step===1)return reversed(value??5)
+ if(step===2)return stacks()
+ return cinema(value)
 }
