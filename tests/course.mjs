@@ -562,6 +562,67 @@ async function shadows(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
+async function maps(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#mapLab'),selected=lab.locator('[aria-pressed=true]')
+ const feedback=lab.locator('output[aria-live=polite]')
+ const pair=key=>'('+key[0]+', '+key[1]+')'
+ const check=async(attr,key,point)=>{
+  assert.equal(await selected.getAttribute('data-'+attr),key)
+  for(const text of [await feedback.innerText(),await diagram.textContent()])assert.ok(text.includes(point),text)
+  if(attr==='ratio'){
+   const f={1:1/3,2:1/2,3:2/3}[key]
+   const [x,y]=await diagram.locator('.mapPin').evaluate(g=>{
+    const {e,f}=g.transform.baseVal.getItem(0).matrix
+    return [e,f]
+   })
+   assert.equal(x,80+480*f)
+   assert.equal(y,276-240*f)
+   assert.ok((await p.innerText('.coachHeading')).includes('1 : 2'))
+  }else if(await diagram.locator('.mapPin').count()){
+   const pin=await diagram.locator('.mapPin').evaluate(g=>{
+    const {e,f}=g.transform.baseVal.getItem(0).matrix
+    return [(e-55)/60,(301-f)/60]
+   })
+   assert.deepEqual(pin,[...key].map(Number))
+  }
+  await verify()
+ }
+ for(const [part,attr,examples,answers] of [
+  [1,'pin',[['32','(3, 2)'],['23','(2, 3)']],['32','34','43']],
+  [8,'ratio',[['1','(−1, −1)'],['2','(0, −0.5)'],['3','(1, 0)']],['02','23','44']]
+ ]){
+  const example='7/'+part+'/1',practice='7/'+part+'/3'
+  await scene(example)
+  await check(attr,...examples[0])
+  for(const [key,point] of examples.slice(1)){
+   await lab.locator('[data-'+attr+'="'+key+'"]').press('Enter')
+   await check(attr,key,point)
+   assert.ok(!await lab.evaluate(el=>el.classList.contains('retry')))
+  }
+  await expand()
+  await scene(practice)
+  assert.equal(await selected.count(),0)
+  const initial=await feedback.innerText(),[first,second,correct]=answers
+  let previous=initial
+  for(const key of [first,correct,second,correct]){
+   const msg=await choose('mapLab','answer',key,key!==correct)
+   assert.notEqual(msg,previous)
+   await check('answer',key,pair(key))
+   previous=msg
+  }
+  await expand()
+  await p.locator('#answer summary').tap()
+  assert.ok((await p.innerText('#answer p')).includes(pair(correct)))
+  await scene(example)
+  await check(attr,...examples[0])
+  await scene(practice)
+  assert.equal(await selected.count(),0)
+  assert.equal(await feedback.innerText(),initial)
+  assert.equal(await p.locator('#answer').getAttribute('open'),null)
+ }
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -703,6 +764,7 @@ try{
    await run(budget,'reduce')
    await run(stickers,'reduce')
    await run(shadows,'reduce')
+   await run(maps,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

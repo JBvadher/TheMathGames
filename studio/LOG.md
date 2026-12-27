@@ -191,3 +191,13 @@ The new flagpole question reverses the unknown. The morning stick reading gives 
 R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §6.4](https://ncert.nic.in/textbook/pdf/jemh106.pdf). Three specialists checked the arithmetic, added tests and auditioned the optional clip. Screenshots caught an empty sun icon. Corrected the radius and added a check. Local Chrome and WebKit passed 140 lessons, progress, reduced motion and audio release at 320 px. All clips decoded. Separate checks covered 320 and 1280 px screenshots, pause, replay, bookmark reload and parallel rays during motion. No new physical phone or learner results.
 
 A voluntary check could ask why the tower stays the same height when both shadows shorten. Try a 3 m post and a 2 m stick at the same time. Next, compare two map pins whose coordinates have been swapped and see how the learner chooses which direction to move first.
+
+## 27 December 2026 · same numbers, different lunch
+
+Part 7.1 used to show only the horizontal move before revealing the answer. The school fair now lets learners swap the pin coordinates and see the dosa stall change to a drum stage. Two animated walks reach the same stall by turning in different orders. The ice cream cart challenge starts at a photo booth away from the origin, so the learner has to distinguish a move from a position. Feedback shows the actual move for each pin.
+
+Part 7.8 previously suggested that starting from B would reverse the ratio. Starting there works if the runner uses PB’s share. The trail now shows the original split, the halfway point and the reversed split. The spoken tip is labelled for the original 1 to 2 example. A zip line camera gives a new 3 to 1 problem with a negative starting coordinate.
+
+R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §§7.1–7.3](https://ncert.nic.in/textbook/pdf/jemh107.pdf). Three specialists contributed independent answers, regression cases and two auditioned tips. Chrome and WebKit passed 140 lessons, progress, reduced motion and audio release at 320 px. All clips decoded. Extra checks included 320 and 1280 px screenshots, pause and replay, static overview, corrected guesses, and measured positions at the start, turn and end of the walks. No new student or physical device results.
+
+For a voluntary check, ask why walking up first can still lead to lunch and how far to walk from B for a 3 to 1 split. Next, make the fractional stop in 7.9 easier to see and test the weights from both directions.

@@ -380,3 +380,15 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes moveSun{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
 @keyframes stretchShadow{from{transform:scaleX(var(--ratio))}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .mapWalk{animation:mapWalk 2.7s ease-in-out both}
+ html:not(.still) .diagram .trailStop{animation:trailStop 1.1s ease-in-out both}
+ html:not(.still) .diagram .trailFill{animation:trailFill 1.1s ease-in-out both}
+}
+@keyframes mapWalk{
+ 0%{transform:translate(0,0)}
+ 50%{transform:translate(var(--bend-x),var(--bend-y))}
+ 100%{transform:translate(var(--dx),var(--dy))}
+}
+@keyframes trailStop{from{transform:translate(var(--move-x),var(--move-y))}to{transform:none}}
+@keyframes trailFill{from{transform:scale(var(--factor))}to{transform:none}}

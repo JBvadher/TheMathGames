@@ -61,14 +61,14 @@ export const coach={
 "Try scaling the first equation to match the second. If the left sides agree but the totals disagree, no pair can fit both."
 ],
 7:[
-"Coordinates are directions from the origin. The first number tells you the horizontal position. The second gives the vertical position. Swapping the two numbers can land you at a different address.",
+"Start at the school fair gate. That's our origin. The first number, x, tells you how far across. The second, y, tells you how far up. Go three squares right and two up for the dosa stall. Two right and three up? That's the drum stage. Much louder. Much less chutney.",
 "A minus sign tells you which way to go. From zero, go left for a negative first coordinate and down for a negative second coordinate.",
 "Change is the finish minus the start. Keep the signs on the starting coordinates. Subtracting a negative moves you in the positive direction.",
 "The roads make two sides of a right triangle. A drone can fly across the diagonal. Square both road lengths before adding them.",
 "Draw a horizontal step and a vertical step. Squaring the changes removes the direction, so the distance works whichever way you travel.",
 "An exact square root is already an answer. Look for a perfect square hiding inside before you reach for a calculator.",
 "Find the halfway point in each direction separately. Average the horizontal coordinates, then the vertical ones.",
-"Count the total number of shares in the trip. Move the first group of shares from the starting point towards the finish.",
+"The water stop is at P. One part before it, two after it. That's three equal parts altogether. From point A, walk one part towards B. Starting at B? Walk two parts back. Stop after just one and you'll still be thirsty!",
 "A point closer to the start should give more weight to the start. Check that the weights add up to one whole trip.",
 "A midpoint makes two equal steps. Work out how you got from the start to the middle. Repeat that exact step to find the finish."
 ],

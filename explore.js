@@ -1,3 +1,4 @@
+import {mapControls,bindMap} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
@@ -20,6 +21,7 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===7&&(p===1||p===8)&&(s===1||s===3))return mapControls(p,s)
  if(c===6&&p===10&&(s===1||s===3))return shadowControls(s)
  if(c===6&&p===3&&s>0)return stickerControls(s)
  if(c===5&&p===9&&s===1)return lab('reverse',`<label for="prizeCount">Envelopes <b>5</b></label>
@@ -105,6 +107,7 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===7&&(p===1||p===8)&&(s===1||s===3))return bindMap(p,s)
  if(c===6&&p===10&&(s===1||s===3))return bindShadow(s)
  if(c===6&&p===3&&s>0)return bindSticker(s)
  if(c===5&&p===9&&(s===1||s===3))return bindExample(s,false)
