@@ -3,7 +3,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -325,6 +325,10 @@ function bindShadow(step){
 }
 
 const views={
+ '8/4/1':['slope','run','Keep the rise at 3 m. Change the run.',[['4','4 m'],['2','2 m'],['0','0 m']],slopeScene],
+ '8/4/3':['slope','guess','Tangent of the flight angle?',[['3/5','3/5'],['3/4','3/4'],['4/3','4/3']],slopeScene],
+ '9/1/1':['moon','vertical','Dial reading from straight up',[['60','60°'],['45','45°'],['30','30°']],moonScene],
+ '9/1/3':['moon','guess','Which dial setting hits the ball?',[['60','60°'],['30','30°'],['90','90°']],moonScene],
  '8/2/1':['ratio','size','What if we change the cable?',[['base','Start'],['double','Double'],['low','Flatter']],sineScene],
  '8/2/3':['ratio','guess','How much height does the lift gain?',[['5','5 m'],['10','10 m'],['24','24 m']],sineScene],
  '8/3/1':['ratio','rise','Tip height above the pivot',[['3','3 m'],['4','4 m'],['0','Level']],cosineScene],
@@ -344,7 +348,7 @@ function bindView([name,attr,,,scene],step){
  const copy=document.querySelector('.explain .copy'),original=copy.textContent
  function select(button,initial=false){
   const previous=panel.querySelector('[aria-pressed=true]')?.dataset[attr]
-  const {graphic,feedback,detail,ok}=scene(step,button.dataset[attr],previous)
+  const {graphic,feedback,detail,ok,animateChoice}=scene(step,button.dataset[attr],previous)
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   panel.classList.toggle('retry',step===3&&!ok)
   panel.querySelector('output').textContent=feedback
@@ -353,7 +357,7 @@ function bindView([name,attr,,,scene],step){
   svg.setAttribute('aria-label',copy.textContent+' '+feedback)
   if(initial)return
   svg.innerHTML=graphic
-  if(step===3||svg.closest('.frozen')){
+  if((step===3&&!animateChoice)||svg.closest('.frozen')){
    for(const a of svg.getAnimations({subtree:true}))a.finish()
   }
  }

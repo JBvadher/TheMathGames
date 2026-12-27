@@ -427,3 +427,15 @@ dialog[data-kind=all] .diagram *{animation:none!important}
  42%,58%{transform:translate(-204px,85px)}
  100%{transform:none}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .slidingFoot{transform-origin:326px 77px;animation:slideFoot 1s ease-in-out both}
+ html:not(.still) .diagram .droneClimb{animation:surveyClimb 2.7s ease-in-out .25s both}
+ html:not(.still) .diagram .angleFade{animation:angleFade .45s ease-out var(--delay) both}
+ html:not(.still) .diagram .spotTurn{transform-origin:82px 276px;animation:readDial .85s ease-in-out both}
+ html:not(.still) .diagram .dialTurn{transform-origin:100px 271px;animation:readDial 1.1s ease-in-out both}
+}
+@keyframes slideFoot{from{transform:skewX(var(--skew))}to{transform:skewX(0deg)}}
+@keyframes surveyClimb{from{transform:translate(-288px,216px)}to{transform:none}}
+@keyframes readDial{from{transform:rotate(var(--start))}to{transform:rotate(0deg)}}
+@keyframes angleFade{from{opacity:0}to{opacity:1}}

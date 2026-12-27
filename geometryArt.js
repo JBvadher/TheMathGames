@@ -119,6 +119,7 @@ function trig(p,s){
  if(p===1)return rampScene(s).graphic
  if(p===2)return sineScene(s).graphic
  if(p===3)return cosineScene(s).graphic
+ if(p===4)return slopeScene(s).graphic
  const A=[52,267],B=[332,57],C=[332,267]
  const panel=(y,text,c=white,size=25)=>txt(510,y,text,c,size)
  if(p===7){
@@ -149,31 +150,29 @@ function trig(p,s){
  }
  const top=p===5&&s
  const rise=top?mint:violet,run=top?violet:mint
- const scale=p===4&&s===2?2:1
  const marks=()=>line(A,C,run,5)+line(B,C,rise,5)+line(A,B,gold,5)+right(C)+
   label(A,-15,27,'A')+label(B,0,-16,'B')+
-  label(lerp(A,B),-20,-12,5*scale,gold)+label(lerp(A,C),0,35,4*scale,run)+label(lerp(B,C),27,9,3*scale,rise)
+  label(lerp(A,B),-20,-12,5,gold)+label(lerp(A,C),0,35,4,run)+label(lerp(B,C),27,9,3,rise)
  const info=[
   [],[],
   [],[],
-  ['Which slope?','Rise · 3','Run · 4','tan A = 3/4'],
+  [],
   ['Stand at A','Top angle B','Opposite · 4','Adjacent · 3'],
   ['Flip each pair','cosec A = 5/3','sec A = 5/4','cot A = 4/3'],
   [],[],[],['3² + 4² = 5²','9/25 + 16/25','= 25/25','= 1']
  ][p]
  let out=poly([A,C,B],muted)+marks()+(top?arc(B,50,90,143.13):arc(A,54,323.13,360))
  if(s===0)return out+panel(171,info[0],white,23)
- const highlights={4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
+ const highlights={5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
  out+=group(panel(103,info[1],highlights[0],23)+panel(156,info[2],highlights[1],23))
  if(s===2)out+=group(panel(218,info[3],highlights[2],23))
- if(p===4&&s===2)out+=poly([A,lerp(A,C),lerp(A,B)],white)+txt(168,221,'3')+txt(125,255,'4')+panel(274,'6/8 = 3/4',gold)
  if(p===5&&s===2)out+=banner('sin A = cos B = 3/5')
  if(p===10&&s===2)out+=banner('sin² A + cos² A = 1')
- if(s===2&&[2,3].includes(p))out+=line(p===2?B:A,C,p===2?violet:mint,8,draw)
  return out
 }
 
 function applications(p,s){
+ if(p===1)return moonScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -187,7 +186,7 @@ function applications(p,s){
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
  if(p<=6){
   const a=[30,45,45,30,60,30][p-1],w=[333,207,190,350,124,333][p-1],h=w*Math.tan(a*degree)
-  const x=300-w/2,o=p===1?42:p===3?28.5:p===6?51:0
+  const x=300-w/2,o=p===3?28.5:p===6?51:0
   const A=[x,H-o],T=[x+w,H-o-h],B=[T[0],H],E=[T[0],A[1]]
   let out=sky
   if(p===4){
@@ -197,12 +196,10 @@ function applications(p,s){
     line([T[0],T[1]-26],[T[0],T[1]+30],white,2)+line([T[0]-22,T[1]],[T[0]+22,T[1]],white,2)+
     path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)
   }else out+=wall(T,B)
-  if(p===1||p===3)out+=line(A,[x-13,H],muted,3)+line(A,[x+13,H],muted,3)
-  if(p===1)out+=line(A,[x,34],violet,3)+arc(A,47,270,330,violet)+label(A,34,-64,'60°',violet)
+  if(p===3)out+=line(A,[x-13,H],muted,3)+line(A,[x+13,H],muted,3)
   out+=line(A,T,gold,4,draw)+(p!==4&&p!==6?camera(A,-a):dot(A,mint))
-  if(s||p!==1)out+=line(A,E,mint,3,o?dash:'')+line(T,E,violet,3,p===6?dash:'')+right(E)+
-   arc(A,46,-a,0)+label(A,a===60?54:66,a===60?-21:-11,p===1&&s<2?'?':a+'°',gold,22)
-  if(p===1)return out+(s===2?banner('90° − 60° = 30°'):'')
+  out+=line(A,E,mint,3,o?dash:'')+line(T,E,violet,3,p===6?dash:'')+right(E)+
+   arc(A,46,-a,0)+label(A,a===60?54:66,a===60?-21:-11,a+'°',gold,22)
   const run=['','12 m','10 m','9 m','x',''][p-1]
   const rise=['','h','h','h','12 m','h'][p-1]
   if(run)out+=label(lerp(A,E),0,o?23:29,run,mint,22)
@@ -763,4 +760,152 @@ export function cosineScene(step,key,previous){
  if(step===1)return liftBarrier(Number(key??3),Number(previous??0))
  if(step===2)return {graphic:barrierParts()}
  return craneBoom(key)
+}
+
+// 8.4. The top of each plank rests on the same shelf.
+function shelfCat(){
+ const a=[64,285],b=[336,81],c=[336,285]
+ const cat=`<g transform="translate(451 68)">
+  ${path('M22 -3Q62 0 54 29T74 52',gold,11)}
+  ${path('M-21 2Q-32 -33 1 -33T33 2Z',gold,4,'#ef9754')}
+  ${path('M-48 -33L-49 -56L-33 -46Q-22 -50 -13 -46L1 -57L0 -31Q0 -14 -23 -14T-48 -33Z',gold,3,gold)}
+  ${path('M-41 -33q5 6 10 0M-20 -33q5 6 10 0',night,3)+dot([-25,-26],night,2.6)}
+  ${line([-22,-1],[-15,-1],white,9)+line([-5,-1],[1,-1],white,9)}
+ </g>`
+ const prints=seq(7,i=>{
+  const [x,y]=lerp(a,b,(i+1)/8)
+  return group(`<g transform="translate(${x} ${y}) rotate(53.13)">${dot([0,4],night,6)+seq(3,j=>dot([7*j-7,j===1?-7:-4],night,3))}</g>`,'rise',.15+i*.29)
+ })
+ return line([22,285],[607,285],muted,4)+line([336,81],[575,81],'#a67e63',15)+
+  line([548,92],[572,129],'#a67e63',8)+cat+line(b,c,violet,5,dash)+right(c)+
+  line(a,c,mint,6)+line(a,b,gold,25)+prints+arc(a,67,360-rampAngle,360)+
+  txt(34,273,'A',gold,30)+txt(130,164,'5 m along',gold,30)+txt(456,204,'3 m up',violet,32)+
+  txt(201,333,'4 m across',mint,32)
+}
+function plank(run,old){
+ const a=[326-64*run,269],b=[326,77],c=[326,269]
+ const turn=Math.atan((run-old)/3),ratio=run?'3/'+run:'undefined'
+ const moving=`<line data-plank="" x1="${a[0]}" y1="269" x2="326" y2="77" stroke="${gold}" stroke-width="9" stroke-linecap="round"
+  class="slidingFoot" style="--skew:${turn}rad"/>`
+ const marks=run?line(a,c,mint,6)+right(c)+arc(a,53,360-Math.atan2(3,run)/degree,360)+
+  label(lerp(a,c),0,42,run+' m',mint,32)+label(a,-27,10,'A',gold,32):
+  arc(c,48,270,360,gold)+txt(222,175,'A = 90°',gold,34)+txt(274,319,'0 m across',mint,30)
+ const graphic=line([32,269],[391,269],muted,3)+line(b,c,violet,6)+line(b,[386,77],muted,10)+
+  label(lerp(b,c),42,9,'3 m',violet,30)+moving+group(marks,'rise',.93)+
+  txt(510,73,'tan A',white,35)+txt(510,136,'Rise',violet,30)+line([447,150],[573,150],white,3)+
+  txt(510,189,'Run',mint,30)+group(txt(510,275,ratio,gold,run?44:30),'rise',1.15)
+ const detail=run?'A shorter plank reaches the same shelf in only 2 m across. Now the cat climbs 3 ÷ 2 = 1.5 m per metre across. Tangent can be greater than one.':
+  'The plank stands straight up. There’s no distance across. What number times 0 could give 3? None. That’s why 3 ÷ 0 and tan 90° are undefined.'
+ return {graphic,detail,feedback:run?ratio+' · '+3/run+' m up per metre across':'tan 90° is undefined · zero run'}
+}
+function twoPlanks(){
+ const a=[40,275],c=[352,275],b=[352,41],mid=lerp(a,b)
+ const step=([x,y],delay)=>group(line([x,y],[x+156,y],mint,6)+line([x+156,y],[x+156,y-117],violet,6)+
+  right([x+156,y])+txt(x+78,y+36,'4 m',mint,28)+txt(x+194,y-47,'3 m',violet,28),'rise',delay)
+ return line(a,c,muted,3,dash)+line(c,b,muted,3,dash)+line(a,b,gold,6)+
+  step(a,.1)+step(mid,1.05)+dot(mid,white,8)+
+  txt(105,173,'5 m',gold,28)+txt(247,74,'5 m',gold,28)+
+  txt(520,74,'Tangent',white,31)+txt(520,129,'3/4 = 6/8',mint,31)+
+  group(txt(520,225,'Sine',white,31)+txt(520,279,'3/5 = 6/10',gold,30),'rise',1.48)
+}
+function droneSlope(guess){
+ const a=[51,274],b=[339,58],c=[339,274],ok=guess==='3/4',color=ok?mint:rose
+ const prop=x=>line([0,0],[x,0],white,5)+line([x,0],[x,-16],violet,7)+line([x-13,-17],[x+13,-17],mint,4)
+ const drone=`<g transform="translate(339 58)"><g class="droneClimb">${prop(31)+prop(-31)}
+  ${path('M-21 -8H21L15 7H-15Z',white,2,violet)+ring([0,5],8,white,night)}
+ </g></g>`
+ const hint={'3/5':'9 ÷ 15 uses the flight path. That gives sine. Find the run with Pythagoras.',
+  '3/4':'Yes! With 9 m up and 12 m across, 9/12 simplifies to 3/4.',
+  '4/3':'12 ÷ 9 puts the run first. For tangent, put the 9 m rise on top.'}
+ const fraction={'3/5':'9/15','3/4':'9/12','4/3':'12/9'}
+ const graphic=line(a,b,gold,5)+line(b,c,violet,5)+line(a,c,mint,5)+right(c)+
+  arc(a,62,360-rampAngle,360)+label(a,-9,42,'A',gold,29)+
+  txt(124,126,'15 m',gold,32)+txt(380,180,'9 m',violet,30)+
+  txt(200,322,guess&&guess!=='3/5'?'12 m':'Run = ?',mint,31)+drone+
+  (guess?txt(515,85,'Your pick',white,28)+txt(515,156,guess,color,39)+txt(515,224,'= '+fraction[guess],color,32):
+   txt(514,173,'tan A = ?',white,32))
+ return {graphic,ok,feedback:guess?guess+' · '+hint[guess]:''}
+}
+export function slopeScene(step,key,previous){
+ if(step===0)return {graphic:shelfCat()}
+ if(step===1)return plank(Number(key??4),Number(previous??4))
+ if(step===2)return {graphic:twoPlanks()}
+ return droneSlope(key)
+}
+
+// 9.1. The same direction gets two readings, depending on the zero line.
+const aim=([x,y],r,up)=>[x+r*Math.cos(up*degree),y-r*Math.sin(up*degree)]
+const moonAt=([x,y],r)=>ring([x,y],r,gold,'#fff1be',2)+
+ dot([x-.32*r,y+.18*r],'#e3c184',r*.25)+dot([x+.27*r,y-.39*r],'#dfbc84',r*.18)+dot([x+.37*r,y+.4*r],'#e4c888',r*.15)
+function skyWatch(){
+ const lens=[150,246],moon=aim(lens,380,30),pivot=aim(lens,-46,30)
+ const sky=seq(42,i=>dot([13+(i*151)%618,17+i*i*61%242],i%3?'#a6cfe9':'#fcecc3',i%4?1.4:2.6))+
+  seq(18,i=>{
+   const h=14+i*i*23%50
+   return path(`M${i*36} 360v-${h}h34v${h}Z`,'none',0,'#254063')+
+    line([i*36+11,370-h],[i*36+16,370-h],i%2?gold:muted,4)
+  })
+ const tripod=seq(3,i=>line(pivot,[pivot[0]+(i-1)*49,342],muted,7))
+ const scope=`<g transform="translate(150 246) rotate(-30)">
+  ${line([-122,0],[-69,0],white,13)+path('M-87 -13L-3 -20V20L-87 13Z',violet,3,'#806ac4')+
+   line([-4,-21],[-4,21],mint,9)+line([-72,-13],[-72,13],white,6)}
+ </g>`
+ return sky+tripod+scope+dot(pivot,gold,9)+line(lens,[150,37],violet,4)+line(lens,[570,246],mint,4,dash)+
+  line(lens,moon,gold,5,draw)+arc(lens,85,270,330,violet)+dot(lens,white,7)+moonAt(moon,32)+
+  txt(79,43,'Up',violet,30)+txt(218,145,'60°',violet,35)+txt(444,286,'Horizontal',mint,29)+
+  group(arc(lens,108,330,360,mint)+txt(302,219,'?',mint,38),'rise',.88)
+}
+function moonDial(fromUp,previous){
+ const o=[100,271],elev=90-fromUp,b=aim(o,233,elev)
+ const ray=`<g class="dialTurn" style="--start:${previous-fromUp}deg">
+ <line data-sight="" x1="100" y1="271" x2="${b[0]}" y2="${b[1]}" stroke="${gold}" stroke-width="5"/>${moonAt(b,19)}</g>`
+ const labelAt=(angle,str,color)=>label(aim(o,129,angle),0,10,str,color,29)
+ const graphic=line(o,[100,35],violet,5)+line(o,[363,271],mint,5)+
+  txt(53,55,'Up',violet,28)+txt(221,322,'Horizontal',mint,28)+
+  seq(19,i=>line(aim(o,182,5*i),aim(o,i%3?187:195,5*i),muted,i%3?2:4))+
+  ray+dot(o,white,9)+group(arc(o,82,270,360-elev,violet)+arc(o,82,360-elev,360,mint)+
+   labelAt((90+elev)/2,fromUp+'°',violet)+labelAt(elev/2,elev+'°',mint),'angleFade',1.1)+
+  txt(500,74,'Dial',white,30)+group(txt(500,124,fromUp+'°',violet,38),'angleFade',1.1)+
+  group(txt(500,207,'Elevation',white,30)+txt(500,260,elev+'° up',mint,38),'rise',1.24)
+ const detail=fromUp===45?'The telescope points halfway between horizontal and straight up. Each angle is 45°. Copying the dial works only at this halfway point.':
+  'The dial reads just 30° from straight up. That puts the Moon higher in the sky. Look from the horizontal and you have to turn up 60° to see it.'
+ return {graphic,detail,feedback:fromUp+'° from vertical · '+elev+'° up'}
+}
+function skyClock(){
+ const o=[92,265],p=aim(o,199,30)
+ const wedge=(start,end,color,delay)=>group(
+  path(`M${o}L${aim(o,182,start)}A182 182 0 0 1 ${aim(o,182,end)}Z`,color,3,color+'38'),'angleFade',delay)
+ return wedge(90,30,violet,.1)+wedge(30,0,mint,1.14)+
+  seq(16,i=>line(aim(o,i%5?184:177,i*6),aim(o,196,i*6),white,i%5?2:5))+
+  txt(92,48,'12',white,32)+txt(321,275,'3',white,32)+line(o,p,gold,5)+dot(o,white,9)+
+  moonAt(p,17)+txt(158,158,'60°',violet,34)+group(txt(217,241,'30°',mint,32),'rise',1.12)+
+  txt(477,80,'Quarter turn',white,29)+txt(477,140,'90°',gold,38)+
+  group(txt(480,228,'60° + 30°',white,34),'rise',1.36)+txt(324,335,'90° − 60° = 30° up',mint,31)
+}
+function stageLight(guess,previous){
+ const o=[82,276],target=aim(o,258,60),up=90-Number(guess??0),ok=guess==='30',color=ok?mint:rose
+ const lamp=`<g transform="translate(82 276) rotate(${-up})">${path('M-35 -14L-5 -22V22L-35 14Z',white,3,'#536697')+line([0,-20],[0,20],gold,6)}</g>`
+ const ball=`<g transform="translate(${target})">
+  ${ring([0,0],30,violet,'#6870bd',3)+path('M0 -29C-21 -18 -21 18 0 29C21 18 21 -18 0 -29Z',white,2)}
+  ${seq(3,i=>line([-24+i%2*-5,(i-1)*15],[24+i%2*5,(i-1)*15],white,2))}
+  ${path('M19 -42L23 -29L37 -25L23 -21L19 -7L15 -21L1 -25L15 -29Z',gold,1,gold)}
+ </g>`
+ const beam=guess?poly([o,aim(o,257,up-4),aim(o,257,up+4)],color,'44')+line(o,aim(o,258,up),color,5,'data-beam=""'):''
+ const hint={60:'That aims only 30° above level. Measure the gap from straight up to the ball.',30:'Hit! The 30° dial angle and 60° elevation fill the right angle.',90:'A full quarter turn from straight up points along the horizontal.'}
+ const turn=Number(previous??0)-Number(guess??0)
+ const light=`<g class="spotTurn" style="--start:${turn}deg">${beam+lamp}</g>`
+ const graphic=line(o,[82,36],violet,4,dash)+line(o,[358,276],muted,4)+
+  line(o,target,gold,4,dash)+arc(o,70,300,360,gold)+
+  (guess?group(arc(o,106,270,360-up,violet),'angleFade',.85):'')+light+ball+
+  txt(41,43,'0°',violet,29)+txt(223,326,'Horizontal',white,27)+
+  txt(483,66,'Target 60° up',gold,30)+txt(483,146,'Dial',white,30)+
+  group(txt(483,196,guess?guess+'°':'?',guess?color:violet,38)+
+   (guess?txt(483,270,up===0?'Level':up+'° up',color,31):''),'rise',guess ? .85 : .1)
+ return {graphic,ok,animateChoice:true,feedback:guess?guess+'° · '+hint[guess]:''}
+}
+export function moonScene(step,key,previous){
+ if(step===0)return {graphic:skyWatch()}
+ if(step===1)return moonDial(Number(key??60),Number(previous??90))
+ if(step===2)return {graphic:skyClock()}
+ return stageLight(key,previous)
 }

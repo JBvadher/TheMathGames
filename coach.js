@@ -76,7 +76,7 @@ export const coach={
 "The toy car rides the hypotenuse. That's the ramp across from the right angle. Set it aside. Of the two legs, only one touches your chosen corner. That's adjacent. The other is opposite. At point A, the rise is opposite. Up at point B, it's the floor.",
 "An ant climbs five metres along the cable. How high is she? Three metres! Look at the ground angle, marked A. Its sine is the rise divided by the cable length. Three fifths. Keep that angle. Ten metres along means six metres up. Time for a snack!",
 "Picture sunlight falling straight down. The raised barrier is five metres long, but its shadow is only four. Look at the angle above the horizontal, marked A. The shadow gives the adjacent side. The arm is the hypotenuse. Divide the shadow length by the arm length. Cosine is four fifths.",
-"Tangent compares the vertical rise with the horizontal run. A steeper ramp gains more height over the same distance.",
+"The cat climbs five metres along the plank. You walk four metres across the floor beside it. Who gets the better view? The cat, three metres up! For tangent, divide the rise by your floor distance. Three quarters. For sine, use the plank instead. Three fifths.",
 "Stand at the other acute angle. The opposite and adjacent legs trade jobs, but the hypotenuse stays right where it was.",
 "A reciprocal swaps the top and bottom of a fraction. Check that the new denominator isn't zero before you flip.",
 "Cut a square along its diagonal. The two legs match, so the opposite and adjacent lengths are equal. That's why the tangent is one.",
@@ -121,7 +121,7 @@ export const coach={
 "Our film club has two hundred rupees for ads. We spend ten on day one, then five more each day. Day five's bill? Thirty rupees. But we can't edit out the first four bills! Stack all five, and we've spent a hundred rupees."
 ],
 9:[
-"Draw a horizontal line through your eyes. The angle you look up from that line is the angle of elevation. Look carefully at where the angle starts.",
+"Imagine a clock with its centre at the telescope lens. Twelve points straight up. Three points along the horizontal. That's a ninety-degree turn. The Moon is sixty degrees from twelve, towards three. That leaves thirty degrees above the horizontal. That's the angle of elevation.",
 "At forty five degrees, the vertical rise is the same as the horizontal run. A very handy shortcut when a ladder won't fit in your backpack.",
 "The triangle only measures the height above your eyes. If you're standing on level ground, add your eye height to reach the full height.",
 "Start where the shadow ends. Look up to the top. Tangent compares the height to the length of the shadow.",

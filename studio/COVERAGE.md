@@ -11,8 +11,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Recover the number of rows from the total |
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Compare shadows with a non-integer height ratio |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse the endpoints of a slanting bridge and check the midpoint |
-| 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Compare rise per metre along a cable with rise per metre across the ground, including zero run |
-| 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Compare observers on opposite sides |
+| 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Switch corners and explain why the same leg gives sine for one angle and cosine for the other |
+| 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Compare eye level and ground level for a 45° sight line |
 | 10 Circles | Radius and contact | Tangent proofs and lengths | Contrast a secant with a tangent |
 | 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Distinguish an arc from a sector perimeter |
 | 12 Surface Areas and Volumes | Wrapping or filling | Composite and hollow solids | Find every newly exposed face |

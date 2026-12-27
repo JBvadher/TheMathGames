@@ -683,8 +683,41 @@ async function flight(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
+// Check the animated direction as well as the final degree labels.
+async function dialMotion(p){
+ const {scene,diagram}=countTools(p)
+ for(const [step,attr,ray,angles] of [
+  [1,'vertical','sight',[60,45,30,60]],
+  [3,'guess','beam',[0,60,30,90,30]]
+ ]){
+  await scene('9/1/'+step)
+  let previous=angles[0]
+  for(const angle of angles.slice(1)){
+   await p.locator('#moonLab [data-'+attr+'="'+angle+'"]').tap()
+   const measured=await diagram.locator('[data-'+ray+']').evaluate(async node=>{
+    const move=node.parentNode.getAnimations()[0],values=[]
+    move.pause()
+    for(const t of [0,.5,1]){
+     move.currentTime=t*move.effect.getTiming().duration
+     await new Promise(requestAnimationFrame)
+     const point=d=>node.getPointAtLength(d).matrixTransform(node.getCTM())
+     const a=point(0),b=point(node.getTotalLength())
+     values.push(Math.atan2(b.x-a.x,a.y-b.y)*180/Math.PI)
+    }
+    return values
+   })
+   const expected=[previous,(previous+angle)/2,angle]
+   assert.ok(measured.every((v,i)=>Math.abs(v-expected[i])<.15),JSON.stringify({ray,expected,measured}))
+   previous=angle
+  }
+ }
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
+ const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
+  l.x2.baseVal.value-l.x1.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value
+ ])
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
@@ -693,7 +726,11 @@ async function geometryExamples(p){
   ['8/2','ratioLab','size',[['base','3/5'],['double','6/10'],['low','3/10']],
    'guess',[['5','5 m'],['10','10 m'],['24','24 m']]],
   ['8/3','ratioLab','rise',[['3','4/5'],['4','3/5'],['0','5/5']],
-   'guess',[['9.6','9.6 m'],['15','15 m'],['12','12 m']]]
+   'guess',[['9.6','9.6 m'],['15','15 m'],['12','12 m']]],
+  ['8/4','slopeLab','run',[['4','3/4'],['2','3/2'],['0','undefined']],
+   'guess',[['3/5','3/5'],['3/4','3/4'],['4/3','4/3']]],
+  ['9/1','moonLab','vertical',[['60','30° up'],['45','45° up'],['30','60° up']],
+   'guess',[['60','60°'],['30','30°'],['90','90°']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -709,11 +746,17 @@ async function geometryExamples(p){
     const [a,m,b]=points
     assert.deepEqual(b,m.map((v,i)=>2*v-a[i]))
     assert.deepEqual(b,{across:[384,59],vertical:[72,59],flat:[384,267]}[key])
+   }else if(mode==='run'){
+    assert.deepEqual(await legLengths('plank'),[64*Number(key),192])
+    assert.doesNotMatch(await diagram.innerHTML(),/NaN|Infinity|="undefined"/)
+   }else if(mode==='vertical'){
+    const [dx,dy]=await legLengths('sight')
+    assert.ok(dx>0&&dy>0)
+    const elevation=Math.atan2(dy,dx)*180/Math.PI
+    assert.ok(Math.abs(elevation+Number(key)-90)<.1,part+' '+key+' elevation '+elevation)
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
-    const [dx,dy]=await diagram.locator('line[data-arm]').evaluate(l=>[
-     l.x2.baseVal.value-l.x1.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value
-    ])
+    const [dx,dy]=await legLengths('arm')
     const sine=mode==='size',scale=sine?38:60
     const rise=sine?(key==='double'?6:3):Number(key)
     const length=sine&&key!=='base'?10:5
@@ -728,6 +771,13 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
+  if(mode==='run'||mode==='vertical'){
+   await p.reload()
+   await check(examples[0])
+   const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
+   assert.equal(state.last,part)
+   assert.equal(state.at,1)
+  }
   for(const example of [...examples.slice(2),examples[0]]){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -902,6 +952,7 @@ try{
    await run(maps,'reduce')
    await run(flight,'reduce')
    await run(geometryExamples,'reduce')
+   await run(dialMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
