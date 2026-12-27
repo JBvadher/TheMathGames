@@ -3,7 +3,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -325,6 +325,10 @@ function bindShadow(step){
 }
 
 const views={
+ '9/2/1':['tower','distance','Light to tower base',[['12','12 m'],['8','8 m'],['16','16 m']],towerScene],
+ '9/2/3':['tower','guess','Height above the anchor?',[['half','5√2 m'],['ten','10 m'],['cord','10√2 m']],towerScene],
+ '9/3/1':['mural','lens','Lens height above ground',[['1.5','1.5 m'],['0','0 m'],['3.5','3.5 m']],muralScene],
+ '9/3/3':['mural','guess','How high is the lens?',[['0','0 m'],['2','2 m'],['16','16 m']],muralScene],
  '8/4/1':['slope','run','Keep the rise at 3 m. Change the run.',[['4','4 m'],['2','2 m'],['0','0 m']],slopeScene],
  '8/4/3':['slope','guess','Tangent of the flight angle?',[['3/5','3/5'],['3/4','3/4'],['4/3','4/3']],slopeScene],
  '9/1/1':['moon','vertical','Dial reading from straight up',[['60','60°'],['45','45°'],['30','30°']],moonScene],

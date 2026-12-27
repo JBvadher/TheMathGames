@@ -730,7 +730,11 @@ async function geometryExamples(p){
   ['8/4','slopeLab','run',[['4','3/4'],['2','3/2'],['0','undefined']],
    'guess',[['3/5','3/5'],['3/4','3/4'],['4/3','4/3']]],
   ['9/1','moonLab','vertical',[['60','30° up'],['45','45° up'],['30','60° up']],
-   'guess',[['60','60°'],['30','30°'],['90','90°']]]
+   'guess',[['60','60°'],['30','30°'],['90','90°']]],
+  ['9/2','towerLab','distance',[['12','12 m up'],['8','8 m up'],['16','16 m up']],
+   'guess',[['half','5√2 m'],['ten','10 m'],['cord','10√2 m']]],
+  ['9/3','muralLab','lens',[['1.5','10 m rise'],['0','11.5 m rise'],['3.5','8 m rise']],
+   'guess',[['0','0 m'],['2','2 m'],['16','16 m']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -754,6 +758,14 @@ async function geometryExamples(p){
     assert.ok(dx>0&&dy>0)
     const elevation=Math.atan2(dy,dx)*180/Math.PI
     assert.ok(Math.abs(elevation+Number(key)-90)<.1,part+' '+key+' elevation '+elevation)
+   }else if(mode==='distance'||mode==='lens'){
+    // At 45° the rise above the lens equals the horizontal run.
+    const tower=mode==='distance'
+    const run=tower?16*Number(key):20*(11.5-Number(key))
+    const top=tower?292-run:50
+    const ray=await diagram.locator('line[data-ray]').evaluate(l=>
+     [l.x1.baseVal.value,l.y1.baseVal.value,l.x2.baseVal.value,l.y2.baseVal.value])
+    assert.deepEqual(ray,[338-run,top+run,338,top],part+' '+key)
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -771,7 +783,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(mode==='run'||mode==='vertical'){
+  if(['run','vertical','distance','lens'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -792,6 +804,9 @@ async function geometryExamples(p){
    if(attr==='length'){
     const edge=diagram.locator('[data-choice]')
     assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
+   }else if(mode==='lens'){
+    const pin=diagram.locator('circle[data-lens-pin]')
+    assert.equal(await pin.evaluate(n=>n.cy.baseVal.value),292-8*Number(key))
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg

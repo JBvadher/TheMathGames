@@ -122,8 +122,8 @@ export const coach={
 ],
 9:[
 "Imagine a clock with its centre at the telescope lens. Twelve points straight up. Three points along the horizontal. That's a ninety-degree turn. The Moon is sixty degrees from twelve, towards three. That leaves thirty degrees above the horizontal. That's the angle of elevation.",
-"At forty five degrees, the vertical rise is the same as the horizontal run. A very handy shortcut when a ladder won't fit in your backpack.",
-"The triangle only measures the height above your eyes. If you're standing on level ground, add your eye height to reach the full height.",
+"Fold a paper square from corner to corner. The crease makes a forty-five degree angle with the bottom edge. That's our beam! The bottom edge is the ground. The right edge is the clock tower. Equal sides, remember? Twelve metres across means twelve metres up.",
+"Picture a stripe across the mural, level with the camera lens. At forty-five degrees, ten metres across means ten metres up. But where did we start? At the stripe! Add the metre and a half below it, and the whole mural is eleven and a half metres tall.",
 "Start where the shadow ends. Look up to the top. Tangent compares the height to the length of the shadow.",
 "When you know the height but want the distance along the ground, divide the height by the tangent of the angle of elevation.",
 "The cable is the long sloping side. To get the vertical part, multiply its length by the sine of its angle with the horizontal.",

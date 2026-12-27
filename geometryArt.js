@@ -173,6 +173,8 @@ function trig(p,s){
 
 function applications(p,s){
  if(p===1)return moonScene(s).graphic
+ if(p===2)return towerScene(s).graphic
+ if(p===3)return muralScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -185,8 +187,8 @@ function applications(p,s){
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
  if(p<=6){
-  const a=[30,45,45,30,60,30][p-1],w=[333,207,190,350,124,333][p-1],h=w*Math.tan(a*degree)
-  const x=300-w/2,o=p===3?28.5:p===6?51:0
+  const a=[30,60,30][p-4],w=[350,124,333][p-4],h=w*Math.tan(a*degree)
+  const x=300-w/2,o=p===6?51:0
   const A=[x,H-o],T=[x+w,H-o-h],B=[T[0],H],E=[T[0],A[1]]
   let out=sky
   if(p===4){
@@ -196,18 +198,16 @@ function applications(p,s){
     line([T[0],T[1]-26],[T[0],T[1]+30],white,2)+line([T[0]-22,T[1]],[T[0]+22,T[1]],white,2)+
     path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)
   }else out+=wall(T,B)
-  if(p===3)out+=line(A,[x-13,H],muted,3)+line(A,[x+13,H],muted,3)
   out+=line(A,T,gold,4,draw)+(p!==4&&p!==6?camera(A,-a):dot(A,mint))
   out+=line(A,E,mint,3,o?dash:'')+line(T,E,violet,3,p===6?dash:'')+right(E)+
    arc(A,46,-a,0)+label(A,a===60?54:66,a===60?-21:-11,a+'°',gold,22)
-  const run=['','12 m','10 m','9 m','x',''][p-1]
-  const rise=['','h','h','h','12 m','h'][p-1]
+  const run=['9 m','x',''][p-4]
+  const rise=p===5?'12 m':'h'
   if(run)out+=label(lerp(A,E),0,o?23:29,run,mint,22)
   out+=label(lerp(T,E),p===6?30:65,7,rise,violet)
-  if(p===3)out+=label(lerp(E,B),73,8,'1.5 m',rose,23)+line(E,B,rose,4)
   if(p===6)out+=label(lerp(A,T),-19,-12,'20 m',gold)
-  if(s)out+=group(txt(148,41,['','tan 45° = h/12','tan 45° = h/10','tan 30° = h/9','tan 60° = 12/x','sin 30° = h/20'][p-1],white,23))
-  if(s===2)out+=banner(['','h = 12 m','10 + 1.5 = 11.5 m','h = 3√3 m','x = 4√3 m','h = 10 m'][p-1])
+  if(s)out+=group(txt(148,41,['tan 30° = h/9','tan 60° = 12/x','sin 30° = h/20'][p-4],white,23))
+  if(s===2)out+=banner(['h = 3√3 m','x = 4√3 m','h = 10 m'][p-4])
   return out
  }
  if(p===7||p===8){
@@ -908,4 +908,172 @@ export function moonScene(step,key,previous){
  if(step===1)return moonDial(Number(key??60),Number(previous??90))
  if(step===2)return {graphic:skyClock()}
  return stageLight(key,previous)
+}
+
+// 9.2–9.3. Both 45° diagrams use equal units across and up.
+// Keep the source and the two ends of the ray in sync throughout a move.
+function ray45([x,y],length,oldLength,dx,dy,source){
+ const style=`--dx:${dx}px;--dy:${dy}px;--factor:${oldLength/length}`
+ return `<line data-ray="" x1="${x}" y1="${y}" x2="${x+length}" y2="${y-length}" stroke="${gold}" stroke-width="6"
+  class="heightRay" style="${style};transform-origin:${x}px ${y}px"/>
+  <g class="heightSource" style="${style}">${source}</g>`
+}
+function heightAngle(a){
+ return arc(a,45,315,360,gold)+label(a,77,-19,'45°',gold,27)
+}
+function clockFace(x,y,r){
+ const at=(n,d)=>[x+d*Math.cos(n*Math.PI/6),y+d*Math.sin(n*Math.PI/6)]
+ return ring([x,y],r,gold,'#162840',4)+seq(12,i=>line(at(i,r*.78),at(i,r*.87),white,2))+
+  line(at(7,.46*r),[x,y],white,4)+line([x,y],at(11,.66*r),white,3)+dot([x,y],gold,3)
+}
+function towerArt(x,top,w,base){
+ const mid=x+w/2
+ return path(`M${x} ${top}h${w}V${base}H${x}Z`,'#90b2de',3,'#30547c')+
+  line([x+4,top+6],[x+w-4,top+6],mint,5)+clockFace(mid,top+.59*w,w*.38)+
+  line([x,top+1.13*w],[x+w,top+1.13*w],muted,5)+
+  seq(3,i=>{
+   const u=mid+w*(i-1)*.26
+   return line([u,top+1.34*w],[u,base-17],night,w*.13)+
+    line([u,top+1.39*w],[u,base-29],i===1?gold:muted,w*.07)
+  })
+}
+function towerShow(){
+ const a=[84,287],top=[324,47],base=[324,287]
+ const city=seq(19,i=>{
+  const h=20+(i*i*17+13)%82,x=i*34
+  return path(`M${x} 287v-${h}h30v${h}Z`,'none',0,'#233956')+
+   seq(2,j=>line([x+8+j*12,297-h],[x+8+j*12,302-h],i%4?muted+'77':gold+'88',5))
+ })+seq(34,i=>dot([14+(i*139)%612,19+(i*17)%144],'#abbcde',i%3?1.3:2.3))
+ const birds=seq(2,i=>`<g transform="translate(${390+i*25} 46) scale(${i?-.73:.9} ${i ? .73 : .9})">
+  ${line([-2,-7],[-2,0],gold,2)+path('M-11 -16Q-9 -22 -4 -17Q-1 -10 11 -12Q5 -3 -5 -5Q-11 -6 -11 -16Z',muted,2,'#aebfdb')}
+  ${dot([-8,-19],white,5)+dot([-10,-20],night,1.6)+line([-13,-18],[-16,-17],gold,2)}
+ </g>`)
+ return city+towerArt(324,47,108,287)+birds+line([12,287],[628,287],muted,4)+
+  line(a,base,mint,6)+line(a,top,gold,7,draw)+heightAngle(a)+right(base)+
+  ring(a,10,white,night)+group(dot(top,gold,9),'pop',1.15)+
+  line([458,47],[458,287],violet,4)+seq(2,i=>line([448,47+240*i],[468,47+240*i],violet,4))+
+  txt(536,151,'Height',white,29)+txt(536,198,'?',violet,39)+txt(200,333,'12 m',mint,32)
+}
+function moveBeam(d,old){
+ const a=[338-16*d,292],end=[338,292-16*d],base=[338,292]
+ const message=d===12?'At the top':d<12?'4 m below':'4 m above'
+ const detail=d<12?'Move closer. In 8 m across, the beam can only climb 8 m. It touches the tower 4 m below the roof. The tower hasn’t shrunk.':
+  'Move back to 16 m. The beam climbs 16 m by the time it passes the tower. It misses the roof by 4 m. The dotted line shows the gap.'
+ const graphic=towerArt(338,100,69,292)+line([22,292],[610,292],muted,4)+
+  line([324,100],[422,100],white,2,dash)+
+  ray45(a,16*d,16*old,16*(d-old),0,ring(a,9,white,night)+heightAngle(a))+
+  group(line(a,base,mint,5)+line(base,[338,Math.max(100,end[1])],violet,5)+right(base)+
+   (d>12?line([338,100],end,violet,4,dash):'')+dot(end,gold,9)+
+   txt(338-d*8,337,d+' m across',mint,28)+txt(522,159,d+' m up',violet,32)+
+   txt(522,222,message,gold,29),'angleFade',1.05)+txt(522,67,'Tower 12 m',white,29)
+ return {graphic,detail,feedback:d+' m up · '+message}
+}
+function foldSquare(){
+ const a=[81,276],b=[313,44],c=[313,276],side=232*Math.SQRT2
+ const paper=`<g transform="translate(81 276) rotate(-45)"><g class="paperHalf">
+  ${poly([[0,0],[side,0],[side/2,-side/2]],violet,'44')}
+ </g></g>`
+ return path('M81 276V44H313V276Z',muted,3,'#203555',dash)+paper+
+  line(a,b,gold,6)+line(a,c,mint,6)+line(c,b,violet,6)+right(c,-1,-1,22)+heightAngle(a)+
+  arc(b,51,90,135)+label(b,-37,83,'45°',gold,25)+
+  txt(194,323,'12 m',mint,32)+group(txt(369,177,'12 m',violet,30),'angleFade',2.3)+
+  txt(493,84,'One square',white,30)+group(txt(507,226,'Equal legs',white,28)+txt(507,274,'tan 45° = 1',mint,29),'rise',2.35)
+}
+function balloonHeight(key){
+ const a=[84,290],b=[254,120],c=[254,290]
+ const values={half:['5√2 m',5*Math.SQRT2,'Halving the cord splits it into two sloping pieces. Try two equal legs and Pythagoras.'],
+  ten:['10 m',10,'Exactly. Two legs of 10 m give a diagonal of 10√2 m.'],
+  cord:['10√2 m',10*Math.SQRT2,'That measures the cord. The vertical leg is shorter than the diagonal.']}
+ const [labelText,h,hint]=values[key]??[],ok=key==='ten',colour=ok?mint:rose
+ const balloon=path('M254 120C244 99 209 88 213 50C218 2 290 2 295 50C299 88 264 99 254 120Z',rose,3,'#c75268')+
+  path('M254 120Q209 52 254 16Q299 52 254 120Z',gold,3,gold)+path('M246 128L254 120L262 128Z',rose,2,rose)
+ const gauge=key?line([355,290],[355,290-17*h],colour,7)+dot([355,290-17*h],colour,9)+
+  txt(499,159,'Your pick',white,28)+txt(499,218,labelText,colour,36):txt(490,205,'Height = ?',white,32)
+ const graphic=line([31,290],[592,290],muted,4)+line(a,b,gold,5,draw)+line(b,c,violet,5,dash)+
+  line(b,[387,120],muted,3,dash)+right(c)+heightAngle(a)+balloon+dot(a,white,8)+
+  txt(102,174,'10√2 m',gold,30)+txt(290,240,'h',violet,31)+txt(165,332,'h',mint,31)+gauge
+ return {graphic,feedback:key?labelText+' · '+hint:'',ok}
+}
+export function towerScene(step,key,previous){
+ if(step===0)return {graphic:towerShow()}
+ if(step===1)return moveBeam(Number(key??12),Number(previous??12))
+ if(step===2)return {graphic:foldSquare()}
+ return balloonHeight(key)
+}
+
+// Mural outline and sea level stay fixed even when the lens moves.
+function whaleWall(x,y,w,h){
+ const painting=path('M0 0H120V230H0Z','#6ccde7',3,'#205880')+
+  dot([36,43],gold,23)+path('M0 100Q34 73 68 100T120 100V230H0Z','none',0,'#0d7184')+
+  path('M10 134C8 94 34 85 59 98Q88 119 91 96L86 89Q73 82 75 66Q89 68 95 78Q103 64 115 65Q113 86 103 90Q108 152 58 160Q17 167 10 134Z',white,2,'#8ac1ff')+
+  path('M12 137Q44 160 85 139Q64 164 31 155Q17 151 12 137Z','none',0,white)+
+  path('M42 134Q69 131 71 155Q54 155 42 134Z',night,2,'#658ee2')+
+  dot([30,120],night,5)+dot([31,119],white,1.8)+
+  path('M37 87Q37 59 24 67M37 87Q42 54 55 69',mint,4)+
+  seq(3,i=>path(`M5 ${176+i*18}q14 -10 28 0t28 0t28 0t26 0`,i===1?mint:muted,4))
+ return `<g transform="translate(${x} ${y}) scale(${w/120} ${h/230})">${painting}</g>`
+}
+function lensIcon([x,y]){
+ return `<g transform="translate(${x} ${y})">
+  ${path('M-56 -29H-22V-2H-56Z',white,3,'#5373a8')+path('M-22 -21L-8 -28V-5L-22 -11Z',mint,3,night)}
+  ${line([-48,-34],[-40,-34],rose,4)+line([-11,-8],[0,0],mint,3)+ring([0,0],7,white,gold,3)}
+ </g>`
+}
+function whalePhoto(){
+ const lens=[118,250],top=[318,50],edge=[318,250]
+ return line([18,280],[604,280],muted,4)+whaleWall(318,50,120,230)+
+  line([78,250],[61,280],muted,4)+line([78,250],[95,280],muted,4)+
+  line(lens,top,gold,5,draw)+line(lens,edge,mint,4,dash)+heightAngle(lens)+right(edge)+
+  lensIcon(lens)+line([118,255],[118,280],rose,6)+
+  txt(221,319,'10 m across',mint,29)+txt(67,319,'1.5 m',rose,27)+
+  line([461,50],[461,280],violet,4)+seq(2,i=>line([452,50+230*i],[470,50+230*i],violet,4))+
+  txt(541,155,'Height',white,29)+txt(541,202,'?',violet,38)
+}
+function liftLens(lens,old){
+ const rise=11.5-lens,d=20*rise,a=[338-d,50+d],edge=[338,50+d]
+ const amount=lens-old,offset=20*amount
+ const detail=lens?'Raise the lens to 3.5 m. Move the camera closer until it points at the top at 45° again. The rise and run both shrink to 8 m. The mural still measures 8 + 3.5 = 11.5 m.':
+  'Lower the lens to ground level. Move back to keep the top at 45°. Now the whole mural fits above the lens. The rise is 11.5 m, so the camera must be 11.5 m away.'
+ const graphic=line([26,280],[596,280],muted,4)+whaleWall(338,50,101,230)+
+  ray45(a,d,20*(11.5-old),-offset,offset,lensIcon(a)+heightAngle(a))+
+  group(line(a,edge,mint,5)+right(edge)+line([338,50],edge,violet,6)+
+   (lens?line(edge,[338,280],rose,7)+line([a[0],a[1]+6],[a[0],280],rose,4,dash):'')+
+   line(edge,[439,edge[1]],white,3,dash)+txt(221,335,rise+' m across',mint,30)+
+   txt(536,101,rise+' m rise',violet,28)+txt(536,167,'+ '+lens+' m',rose,31)+txt(536,239,'= 11.5 m',white,32),'angleFade',1.1)
+ return {graphic,detail,feedback:rise+' m rise + '+lens+' m below = 11.5 m'}
+}
+function measureWhale(){
+ const lens=[105,252],top=[305,52],edge=[305,252]
+ const gauge=`<g class="muralStrip">${line(top,edge,violet,10)+line(edge,[305,282],rose,10)}</g>`
+ return whaleWall(305,52,108,230)+line([39,282],[589,282],muted,4)+
+  line(lens,top,gold,5)+line(lens,edge,mint,4,draw)+right(edge)+heightAngle(lens)+lensIcon(lens)+
+  line(edge,[450,252],white,3,dash)+gauge+txt(201,328,'10 m',mint,31)+
+  group(txt(531,150,'10 m',violet,32)+txt(531,277,'1.5 m',rose,30)+txt(512,333,'11.5 m tall',white,30),'angleFade',2.45)
+}
+function concert(key){
+ const h=Number(key??0),ok=key==='2',colour=ok?mint:rose
+ const lens=[160,292-8*h],target=[288,148],end=[288,lens[1]-128]
+ const hint={0:'Starting at ground level takes the ray to 16 m. It falls 2 m short.',
+  2:'Yes! Starting 2 m up and climbing 16 m reaches the 18 m mark.',
+  16:'16 m is the rise. Starting that high puts the ray at 32 m, far above the screen.'}
+ const screen=path('M288 148H405V256H288Z',white,3,'#283b6d')+
+  seq(9,i=>{
+   const x=300+11.5*i
+   return line([x,234],[x,216-49*Math.sin(i*.92)**2],i%2?violet:mint,7)
+  })+line([306,257],[306,292],muted,7)+line([386,257],[386,292],muted,7)
+ const trial=key?line(lens,end,colour,5)+line(lens,[288,lens[1]],muted,3,dash)+heightAngle(lens)+
+  (h?line([160,292],lens,rose,4,dash):'')+lensIcon(lens)+
+  `<circle data-lens-pin="" cx="160" cy="${lens[1]}" r="7" fill="${colour}"/>`+
+  dot(end,colour,8)+txt(512,201,'Lens '+key+' m',colour,30)+txt(512,253,'Beam at '+(16+h)+' m',colour,26):
+  group(txt(509,216,'Lens = ?',gold,30)+txt(145,175,'45° up',gold,30))
+ const graphic=line([42,292],[592,292],muted,4)+screen+line([160,130],[160,292],muted,3,dash)+
+  line([288,19],[288,292],muted,3,dash)+ring(target,12,gold,night,4)+
+  txt(476,104,'Target 18 m',gold,30)+txt(222,337,'16 m across',mint,29)+trial
+ return {graphic,ok,feedback:key?key+' m · '+hint[h]:''}
+}
+export function muralScene(step,key,previous){
+ if(step===0)return {graphic:whalePhoto()}
+ if(step===1)return liftLens(Number(key??1.5),Number(previous??1.5))
+ if(step===2)return {graphic:measureWhale()}
+ return concert(key)
 }
