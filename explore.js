@@ -3,7 +3,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -325,6 +325,10 @@ function bindShadow(step){
 }
 
 const views={
+ '8/2/1':['ratio','size','What if we change the cable?',[['base','Start'],['double','Double'],['low','Flatter']],sineScene],
+ '8/2/3':['ratio','guess','How much height does the lift gain?',[['5','5 m'],['10','10 m'],['24','24 m']],sineScene],
+ '8/3/1':['ratio','rise','Tip height above the pivot',[['3','3 m'],['4','4 m'],['0','Level']],cosineScene],
+ '8/3/3':['ratio','guess','Length of the crane boom?',[['9.6','9.6 m'],['15','15 m'],['12','12 m']],cosineScene],
  '7/10/1':['bridge','route','Try a different direction',[['across','Slant'],['vertical','Up'],['flat','Right']],bridgeScene],
  '7/10/3':['bridge','end','Where does the pier end?',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']],bridgeScene],
  '8/1/1':['ramp','angle','Pick the angle to look from',[['A','Foot A'],['B','Top B']],rampScene],
@@ -339,7 +343,8 @@ function bindView([name,attr,,,scene],step){
  const buttons=panel.querySelectorAll('button')
  const copy=document.querySelector('.explain .copy'),original=copy.textContent
  function select(button,initial=false){
-  const {graphic,feedback,detail,ok}=scene(step,button.dataset[attr])
+  const previous=panel.querySelector('[aria-pressed=true]')?.dataset[attr]
+  const {graphic,feedback,detail,ok}=scene(step,button.dataset[attr],previous)
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   panel.classList.toggle('retry',step===3&&!ok)
   panel.querySelector('output').textContent=feedback

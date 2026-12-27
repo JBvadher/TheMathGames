@@ -683,13 +683,17 @@ async function flight(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
-async function bridgesAndRamps(p){
+async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
-   'length',[['5','5 m'],['12','12 m'],['13','13 m']]]
+   'length',[['5','5 m'],['12','12 m'],['13','13 m']]],
+  ['8/2','ratioLab','size',[['base','3/5'],['double','6/10'],['low','3/10']],
+   'guess',[['5','5 m'],['10','10 m'],['24','24 m']]],
+  ['8/3','ratioLab','rise',[['3','4/5'],['4','3/5'],['0','5/5']],
+   'guess',[['9.6','9.6 m'],['15','15 m'],['12','12 m']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -700,11 +704,22 @@ async function bridgesAndRamps(p){
    if(mode==='angle'){
     const opposite=diagram.locator('[data-opposite]')
     assert.equal(await opposite.getAttribute('d'),key==='A'?'M318 272L318 71':'M318 272L50 272')
-   }else{
+   }else if(mode==='route'){
     const points=await diagram.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.cx.baseVal.value,n.cy.baseVal.value]))
     const [a,m,b]=points
     assert.deepEqual(b,m.map((v,i)=>2*v-a[i]))
     assert.deepEqual(b,{across:[384,59],vertical:[72,59],flat:[384,267]}[key])
+   }else{
+    // Measure the actual legs from the sloping arm, independent of its labels.
+    const [dx,dy]=await diagram.locator('line[data-arm]').evaluate(l=>[
+     l.x2.baseVal.value-l.x1.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value
+    ])
+    const sine=mode==='size',scale=sine?38:60
+    const rise=sine?(key==='double'?6:3):Number(key)
+    const length=sine&&key!=='base'?10:5
+    const run=Math.sqrt(length**2-rise**2)
+    assert.ok(Math.abs(dx-scale*run)<.1,part+' '+key+' horizontal reach '+dx)
+    assert.ok(Math.abs(dy-scale*rise)<.1,part+' '+key+' vertical gain '+dy)
    }
    await verify()
   }
@@ -886,7 +901,7 @@ try{
    await run(shadows,'reduce')
    await run(maps,'reduce')
    await run(flight,'reduce')
-   await run(bridgesAndRamps,'reduce')
+   await run(geometryExamples,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

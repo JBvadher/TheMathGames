@@ -133,7 +133,7 @@ function chapter(c){
  <div class="parts">${group.map(([title],i)=>link(path(c,i+1),`<span class="index ${visited(c+'/'+(i+1))?'complete':''}">${visited(c+'/'+(i+1))?icon('done'):pad(i+1)}</span><span>${safe(title)}<span class="partGoal">${safe(aims[c-1][i])}</span></span>${icon('chev')}`)).join('')}</div></section></div>`
 }
 let current
-const practiceLabels={'4/4':'Remember the poster?','4/9':'Remember the fish?','4/10':'Remember the handshakes?','5/3':'Remember the piggy bank?','5/9':'Remember the prize envelopes?','5/10':'Remember the ad bills?','6/1':'Remember the hoodie?','6/3':'Remember the pizza stickers?','6/10':'Remember the clock tower?','7/1':'Remember the school fair?','7/8':'Tip for the 1 : 2 split','7/9':'Tip for the drone photo','7/10':'Tip for the footbridge','8/1':'Remember the ramp?'}
+const practiceLabels={'4/4':'Remember the poster?','4/9':'Remember the fish?','4/10':'Remember the handshakes?','5/3':'Remember the piggy bank?','5/9':'Remember the prize envelopes?','5/10':'Remember the ad bills?','6/1':'Remember the hoodie?','6/3':'Remember the pizza stickers?','6/10':'Remember the clock tower?','7/1':'Remember the school fair?','7/8':'Tip for the 1 : 2 split','7/9':'Tip for the drone photo','7/10':'Tip for the footbridge','8/1':'Remember the ramp?','8/2':'Tip for the 5 m cable','8/3':'Tip for the 4 m shadow'}
 const stages=['The question','See it happen','Why it works','Your turn']
 function graphic(c,p,s,description){
  const draw=c<=5?algebraArt:c<=10?geometryArt:measuresArt
@@ -163,7 +163,7 @@ function lesson(c,p,s){
  ${check?`<details id="answer"><summary>Show worked answer</summary><p>${safe(l[6])}</p></details>`:''}</div>
  <div class="stepNav">${link(s?path(c,p,s-1):prev,icon('left')+'Back','quiet')}
  ${check?action('finish',next+icon('right'),'primary'):link(path(c,p,s+1),['Show me','Why it works','Try an example'][s]+icon('right'),'primary')}</div></div></section>
- <section class="coach"><div><div class="coachHeading"><b>${practiceArt||(['7/8','7/9','7/10'].includes(id)?(id==='7/10'?'Tip for the slanting bridge':practiceLabels[id]):'Need a simpler explanation?')}</b>
+ <section class="coach"><div><div class="coachHeading"><b>${practiceArt||(['7/8','7/9','7/10','8/2','8/3'].includes(id)?(id==='7/10'?'Tip for the slanting bridge':practiceLabels[id]):'Need a simpler explanation?')}</b>
  ${action('listen',icon('audio')+'Listen','listen',`id="listen" ${muted?'hidden':''}`)}
  ${action('stop','Stop','quiet','id="stopAudio" hidden')}</div>
  <div id="audioStatus" role="status"></div>

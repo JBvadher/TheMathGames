@@ -414,3 +414,16 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes rollDown{from{transform:translateX(296px)}to{transform:translateX(52px)}}
 @keyframes spinWheel{from{transform:rotate(0rad)}to{transform:rotate(-20.333rad)}}
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .pivotArm{animation:turnArm 1.1s ease-in-out both}
+ html:not(.still) .diagram .cableCarriage{animation:cableClimb 2.65s ease-in-out .35s both}
+ html:not(.still) .diagram .hillLift{animation:liftStops 4s ease-in-out .4s both}
+}
+@keyframes turnArm{from{transform:rotate(var(--turn)) scale(var(--ratio))}to{transform:rotate(0rad) scale(1)}}
+@keyframes cableClimb{from{transform:translate(-124px,93px)}to{transform:none}}
+@keyframes liftStops{
+ 0%{transform:translate(-408px,170px)}
+ 42%,58%{transform:translate(-204px,85px)}
+ 100%{transform:none}
+}

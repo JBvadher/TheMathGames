@@ -74,8 +74,8 @@ export const coach={
 ],
 8:[
 "The toy car rides the hypotenuse. That's the ramp across from the right angle. Set it aside. Of the two legs, only one touches your chosen corner. That's adjacent. The other is opposite. At point A, the rise is opposite. Up at point B, it's the floor.",
-"Sine tells you how much height you gain for each unit along the cable. Divide the opposite side by the hypotenuse.",
-"Cosine tells you how much ground you cover for each unit along the cable. Divide the adjacent leg by the hypotenuse.",
+"An ant climbs five metres along the cable. How high is she? Three metres! Look at the ground angle, marked A. Its sine is the rise divided by the cable length. Three fifths. Keep that angle. Ten metres along means six metres up. Time for a snack!",
+"Picture sunlight falling straight down. The raised barrier is five metres long, but its shadow is only four. Look at the angle above the horizontal, marked A. The shadow gives the adjacent side. The arm is the hypotenuse. Divide the shadow length by the arm length. Cosine is four fifths.",
 "Tangent compares the vertical rise with the horizontal run. A steeper ramp gains more height over the same distance.",
 "Stand at the other acute angle. The opposite and adjacent legs trade jobs, but the hypotenuse stays right where it was.",
 "A reciprocal swaps the top and bottom of a fraction. Check that the new denominator isn't zero before you flip.",

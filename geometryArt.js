@@ -117,6 +117,8 @@ function coordinates(p,s){
 
 function trig(p,s){
  if(p===1)return rampScene(s).graphic
+ if(p===2)return sineScene(s).graphic
+ if(p===3)return cosineScene(s).graphic
  const A=[52,267],B=[332,57],C=[332,267]
  const panel=(y,text,c=white,size=25)=>txt(510,y,text,c,size)
  if(p===7){
@@ -153,8 +155,7 @@ function trig(p,s){
   label(lerp(A,B),-20,-12,5*scale,gold)+label(lerp(A,C),0,35,4*scale,run)+label(lerp(B,C),27,9,3*scale,rise)
  const info=[
   [],[],
-  ['Which height?','Opposite · 3','Cable · 5','sin A = 3/5'],
-  ['Which reach?','Adjacent · 4','Cable · 5','cos A = 4/5'],
+  [],[],
   ['Which slope?','Rise · 3','Run · 4','tan A = 3/4'],
   ['Stand at A','Top angle B','Opposite · 4','Adjacent · 3'],
   ['Flip each pair','cosec A = 5/3','sec A = 5/4','cot A = 4/3'],
@@ -162,7 +163,7 @@ function trig(p,s){
  ][p]
  let out=poly([A,C,B],muted)+marks()+(top?arc(B,50,90,143.13):arc(A,54,323.13,360))
  if(s===0)return out+panel(171,info[0],white,23)
- const highlights={2:[violet,gold,white],3:[mint,gold,white],4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
+ const highlights={4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
  out+=group(panel(103,info[1],highlights[0],23)+panel(156,info[2],highlights[1],23))
  if(s===2)out+=group(panel(218,info[3],highlights[2],23))
  if(p===4&&s===2)out+=poly([A,lerp(A,C),lerp(A,B)],white)+txt(168,221,'3')+txt(125,255,'4')+panel(274,'6/8 = 3/4',gold)
@@ -618,4 +619,148 @@ export function rampScene(step,key){
   group(txt(164,312,'Opposite 3 m',gold,30))+
   group(txt(475,312,'Opposite 4 m',gold,30),'rise',.82)}
  return kiteTrial(key)
+}
+
+// 8.2 and 8.3. Measure from one fixed point on the horizontal.
+// Rotate about that point, then show the matching projection.
+function slopeArm(a,length,rise,unit,oldLength,oldRise,striped=false){
+ const angle=Math.asin(rise/length),turn=angle-Math.asin(oldRise/oldLength)
+ const run=Math.sqrt(length**2-rise**2),b=[a[0]+unit*run,a[1]-unit*rise],c=[b[0],a[1]]
+ const beam=`<line data-arm="" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${striped?white:gold}" stroke-width="${striped?16:7}" stroke-linecap="round"/>`
+ const stripes=striped?seq(8,i=>line(lerp(a,b,i/8),lerp(a,b,(i+.5)/8),'#ec665f',15)):''
+ const arm=`<g class="pivotArm" style="transform-origin:${a[0]}px ${a[1]}px;--turn:${turn}rad;--ratio:${oldLength/length}">${beam+stripes+dot(b,gold,8)}</g>`
+ return {b,c,arm,run,mark:angle?arc(a,55,360-angle/degree,360,gold):''}
+}
+
+function cableCamera(){
+ const a=[75,283],b=[395,43],c=[395,283]
+ const rig=`<g class="cableCarriage">
+  ${line([0,0],[0,27],white,5)+ring([0,0],10,white,night,4)}
+  <rect x="-42" y="22" width="84" height="53" rx="11" fill="#e36a52" stroke="${night}" stroke-width="4"/>
+  ${ring([0,48],20,white,night,5)+dot([0,48],violet,11)+dot([-4,43],white,4)+dot([28,34],gold,4)}
+ </g>`
+ return line([25,283],[580,283],muted,4)+line(a,b,gold,7)+line(b,c,mint,5,dash)+right(c)+
+  dot(a,white,8)+dot(b,white,8)+arc(a,65,360-rampAngle,360)+label(a,-24,8,'A',gold,33)+
+  txt(157,125,'5 m cable',gold,31)+txt(504,177,'3 m rise',mint,31)+txt(240,330,'Level ground',white,28)+
+  `<g transform="translate(327 94)">${rig}</g>`
+}
+const cableSizes={base:[5,3],double:[10,6],low:[10,3]}
+function measureCable(key,previous){
+ const [length,rise]=cableSizes[key],a=[46,282]
+ const {arm,b,c,mark}=slopeArm(a,length,rise,38,...cableSizes[previous])
+ const fraction=rise+'/'+length
+ const guides=line(a,c,muted,4)+line(c,b,mint,6,draw)+right(c)+mark+
+  label(lerp(a,b),-24,-22,length+' m',gold,30)+label(lerp(b,c),35,8,rise+' m',mint,29)
+ const graphic=line(a,[436,282],'#476480',3)+arm+dot(a,white,8)+label(a,0,40,'A',gold,33)+
+  group(guides,'rise',1.05)+txt(535,72,'sin A',white,36)+
+  group(txt(535,128,'Rise',mint,30)+line([471,145],[599,145],muted,3)+txt(535,183,'Cable',gold,30)+
+   txt(535,274,fraction,white,44),'rise',1.24)
+ const detail=key==='double'?'Double both lengths. The cable is now 10 m long and the rise is 6 m. The tilt stays the same. Six tenths is still three fifths.':
+  'Try a 10 m cable with its tip just 3 m above the ground. Now the cable is flatter. The camera gains only 0.3 m per metre along it.'
+ return {graphic,feedback:fraction+' · '+rise/length+' m up per metre of cable',detail}
+}
+function similarCables(){
+ const a=[46,283],b=[366,43],m=lerp(a,b),p=[206,283],q=[366,163],c=[366,283]
+ const first=poly([a,p,m],muted)+right(p)+line(a,m,gold,6)+line(p,m,mint,6)+
+  arc(a,61,360-rampAngle,360)+label(a,0,41,'A',gold,32)+txt(105,202,'5 m',gold,29)+txt(249,230,'3 m',mint,29)
+ const second=line(m,b,gold,6)+line(b,q,mint,6)+line(m,q,muted,3,dash)+right(q)+
+  txt(272,82,'5 m',gold,29)+txt(408,113,'3 m',mint,29)
+ return line(a,c,muted,3)+first+group(second,'rise',.7)+
+  group(line(q,c,mint,6)+right(c)+txt(408,233,'3 m',mint,29),'rise',1.35)+
+  dot(m,white,7)+txt(536,108,'3/5',white,38)+group(txt(536,187,'= 6/10',white,36),'rise',1.55)+
+  group(txt(320,334,'Same angle, same sine',gold,30),'rise',1.72)
+}
+function glassLift(guess){
+ const a=[45,254],b=[453,84],m=lerp(a,b),c=[453,254],ok=guess==='10',colour=ok?mint:rose
+ const cabin=`<g transform="translate(453 84)"><g class="hillLift">
+ <rect x="-30" y="-61" rx="8" width="60" height="49" fill="#9ae4f6" stroke="${white}" stroke-width="4"/>
+ ${line([0,-60],[0,-14],night,3)+line([-26,-20],[26,-20],night,5)+dot([0,0],white,9)}
+ </g></g>`
+ const hints={5:'That covers the first 13 m of track. There’s another 13 m to go.',10:'Exactly. Two stretches of 13 m each lift you 5 m.',24:'That’s how far across you travel. The rise is only 5 of every 13 m along the track.'}
+ const highlight=guess==='24'?line(a,c,rose,6):guess?
+  line(c,ok?b:lerp(c,b),colour,6)+line(m,lerp(c,b),muted,3,dash)+dot(lerp(c,b),white,7):''
+ const graphic=line(a,c,muted,4)+line(a,b,gold,7)+line(c,b,mint,5,dash)+highlight+right(c)+
+  dot(m,white,8)+arc(a,64,360-Math.atan2(5,12)/degree,360)+label(a,-14,26,'A',gold,27)+
+  line([147,139],[147,199],muted,2,dash)+line([351,54],[351,114],muted,2,dash)+
+  txt(147,125,'13 m',gold,28)+txt(351,40,'13 m',gold,28)+
+  txt(545,162,guess&&!ok?'Your pick':'Rise',white,28)+txt(545,207,guess?guess+' m':'?',guess?colour:mint,32)+
+  txt(146,326,'sin A = 5/13',white,31)+txt(456,326,'26 m of track',gold,31)+cabin
+ return {graphic,ok,feedback:guess?guess+' m · '+hints[guess]:''}
+}
+export function sineScene(step,key,previous='base'){
+ if(step===0)return {graphic:cableCamera()}
+ if(step===1)return measureCable(key??'base',previous)
+ if(step===2)return {graphic:similarCables()}
+ return glassLift(key)
+}
+
+function barrierPost([x,y]){
+ return `<rect x="${x-24}" y="${y-21}" width="48" height="77" fill="#336587" rx="8"/>
+ ${ring([x,y],14,white,night,4)+dot([x,y],gold,6)}`
+}
+function carPark(){
+ const a=[86,233],{b,c,arm,mark}=slopeArm(a,5,3,60,5,0,true)
+ const sun=dot([538,69],gold,25)+seq(8,i=>{
+  const ray=d=>[538+d*Math.cos(i*Math.PI/4),69+d*Math.sin(i*Math.PI/4)]
+  return line(ray(36),ray(45),gold,5)
+ })
+ const rays=seq(4,k=>{
+  const i=k+1
+  const x=a[0]+60*i
+  return line([x,22],[x,224-45*i],'#f8de93',3,draw)+path(`M${x-7} ${214-45*i}l7 10 7 -10`,gold,3)
+ })
+ return line([21,289],[613,289],muted,4)+group(rays,'rise',1.18)+arm+barrierPost(a)+sun+
+  label(a,-41,10,'A',gold,32)+txt(530,151,'Light falls',white,28)+txt(530,189,'straight down',gold,27)+
+  group(mark+line([113,233],c,muted,4,dash)+line(b,[326,289],violet,4,dash)+right(c)+
+    txt(178,120,'5 m',white,31)+txt(368,158,'3 m',violet,30)+
+    line([86,289],[326,289],mint,9,draw)+txt(208,335,'Shadow = ?',mint,30),'rise',1.16)
+}
+function liftBarrier(rise,previous){
+ const a=[75,267],{arm,mark,b,c,run}=slopeArm(a,5,rise,60,5,previous,true)
+ const guides=(rise?line([90,267],c,mint,5)+line(b,[c[0],323],muted,3,dash)+right(c)+mark+
+   label(lerp(b,c),40,10,rise+' m',violet,29):line(b,[b[0],323],muted,3,dash)+txt(219,154,'A = 0°',gold,36))+
+  label(lerp(a,b),-23,-26,'5 m',white,31)+line([75,323],[c[0],323],mint,8,draw)+
+  txt((75+c[0])/2,309,run+' m',mint,30)
+ const graphic=line([33,323],[407,323],muted,4)+arm+barrierPost(a)+label(a,-42,10,'A',gold,32)+
+  group(guides,'rise',1.1)+txt(524,71,'cos A',white,36)+
+  group(txt(524,127,'Reach',mint,30)+line([452,146],[596,146],muted,3)+txt(524,184,'Arm',white,30)+
+   txt(524,263,run+'/5',gold,44),'rise',1.2)
+ const detail=rise?'The tip is 4 m above the pivot. The arm still measures 5 m but it sticks out only 3 m. The steeper the arm gets, the shorter its shadow under overhead light.':
+  'The arm lies flat. The whole 5 m stretches across. The angle has shrunk to zero and the triangle has flattened into a line. The full shadow shows why cos 0° = 1.'
+ return {graphic,feedback:run+'/5 · '+run/5+' m across per metre of arm',detail}
+}
+function barrierParts(){
+ const a=[67,253],b=[347,43],c=[347,253]
+ return line(a,b,white,6)+line(b,c,violet,5)+right(c)+arc(a,64,360-rampAngle,360)+
+  label(a,-27,10,'A',gold,31)+txt(171,116,'5 m',white,31)+txt(387,158,'3 m',violet,28)+
+  seq(5,i=>{
+   const t=lerp(a,b,i/5),p=lerp(a,c,i/5),q=lerp(a,c,(i+1)/5)
+   return group((i?line(t,p,muted,2,dash):'')+dot(t,gold,7)+
+    line([p[0]+6,p[1]],[q[0]-6,q[1]],mint,9),'rise',i*.34)
+  })+dot(b,gold,7)+txt(207,300,'4 m reach',mint,30)+txt(521,96,'1 m along',white,29)+
+  group(txt(521,149,'0.8 m',mint,35)+txt(521,185,'across',mint,27),'rise',.38)+
+  group(txt(520,279,'cos A = 4/5',gold,32),'rise',1.52)
+}
+function craneBoom(guess){
+ const a=[64,263],b=[352,47],c=[352,263],ok=guess==='15',colour=ok?mint:rose
+ const tip=guess?lerp(a,b,Number(guess)/15):b
+ const boom=guess?line(a,tip,colour,12)+line(tip,[tip[0],263],colour,4,dash)+dot(tip,white,8):
+   line(a,b,gold,10,draw)
+ const hints={'9.6':'A boom shorter than 12 m can’t reach 12 m across. The reach is the four parts you already know.',
+  12:'Only a level boom can reach its full length across. The sloping boom must be longer.',
+  15:'Right! Four parts cover 12 m. Five parts along the boom give 15 m.'}
+ const graphic=line(a,b,muted,4,dash)+line(b,c,muted,4,dash)+line(a,c,mint,6)+right(c)+
+  arc(a,58,360-rampAngle,360)+boom+line([64,266],[64,306],muted,17)+
+  line([32,306],[99,306],white,10)+ring(a,12,gold,night,5)+label(a,-33,6,'A',gold,28)+
+  ring(c,10,mint,night,4)+txt(220,330,'12 m reach',mint,30)+
+  txt(498,69,'cos A = 4/5',white,32)+txt(498,165,guess&&!ok?'Your pick':'Boom',white,30)+
+  group(txt(498,218,guess?guess+' m':'?',guess?colour:gold,37))+
+  (guess?txt(496,290,'Reaches '+Number((guess*4/5).toFixed(2))+' m',colour,26):'')
+ return {graphic,ok,feedback:guess?guess+' m · '+hints[guess]:''}
+}
+export function cosineScene(step,key,previous){
+ if(step===0)return {graphic:carPark()}
+ if(step===1)return liftBarrier(Number(key??3),Number(previous??0))
+ if(step===2)return {graphic:barrierParts()}
+ return craneBoom(key)
 }
