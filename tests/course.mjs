@@ -713,6 +713,35 @@ async function dialMotion(p){
  }
 }
 
+// While the Sun moves, the shadow must end on the same ray as the pole top.
+async function fieldMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('9/4/1')
+ for(const angle of [60,30]){
+  await p.locator('#fieldLab [data-sun="'+angle+'"]').tap()
+  const samples=await diagram.locator('.fieldAngle').evaluate(async field=>{
+   const move=field.getAnimations()[0],samples=[]
+   move.pause()
+   for(const t of [0,.5,1]){
+    move.currentTime=t*move.effect.getTiming().duration
+    await new Promise(requestAnimationFrame)
+    function bearing(selector){
+     const el=field.querySelector(selector)
+     const point=d=>el.getPointAtLength(d).matrixTransform(el.getCTM())
+     const a=point(0),b=point(el.getTotalLength())
+     return Math.atan2(a.y-b.y,b.x-a.x)*180/Math.PI
+    }
+    samples.push([bearing('[data-field]'),bearing('.sunOrbit path')])
+   }
+   return samples
+  })
+  for(const [ray,sun] of samples)assert.ok(Math.abs(ray-sun)<.1,JSON.stringify(samples))
+  assert.ok(Math.abs(samples[0][0]+angle-90)<.1)
+  assert.ok(samples[1][0]>30.1&&samples[1][0]<59.9)
+  assert.ok(Math.abs(samples[2][0]-angle)<.1)
+ }
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
@@ -734,7 +763,11 @@ async function geometryExamples(p){
   ['9/2','towerLab','distance',[['12','12 m up'],['8','8 m up'],['16','16 m up']],
    'guess',[['half','5√2 m'],['ten','10 m'],['cord','10√2 m']]],
   ['9/3','muralLab','lens',[['1.5','10 m rise'],['0','11.5 m rise'],['3.5','8 m rise']],
-   'guess',[['0','0 m'],['2','2 m'],['16','16 m']]]
+   'guess',[['0','0 m'],['2','2 m'],['16','16 m']]],
+  ['9/4','fieldLab','sun',[['30','9 m'],['45','3√3 m'],['60','3 m']],
+   'guess',[['short','2√3 m'],['long','6√3 m'],['same','6 m']]],
+  ['9/5','climbLab','camera',[['0','4√3 m'],['1.5','3.5√3 m'],['3','3√3 m']],
+   'guess',[['near','4√3 m'],['gap','12 − 4√3 m'],['sum','12 + 4√3 m']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -766,6 +799,17 @@ async function geometryExamples(p){
     const ray=await diagram.locator('line[data-ray]').evaluate(l=>
      [l.x1.baseVal.value,l.y1.baseVal.value,l.x2.baseVal.value,l.y2.baseVal.value])
     assert.deepEqual(ray,[338-run,top+run,338,top],part+' '+key)
+   }else if(mode==='sun'||mode==='camera'){
+    // The pole and wall stay fixed. Only the ray's starting point moves.
+    const sun=mode==='sun'
+    const ray=await diagram.locator(sun?'line[data-field]':'line[data-wall]').evaluate(l=>
+     [l.x1.baseVal.value,l.y1.baseVal.value,l.x2.baseVal.value,l.y2.baseVal.value])
+    const topX=sun?380:315,topY=sun?274-108*Math.sqrt(3):40
+    const startY=sun?274:280-20*Number(key)
+    const angle=sun?Number(key):60
+    const run=(startY-topY)/Math.tan(angle*Math.PI/180)
+    const expected=[topX-run,startY,topX,topY]
+    assert.ok(ray.every((v,i)=>Math.abs(v-expected[i])<.1),JSON.stringify({part,key,expected,ray}))
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -783,7 +827,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(['run','vertical','distance','lens'].includes(mode)){
+  if(['run','vertical','distance','lens','sun','camera'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -968,6 +1012,7 @@ try{
    await run(flight,'reduce')
    await run(geometryExamples,'reduce')
    await run(dialMotion,'no-preference')
+   await run(fieldMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

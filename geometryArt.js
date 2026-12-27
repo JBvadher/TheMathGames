@@ -175,6 +175,8 @@ function applications(p,s){
  if(p===1)return moonScene(s).graphic
  if(p===2)return towerScene(s).graphic
  if(p===3)return muralScene(s).graphic
+ if(p===4)return fieldScene(s).graphic
+ if(p===5)return climbScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -186,28 +188,16 @@ function applications(p,s){
  const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
- if(p<=6){
-  const a=[30,60,30][p-4],w=[350,124,333][p-4],h=w*Math.tan(a*degree)
-  const x=300-w/2,o=p===6?51:0
-  const A=[x,H-o],T=[x+w,H-o-h],B=[T[0],H],E=[T[0],A[1]]
-  let out=sky
-  if(p===4){
-   out+=dot([T[0]+68,T[1]-68/root],gold,22)+line([T[0]+39,T[1]-39/root],T,gold,2,dash)+line(T,E,white,8)
-  }else if(p===6){
-   out+=poly([[T[0],T[1]-26],[T[0]+22,T[1]],[T[0],T[1]+30],[T[0]-22,T[1]]],rose,'66')+
+ if(p===6){
+  const w=333,x=300-w/2
+  const A=[x,H-51],T=[x+w,H-51-w/root],E=[T[0],A[1]]
+  let out=sky+poly([[T[0],T[1]-26],[T[0]+22,T[1]],[T[0],T[1]+30],[T[0]-22,T[1]]],rose,'66')+
     line([T[0],T[1]-26],[T[0],T[1]+30],white,2)+line([T[0]-22,T[1]],[T[0]+22,T[1]],white,2)+
-    path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)
-  }else out+=wall(T,B)
-  out+=line(A,T,gold,4,draw)+(p!==4&&p!==6?camera(A,-a):dot(A,mint))
-  out+=line(A,E,mint,3,o?dash:'')+line(T,E,violet,3,p===6?dash:'')+right(E)+
-   arc(A,46,-a,0)+label(A,a===60?54:66,a===60?-21:-11,a+'°',gold,22)
-  const run=['9 m','x',''][p-4]
-  const rise=p===5?'12 m':'h'
-  if(run)out+=label(lerp(A,E),0,o?23:29,run,mint,22)
-  out+=label(lerp(T,E),p===6?30:65,7,rise,violet)
-  if(p===6)out+=label(lerp(A,T),-19,-12,'20 m',gold)
-  if(s)out+=group(txt(148,41,['tan 30° = h/9','tan 60° = 12/x','sin 30° = h/20'][p-4],white,23))
-  if(s===2)out+=banner(['h = 3√3 m','x = 4√3 m','h = 10 m'][p-4])
+    path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)+
+   line(A,T,gold,4,draw)+dot(A,mint)+line(A,E,mint,3,dash)+line(T,E,violet,3,dash)+right(E)+
+   arc(A,46,-30,0)+label(A,66,-11,'30°',gold,22)+label(lerp(T,E),30,7,'h',violet)+label(lerp(A,T),-19,-12,'20 m',gold)
+  if(s)out+=group(txt(148,41,'sin 30° = h/20',white,23))
+  if(s===2)out+=banner('h = 10 m')
   return out
  }
  if(p===7||p===8){
@@ -1076,4 +1066,166 @@ export function muralScene(step,key,previous){
  if(step===1)return liftLens(Number(key??1.5),Number(previous??1.5))
  if(step===2)return {graphic:measureWhale()}
  return concert(key)
+}
+
+// 9.4. Hold the pole still. The ray and shadow share one horizontal scale.
+const root3=Math.sqrt(3)
+function fieldSun([x,y],r){
+ return dot([x,y],gold,r)+seq(8,i=>line(aim([x,y],r+5,45*i),aim([x,y],r+10,45*i),gold,3))
+}
+function sportsField(){
+ const a=[58,277],base=[388,277],top=[388,277-330/root3]
+ const stands=seq(18,i=>{
+  const x=36*i,y=216-24*Math.cos(i*.36)
+  return path(`M${x} 258V${y}h35V258Z`,'none',0,'#274564')+
+   seq(3,j=>line([x+5+j*11,y+10],[x+7+j*11,y+10],i%3?muted:gold,5))
+ })
+ const lamps=path(`M388 ${top[1]}h74v52h-74Z`,white,3,'#3b5480')+
+  seq(6,i=>dot([402+(i%3)*23,top[1]+14+Math.floor(i/3)*24],white,8))+
+  line([388,top[1]+81],[451,top[1]+52],muted,5)
+ return stands+path('M0 251H640V360H0Z','none',0,'#174e48')+
+  seq(8,i=>line([i*91,253],[i*128-135,360],'#20685c',21))+
+  line([0,277],[640,277],white,3)+lamps+line(top,base,violet,9)+right(base,-1,-1,21)+
+  line(aim(top,81,30),a,gold,4,draw)+fieldSun(aim(top,94,30),21)+
+  group(line(a,base,mint,9)+dot(a,white,8)+arc(a,74,330,360)+label(a,104,-18,'30°',gold,30),'angleFade',.85)+
+  txt(220,329,'9 m shadow',mint,32)+txt(510,207,'Height = ?',white,30)
+}
+function compareSun(angle,old){
+ const h=108*root3,top=[380,274-h],base=[380,274]
+ const run=n=>h/Math.tan(n*degree)
+ const span=run(angle),a=[380-span,274]
+ const length={30:'9 m',45:'3√3 m',60:'3 m'}[angle]
+ const orbit=`<g transform="translate(${top})"><g class="sunOrbit" transform="rotate(${-angle})">
+  ${line([0,0],[48,0],gold,3,dash)+fieldSun([64,0],17)}
+ </g></g>`
+ const rays=`<g class="fieldAngle" style="--from-cot:${run(old)/h};--cot:${span/h};--to-cot:${span/h}">
+  ${orbit}<g class="fieldRays">
+  <line data-field="" x1="${a[0]}" y1="274" x2="380" y2="${top[1]}" stroke="${gold}" stroke-width="5"/>
+  ${line(a,base,mint,8)}
+ </g></g>`
+ const graphic=line([25,274],[607,274],muted,3)+rays+
+  line(top,base,violet,7)+right(base)+dot(top,white,6)+
+  txt(515,105,'Pole',white,29)+txt(515,152,'3√3 m',violet,36)+
+  group(arc(a,43,360-angle,360)+dot(a,white,7)+label(a,angle===60?64:77,angle===30?-15:-25,angle+'°',gold,28)+
+   txt(380-span/2,326,length,mint,32)+txt(515,221,'Shadow',white,28)+txt(515,264,length,mint,33),'angleFade',1.1)
+ const detail=angle===45?'At 45°, each metre across goes with one metre up. The shadow now matches the pole’s height. Both measure 3√3 m, about 5.2 m.':
+  'At 60°, the sunlight comes down more steeply. The pole still measures 3√3 m. Divide by tan 60° = √3 to get a shadow just 3 m long.'
+ return {graphic,detail,feedback:angle+'° · Shadow '+length+' · Same pole'}
+}
+function scaleShadow(){
+ const a=[44,265],base=[404,265],top=[404,265-360/root3]
+ const small=1/(3*root3),unit=lerp(a,base,small),high=lerp(a,top,small)
+ const whole=poly([a,base,top],violet,'24')+line(a,base,mint,6)+line(base,top,violet,6)+line(a,top,gold,5)
+ return `<g class="scaleField" style="--factor:${small}">${whole}</g>`+
+  line(unit,high,white,3,dash)+line(a,unit,mint,5)+line(a,high,gold,5)+
+  group(right(base)+arc(a,102,330,360)+label(a,138,-25,'30°',gold,28)+
+   txt(225,321,'9 m across',mint,30),'angleFade',1.7)+
+  txt(521,53,'Small',white,27)+txt(521,97,'1 up',violet,28)+txt(521,140,'√3 across',mint,29)+
+  group(txt(521,212,'Full size',white,27)+txt(521,255,'3√3 m up',violet,29)+txt(521,300,'9 m across',mint,28),'angleFade',1.7)
+}
+function flagTrial(key){
+ const base=[407,262],top=[407,58],target=[407-204*root3,262]
+ const options={
+  short:[2*root3,'2√3 m','That gives 6 × tan 30°. We know the rise, so divide by the tangent to get the run.'],
+  long:[6*root3,'6√3 m','Yes! The ray from the top meets your tip. Dividing by 1/√3 multiplies 6 by √3.'],
+  same:[6,'6 m','That would work at 45°. At 30°, the shadow stretches farther than the pole is tall.']
+ }
+ const ok=key==='long',colour=ok?mint:rose
+ let marker=txt(215,321,'Shadow = ?',mint,30),feedback=''
+ if(key){
+  const [value,labelText,hint]=options[key],tip=[407-34*value,262]
+  feedback=labelText+' · '+hint
+  marker=line(target,top,gold,4)+dot(target,gold,8)+line(tip,base,colour,8)+dot(tip,white,8)+
+   txt(238,320,'Your pick  '+labelText,colour,30)+arc(target,60,330,360)+label(target,93,-17,'30°',gold,27)
+ }
+ const graphic=line([15,262],[621,262],muted,4)+line(base,top,violet,7)+
+  path('M408 58q30 15 78 0v52q-33 14 -78 0Z',rose,3,'#cd5067')+
+  dot(top,white,7)+line(top,aim(top,59,210),gold,4,draw)+right(base)+
+  txt(161,86,'Sun at 30°',gold,31)+txt(477,198,'6 m',violet,32)+marker
+ return {graphic,feedback,ok}
+}
+export function fieldScene(step,key,previous){
+ if(step===0)return {graphic:sportsField()}
+ if(step===1)return compareSun(Number(key??30),Number(previous??30))
+ if(step===2)return {graphic:scaleShadow()}
+ return flagTrial(key)
+}
+
+// 9.5. A fixed wall and a 60° sight line. Measure from the lens.
+function climbingWall(x,w){
+ const handholds=seq(16,i=>{
+  const u=x+w*(.16+((i*5)%7)/9),v=55+i*14
+  return `<g transform="translate(${u} ${v}) rotate(${(i%5-2)*27})">
+   ${path('M-9 0Q-7 -6 5 -5L9 2L5 6L-7 4Z',night,1.5,[gold,mint,rose,violet][i%4])+dot([0,0],night,1.5)}
+  </g>`
+ })
+ return path(`M${x} 40h${w}V280H${x}Z`,muted,3,'#2b4469')+
+  path(`M${x} 40l${w} 140v100Z`,'none',0,'#3d5273')+
+  seq(2,i=>line([x+w*(i+1)/3,40],[x+w*(i+1)/3,280],muted+'55',2,dash))+
+  handholds+line([x,40],[x+w,40],white,4)
+}
+function wallShot(){
+ const top=[365,40],base=[365,280],lens=[365-240/root3,280]
+ return line([27,280],[611,280],muted,4)+climbingWall(365,112)+
+  line(top,base,violet,7)+line(lens,base,mint,5)+line(lens,top,gold,5,draw)+
+  right(base)+arc(lens,45,300,360)+label(lens,71,-29,'60°',gold,32)+
+  lensIcon(lens)+txt(285,329,'How far?',mint,31)+txt(548,172,'12 m',violet,35)+
+  group(txt(129,135,'Aim here',white,29)+path('M205 123L336 47l-23 -1M336 47l-10 20',white,3),'angleFade',1.15)
+}
+function cameraDistance(height,previous){
+ const rise=12-height,run=20*rise/root3,earlier=12-previous
+ const a=[315-run,280-height*20],corner=[315,a[1]],answer=rise/3+'√3 m'
+ const offset=20*(height-previous),sourceStyle=`--dx:${-offset/root3}px;--dy:${offset}px`
+ const lineOfSight=`<line data-wall="" x1="${a[0]}" y1="${a[1]}" x2="315" y2="40" stroke-width="5" stroke="${gold}"
+  class="heightRay" style="${sourceStyle};transform-origin:${a[0]}px ${a[1]}px;--factor:${earlier/rise}"/>
+  <g class="heightSource" style="${sourceStyle}">${lensIcon(a)+arc(a,35,300,360)+label(a,53,-21,'60°',gold,26)}</g>`
+ const detail='The lens is '+height+' m up. The wall above it measures 12 − '+height+' = '+rise+' m. Keep the angle at 60° and divide this smaller rise by √3. The new distance is '+answer+', about '+(rise/root3).toFixed(1)+' m.'
+ const graphic=line([21,280],[601,280],muted,3)+climbingWall(315,90)+lineOfSight+
+  group(line([315,40],corner,violet,6)+right(corner)+line(a,corner,mint,5)+
+   (height?line(corner,[315,280],rose,6)+line(a,[a[0],280],rose,3,dash)+label(a,-64,31,height+' m',rose,27):'')+
+   txt(516,75,'Rise',white,28)+txt(516,119,rise+' m',violet,35)+txt(516,190,'Run',white,28)+
+   txt(516,237,answer,mint,32)+txt(244,329,'≈ '+(rise/root3).toFixed(1)+' m across',mint,31),'angleFade',1.1)
+ return {graphic,detail,feedback:rise+' m rise ÷ √3 = '+answer+' across'}
+}
+function fourClimbsUp(){
+ const a=[100,279],d=60/root3,b=[100+4*d,39],c=[b[0],a[1]]
+ const pieces=seq(4,i=>{
+  const p=lerp(a,b,i/4),q=lerp(a,b,(i+1)/4),corner=[q[0],p[1]]
+  return group(line(p,corner,mint,6)+line(corner,q,violet,6)+dot(q,white,6),'angleFade',.25+i*.49)
+ })
+ return line(a,b,gold,4)+line(a,c,muted,2,dash)+line(b,c,muted,2,dash)+pieces+
+  txt(171,328,'4 × √3 m',mint,32)+line([283,39],[283,279],violet,3)+
+  seq(5,i=>line([275,39+60*i],[291,39+60*i],violet,3))+
+  txt(346,169,'12 m',violet,29)+txt(484,54,'One step',white,30)+
+  line([427,248],[510,248],mint,6)+line([510,248],[510,248-83*root3],violet,6)+
+  line([427,248],[510,248-83*root3],gold,5)+right([510,248])+arc([427,248],24,300,360)+
+  txt(470,225,'60°',gold,23)+txt(565,184,'3 m',violet,29)+txt(468,296,'√3 m',mint,30)
+}
+function festivalGap(key){
+ const x=335,y=252,far=[x-204,y],near=[x-204/root3,y],top=[x,48],base=[x,y]
+ const trials={
+  near:['4√3 m','That goes from B to the tower. We want the stretch from A to B.'],
+  gap:['12 − 4√3 m','Yes! Subtract the shared stretch from the full 12 m.'],
+  sum:['12 + 4√3 m','Adding puts the cameras on opposite sides. Both cameras here are left of the tower.']
+ }
+ const ok=key==='gap',color=ok?mint:rose
+ const left=key==='near'?near[0]:far[0],rightX=key==='sum'?x+204/root3:key==='near'?x:near[0]
+ const measure=key?line([left,296],[rightX,296],color,6)+
+  [left,rightX].map(u=>line([u,262],[u,305],color,4)).join('')+
+  txt(309,338,'Your pick  '+trials[key][0],color,30):txt(246,323,'Gap = ?',mint,32)
+ const graphic=line([40,y],[610,y],muted,4)+line(top,base,violet,7)+
+  seq(4,i=>line([x+40*i,48],[x+40*i,76],muted,2)+dot([x+i*40,76],[rose,mint,gold,violet][i],9))+
+  line(top,[x+130,48],white,5)+txt(426,162,'12 m',violet,32)+
+  line(far,top,gold,4,draw)+line(near,top,mint,4,draw)+right(base)+
+  arc(far,33,315,360)+arc(near,32,300,360,mint)+
+  label(far,54,-14,'45°',gold,24)+label(near,54,-22,'60°',mint,25)+
+  dot(far,gold,8)+dot(near,mint,8)+label(far,-22,27,'A',gold,25)+label(near,17,27,'B',mint,25)+
+  measure
+ return {graphic,feedback:key?trials[key].join(' · '):'',ok}
+}
+export function climbScene(step,key,previous){
+ if(step===0)return {graphic:wallShot()}
+ if(step===1)return cameraDistance(Number(key??0),Number(previous??0))
+ if(step===2)return {graphic:fourClimbsUp()}
+ return festivalGap(key)
 }

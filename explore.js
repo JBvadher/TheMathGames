@@ -3,7 +3,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {fieldScene,climbScene,towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -325,6 +325,10 @@ function bindShadow(step){
 }
 
 const views={
+ '9/4/1':['field','sun','Sun angle above the horizon',[['30','30°'],['45','45°'],['60','60°']],fieldScene],
+ '9/4/3':['field','guess','How long is the shadow?',[['short','2√3 m'],['long','6√3 m'],['same','6 m']],fieldScene],
+ '9/5/1':['climb','camera','Lens height above ground',[['0','0 m'],['1.5','1.5 m'],['3','3 m']],climbScene],
+ '9/5/3':['climb','guess','Camera gap in metres',[['near','4√3'],['gap','12 − 4√3'],['sum','12 + 4√3']],climbScene],
  '9/2/1':['tower','distance','Light to tower base',[['12','12 m'],['8','8 m'],['16','16 m']],towerScene],
  '9/2/3':['tower','guess','Height above the anchor?',[['half','5√2 m'],['ten','10 m'],['cord','10√2 m']],towerScene],
  '9/3/1':['mural','lens','Lens height above ground',[['1.5','1.5 m'],['0','0 m'],['3.5','3.5 m']],muralScene],

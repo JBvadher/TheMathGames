@@ -452,3 +452,15 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 @keyframes changeSource{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
 @keyframes foldHeight{from{transform:scaleY(1)}to{transform:scaleY(-1)}}
 @keyframes moveStrip{from{transform:none}to{transform:translateX(145px)}}
+
+#climbLab button[data-guess]{padding-inline:2px;white-space:nowrap}
+#climbLab button[data-guess=near]{flex:.67}
+@property --cot{syntax:"<number>";initial-value:1;inherits:true}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .fieldAngle{animation:fieldRun 1.1s ease-in-out both}
+ html:not(.still) .diagram .fieldRays{transform-origin:380px 274px;transform:scaleX(calc(var(--cot) / var(--to-cot)))}
+ html:not(.still) .diagram .sunOrbit{transform:rotate(calc(atan(var(--cot)) - 90deg))}
+ html:not(.still) .diagram .scaleField{transform-origin:44px 265px;animation:growShadow 1.45s ease-in-out .35s both}
+}
+@keyframes fieldRun{from{--cot:var(--from-cot)}to{--cot:var(--to-cot)}}
+@keyframes growShadow{from{transform:scale(var(--factor))}to{transform:scale(1)}}
