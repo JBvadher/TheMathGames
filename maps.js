@@ -1,4 +1,4 @@
-// 7.1 and 7.8. Draw and describe the selected coordinates from the same model.
+// 7.1, 7.8 and 7.9. Draw and describe the selected coordinates from the same model.
 const mint='#64ebc5',gold='#ffcf71',lilac='#c4b1ff',rose='#ff9d90',white='#f3f7ff',blue='#b6cee8',ink='#101b31'
 const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const pair=([x,y])=>('('+x+', '+y+')').replaceAll('-','−')
@@ -196,4 +196,146 @@ export function bindMap(part,step){
  }
  for(const b of buttons)b.onclick=()=>select(b)
  if(step===1)select(buttons[0],true)
+}
+
+// 7.9. Keep the vertical movement in fifths until the decimal check.
+const photoPoint=k=>pair([k-2,(5-3*k)+'/5'])
+function flightPlan(){
+ const xy=i=>[94+68*i,125+40.8*i]
+ const city=seq(24,i=>{
+  const x=8+i%6*108,y=7+Math.floor(i/6)*90
+  return `<rect x="${x}" y="${y}" width="88" height="70" rx="10" fill="${i%4===0?'#245054':'#203a54'}"/>
+   <path d="M${x+12} ${y+12}h44v17h-25v18h-19Z" fill="#172d43"/>`
+ })
+ const drone=`<g class="cameraDrone">
+  <path d="M0 16L-16 77H16Z" fill="#ffdd8b66"/>
+  <path d="M-37 -27L37 23M37 -27L-37 23" stroke="#a8cbe4" stroke-width="10"/>
+  ${[[-37,-27],[37,-27],[-37,23],[37,23]].map(p=>dot(p,16,'#244962',blue)+dot(p,6,mint)).join('')}
+  <rect x="-22" y="-22" width="44" height="41" rx="14" fill="${white}"/>
+  ${dot([0,5],13,ink,mint)+dot([3,1],4,white)}
+ </g>`
+ return city+`<path d="M380 -10Q446 111 327 189T262 380" stroke="#285d7e" stroke-width="54" fill="none"/>
+ <path d="M380 -10Q446 111 327 189T262 380" stroke="#468fa6" stroke-width="3" fill="none" stroke-dasharray="12 22"/>`+
+  line(xy(0),xy(5),blue,5,'stroke-dasharray="8 10"')+
+  line(xy(0),xy(2),gold,6,trace(.3))+seq(6,i=>dot(xy(i),10,i===2?gold:white))+
+  text(106,90,'A (−2, 1)',mint,30)+text(527,302,'B (3, −2)',lilac,30)+
+  text(500,63,'5 equal steps',white,30)+
+  `<g transform="translate(${xy(2)[0]} ${xy(2)[1]-77})">${drone}</g>`+
+  reveal(text(122,265,'Photo at P',gold,32)+text(122,319,'Step 2',white,29)+
+   line([193,239],xy(2),gold,3)+dot(xy(2),12,gold),2)
+}
+
+function flightScale(k,from){
+ // On the map both axes use 60 units per square. The enlarged ruler
+ // uses 16 units per fifth, so its reading moves in sync with the pin.
+ const x=59+k*60,y=65+k*36,rulerY=49+k*48
+ const diff=from-k
+ const grid=seq(6,i=>line([59+i*60,46],[59+i*60,260],i===2?blue:'#3c5874',i===2?3:2))+
+  seq(4,i=>line([33,65+60*i],[388,65+60*i],i===1?blue:'#3c5874',i===1?3:2))+
+  text(179,32,'y',blue,25)+text(399,133,'x',blue,25)+
+  text(152,114,'0',blue,23)+text(68,41,'A',mint,30)+text(374,278,'B',lilac,30)
+ const ticks=seq(16,i=>{
+  const top=49+16*i,major=i%5===0
+  return line([major?464:484,top],[503,top],major?white:blue,major?4:2)+
+   (major?text(540,top+9,String(1-i/5).replace('-','−'),white,26):'')
+ })
+ return grid+line([59,65],[359,245],lilac,6)+
+  seq(6,i=>dot([59+i*60,65+i*36],8,white))+
+  `<g class="flightPoint" style="--dx:${60*diff}px;--dy:${36*diff}px">${dot([x,y],9,gold)}</g>`+
+  text(524,29,'y in fifths',blue,26)+line([502,49],[502,289],blue,3)+ticks+
+  `<g class="flightTick" style="--dy:${48*diff}px">
+   ${line([463,rulerY],[502,rulerY],gold,6)}
+   <path d="M455 ${rulerY}l-20 -10v20Z" fill="${gold}"/>
+  </g>`+
+  reveal(text(210,328,'P = '+photoPoint(k),gold,34)+
+   text(513,335,'y = '+String((5-3*k)/5).replace('-','−'),gold,28),.68)
+}
+
+function votes(start){
+ const back=start==='B',n=back?3:2
+ const tile=(i,letter)=>{
+  const left=61+106*i
+  return `<rect x="${left}" y="112" width="94" height="76" rx="13" fill="${letter==='A'?mint:lilac}"/>
+   <text x="${left+47}" y="163" text-anchor="middle" style="font-size:36px;font-weight:800;fill:${ink}">${letter}</text>`
+ }
+ return text(320,44,'Start with five votes for '+start,white,31)+text(320,86,'Switch '+n+' to '+(back?'A':'B'),gold,28)+
+  seq(5,i=>{
+   const letter=i<3?'A':'B'
+   if(letter===start)return tile(i,start)
+   return tile(i,start)+`<g class="voteSwitch" style="--delay:${.52+.68*(back?i:4-i)}s">${tile(i,letter)}</g>`
+  })+reveal(text(205,242,'3 for A',mint,32)+text(464,242,'2 for B',lilac,32),1.96)+
+  reveal(text(320,322,'P = (3A + 2B) ÷ 5',gold,38),2.44)
+}
+
+function stageLights(key){
+ const point=f=>[93+440*f,285-220*f]
+ const [x,y]=point(3/5)
+ const strip=line(point(0),point(1),'#455978',25)+line(point(0),point(1),'#243750',16)+
+  seq(11,i=>dot(point(i/10),i===6?13:7,i===6?gold:white))+
+  dot([x,y],24,'#ffdf5824',gold)+text(109,339,'A (−4, −1)',mint,29)+text(513,35,'B (6, 4)',lilac,29)+
+  line([x,y-30],[x-44,68],gold,3)+text(231,56,'P (2, 2)',gold,30)
+ if(!key)return strip+reveal(text(446,274,'AP : PB = ?',white,32),.3)
+ const [m,n]=key.split(':').map(Number),[u,v]=point(m/(m+n))
+ const colour=key==='3:2'?mint:rose
+ return strip+reveal(
+  `<path class="lightGuess" d="M${u} ${v+25}l-13 24h26Z" fill="${colour}"/>`+
+  text(448,292,key.replace(':',' : '),colour,33)+text(448,333,m+' of '+(m+n)+' parts',white,26),.15)
+}
+
+export function flightScene(step,key,from=0){
+ if(step===0)return flightPlan()
+ if(step===1)return flightScale(Number(key??2),from)
+ if(step===2)return votes(key??'A')
+ return stageLights(key)
+}
+
+const flightOptions=[
+ null,
+ ['Photo step','step',['1','2','3','4'],'2'],
+ ['Count from either end','start',['A','B'],'A'],
+ ['Choose AP : PB','split',['2:3','3:2','3:5'],null]
+]
+export function flightControls(step){
+ const [title,attr,values]=flightOptions[step]
+ return `<section class="exampleLab" id="flightLab"><p>${title}</p>
+  <div role="group" aria-label="${title}">${values.map(k=>`<button data-${attr}="${k}" aria-pressed="false">${k.replace(':',' : ')}</button>`).join('')}</div>
+  <output aria-live="polite"></output></section>`
+}
+function flightFeedback(step,key){
+ if(step===1){
+  const k=Number(key)
+  return 'From A, move '+k+' right and '+(3*k)+'/5 down. P = '+photoPoint(k)+'.'
+ }
+ if(step===2)return key==='A'?'Two steps from A leave three votes for A.':'Three steps back from B give three votes to A. Same photo!'
+ return key==='2:3'?'2 : 3 puts the marker closer to A. The gold light is closer to B.':
+  key==='3:5'?'3 : 5 compares AP with the whole strip. We need just the part after P. How many of the five parts remain?':
+  '3 : 2 matches the light. Go three parts from A and two remain to B.'
+}
+export function bindFlight(step){
+ const panel=document.querySelector('#flightLab'),buttons=panel.querySelectorAll('button')
+ const [,attr,,initialKey]=flightOptions[step]
+ const copy=document.querySelector('.explain .copy'),original=copy.textContent
+ let previous=initialKey
+ function select(key,initial=false){
+  const svg=document.querySelector('#picture svg')
+  if(!initial){
+   svg.innerHTML=flightScene(step,key,previous)
+   if(step===3||svg.closest('.frozen'))for(const a of svg.getAnimations({subtree:true}))a.finish()
+  }
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset[attr]===key))
+  panel.classList.toggle('retry',step===3&&key!=='3:2')
+  const feedback=flightFeedback(step,key)
+  panel.querySelector('output').textContent=feedback
+  if(key===initialKey)copy.textContent=original
+  else if(step===1){
+   const k=Number(key),y=5-3*k
+   copy.textContent='Start at A(−2, 1). Each step goes 1 right and 3/5 down. After '+k+(k===1?' step':' steps')+', x = −2 + '+k+' = '+(k-2)+'. For y, start at 1 = 5/5 and count down '+(3*k)+' small ticks. That puts you '+Math.abs(y)+(Math.abs(y)===1?' tick':' ticks')+(y>0?' above':' below')+' zero.'
+  }else if(step===2){
+   copy.textContent='Fly backwards from B. The same photo is three steps away. Start with five votes for B. Move three to A and two remain with B. You get the same point from either end.'
+  }
+  svg.setAttribute('aria-label',copy.textContent+' '+feedback)
+  previous=key
+ }
+ for(const b of buttons)b.onclick=()=>select(b.dataset[attr])
+ if(initialKey)select(initialKey,true)
 }

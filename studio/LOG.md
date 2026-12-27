@@ -201,3 +201,13 @@ Part 7.8 previously suggested that starting from B would reverse the ratio. Star
 R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §§7.1–7.3](https://ncert.nic.in/textbook/pdf/jemh107.pdf). Three specialists contributed independent answers, regression cases and two auditioned tips. Chrome and WebKit passed 140 lessons, progress, reduced motion and audio release at 320 px. All clips decoded. Extra checks included 320 and 1280 px screenshots, pause and replay, static overview, corrected guesses, and measured positions at the start, turn and end of the walks. No new student or physical device results.
 
 For a voluntary check, ask why walking up first can still lead to lunch and how far to walk from B for a 3 to 1 split. Next, make the fractional stop in 7.9 easier to see and test the weights from both directions.
+
+## 27 December 2026 · the drone photo just below zero
+
+In 7.9 the pin at (0, −1/5) nearly covered the origin. A learner could read the fraction without seeing its sign or why the endpoint weights appear in reverse. The drone now flies two of five equal steps. A separate ruler magnifies each fifth. At the photo the pin is one tick below zero. Switching one of five votes from A to B changes the average by one fifth of the trip. Counting from either end leaves the same three A votes and two B votes.
+
+Practice reverses the problem. The gold stage light stays fixed while an arrow shows where each proposed split lands. A 3 to 5 split puts the arrow three eighths of the way along. The gold light is three fifths of the way along, giving a 3 to 2 split.
+
+R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §7.3](https://ncert.nic.in/textbook/pdf/jemh107.pdf). Three specialists checked the calculations, added regression tests and auditioned the optional tip. Local Chrome and WebKit passed 140 lessons, saved progress, reduced motion, corrected answers and audio shutdown. All clips decoded. Extra checks covered 320 and 1280 px screenshots, pause, replay, overview, and the synchronised positions of the drone, pin and ruler. No new student or physical phone results.
+
+A voluntary check could ask why A gets three votes when the photo is only two steps from A. Then try a vertical strip where the horizontal coordinates cannot tell us the ratio. Next, check how repeating the move from a midpoint works when one coordinate stays fixed.

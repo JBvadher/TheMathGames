@@ -69,7 +69,7 @@ export const coach={
 "An exact square root is already an answer. Look for a perfect square hiding inside before you reach for a calculator.",
 "Find the halfway point in each direction separately. Average the horizontal coordinates, then the vertical ones.",
 "The water stop is at P. One part before it, two after it. That's three equal parts altogether. From point A, walk one part towards B. Starting at B? Walk two parts back. Stop after just one and you'll still be thirsty!",
-"A point closer to the start should give more weight to the start. Check that the weights add up to one whole trip.",
+"Our drone snaps a photo after two of five equal steps. Two steps from A, three from B. Closer to A! Imagine five votes. Start with all five for point A. Each step hands one vote to B. After two steps? Three votes for point A. Two for point B.",
 "A midpoint makes two equal steps. Work out how you got from the start to the middle. Repeat that exact step to find the finish."
 ],
 8:[

@@ -1,4 +1,4 @@
-import {mapScene} from './maps.js'
+import {mapScene,flightScene} from './maps.js'
 // Shared drawing vocabulary, in a 640 by 360 coordinate system.
 const mint='#63ebbf',gold='#ffce71',rose='#ff8b89',violet='#b5a2ff',white='#f4f7ff',muted='#8ca2c4',night='#101b31'
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -72,15 +72,15 @@ function triangles(p,s){
 export function geometryArt(ch,part,step){return [triangles,coordinates,trig,applications,circles][ch-6](part,step)}
 
 function coordinates(p,s){
+ if(p===9)return flightScene(s)
  if(p===1||p===8)return mapScene(p,s)
- const [x,y,u,v]=[null,[0,0,-3,-2],[-3,1,1,4],[-2,-1,2,2],[3,2,-1,-1],[-1,-1,2,2],[-4,-2,2,2],null,[-2,1,3,-2],[-3,-1,3,3]][p-1]
+ const [x,y,u,v]=[null,[0,0,-3,-2],[-3,1,1,4],[-2,-1,2,2],[3,2,-1,-1],[-1,-1,2,2],[-4,-2,2,2],null,null,[-3,-1,3,3]][p-1]
  const at=(a,b)=>[181+34*a,180-34*b],A=at(x,y),B=at(u,v),C=at(u,y)
  const sign=n=>String(n).replace('-','−')
  const name=(a,b)=>'('+sign(a)+', '+sign(b)+')'
  const move=name(u-x,v-y)
  const side=(pos,str,c=white,n=24)=>txt(480,pos,str,c,n)
- const factor=p===9?2/5:1/2
- const P=lerp(A,B,factor)
+ const P=lerp(A,B,.5)
  let panel=''
  for(let j=-4;j<=4;j++){
   panel+=line(at(j,-4.4),at(j,4.4),j?'#314460':muted,j?1.5:3)+line(at(-4.4,j),at(4.4,j),j?'#314460':muted,j?1.5:3)
@@ -99,16 +99,14 @@ function coordinates(p,s){
   if(s===2||s&&p>=4)panel+=group(side(242,'y change',violet,21)+side(274,sign(v)+' − '+(y<0?'('+sign(y)+')':y)+' = '+sign(v-y),violet))
   if(s===2)panel+=group(side(326,['','I · upper right','III · lower left','Move '+move,'d = √25 = 5','d = √25 = 5','d = 3√2'][p],gold))
  }else{
-  const letter=p===7||p===10?'M':'P'
   panel+=line(A,B,muted,3,dash)+side(60,'A '+name(x,y),mint)+side(99,p===10?'M (0, 1)':'B '+name(u,v),p===10?violet:gold)
   if(s||p===10){
    panel+=line(A,P,mint,5,draw)
    if(p!==10||s===2)panel+=line(P,B,violet,5,draw)
-   if(p===9)panel+=seq(4,k=>dot(lerp(A,B,(k+1)/5),white,4))
-   panel+=dot(P,violet,9)+label(P,0,-16,letter,violet)
+   panel+=dot(P,violet,9)+label(P,0,-16,'M',violet)
   }
-  if(s)panel+=group(side(159,p===10?'First move':'Total move',white,21)+side(193,p===10?'(3, 2)':move)+side(242,p===10?'Repeat it':p===7?'Take 1/2':'Take 2/5',mint))
-  if(s===2)panel+=group(side(304,['M (−1, 0)',null,'P (0, −1/5)','B (3, 3)'][p-7],gold))
+  if(s)panel+=group(side(159,p===10?'First move':'Total move',white,21)+side(193,p===10?'(3, 2)':move)+side(242,p===10?'Repeat it':'Take 1/2',mint))
+  if(s===2)panel+=group(side(304,p===7?'M (−1, 0)':'B (3, 3)',gold))
  }
  panel+=dot(A,mint,7)
  if(p>=3)panel+=label(A,0,y>v?-14:31,'A',mint)

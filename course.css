@@ -392,3 +392,11 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes trailStop{from{transform:translate(var(--move-x),var(--move-y))}to{transform:none}}
 @keyframes trailFill{from{transform:scale(var(--factor))}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .cameraDrone{animation:dronePhoto 2s ease-in-out both}
+ html:not(.still) .diagram :is(.flightPoint,.flightTick){animation:photoStep 1s ease-in-out both}
+ html:not(.still) .diagram .voteSwitch{transform-box:fill-box;transform-origin:bottom;animation:voteSwitch .58s ease-in-out var(--delay) both}
+}
+@keyframes dronePhoto{from{transform:translate(-136px,-81.6px)}to{transform:none}}
+@keyframes photoStep{from{transform:translate(var(--dx,0px),var(--dy))}to{transform:none}}
+@keyframes voteSwitch{from{transform:scaleY(0)}to{transform:none}}

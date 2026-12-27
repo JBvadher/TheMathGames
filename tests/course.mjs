@@ -623,6 +623,66 @@ async function maps(p){
  }
 }
 
+async function flight(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#flightLab'),selected=lab.locator('[aria-pressed=true]')
+ const feedback=lab.locator('output[aria-live=polite]')
+ const points=['(−1, 2/5)','(0, −1/5)','(1, −4/5)','(2, −7/5)']
+ const check=async step=>{
+  assert.equal(await selected.getAttribute('data-step'),String(step))
+  for(const text of [await feedback.innerText(),await diagram.textContent()])assert.ok(text.includes(points[step-1]),text)
+  assert.ok(!await lab.evaluate(el=>el.classList.contains('retry')))
+  const [x,y,tick]=await diagram.evaluate(svg=>{
+   const dot=svg.querySelector('.flightPoint circle')
+   return [dot.cx.baseVal.value,dot.cy.baseVal.value,svg.querySelector('.flightTick path').getPointAtLength(0).y]
+  })
+  assert.equal((x-179)/60,step-2)
+  assert.equal((125-y)/60,(129-tick)/80)
+  assert.equal((125-y)/60,(5-3*step)/5)
+  await verify()
+ }
+ await scene('7/9/1')
+ await check(2)
+ await lab.locator('[data-step="1"]').press('Enter')
+ await check(1)
+ for(const step of [4,2,3]){
+  await choose('flightLab','step',step,false)
+  await check(step)
+ }
+ await expand()
+ await scene('7/9/2')
+ for(const end of ['B','A']){
+  const message=await choose('flightLab','start',end,false)
+  assert.match(message,end==='A'?/Two steps from A/:/Three steps back from B/)
+  assert.ok((await diagram.textContent()).includes('P = (3A + 2B) ÷ 5'))
+  assert.equal(await diagram.locator('.voteSwitch').count(),end==='A'?2:3)
+  assert.ok((await p.innerText('.takeaway')).includes('P = (0, −1/5)'))
+ }
+ await expand()
+ await scene('7/9/3')
+ assert.equal(await selected.count(),0)
+ const initial=await feedback.innerText()
+ let previous=initial
+ for(const ratio of ['2:3','3:2','3:5','3:2']){
+  const msg=await choose('flightLab','split',ratio,ratio!=='3:2')
+  const [m,n]=ratio.split(':').map(Number)
+  const x=await diagram.locator('.lightGuess').evaluate(t=>t.getPointAtLength(0).x)
+  assert.equal(x,93+440*m/(m+n))
+  assert.notEqual(msg,previous)
+  for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(ratio.replace(':',' : ')),text)
+  previous=msg
+ }
+ await expand()
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/3\s*:\s*2/)
+ await scene('7/9/1')
+ await check(2)
+ await scene('7/9/3')
+ assert.equal(await selected.count(),0)
+ assert.equal(await feedback.innerText(),initial)
+ assert.equal(await p.locator('#answer').getAttribute('open'),null)
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -765,6 +825,7 @@ try{
    await run(stickers,'reduce')
    await run(shadows,'reduce')
    await run(maps,'reduce')
+   await run(flight,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
