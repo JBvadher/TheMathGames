@@ -70,10 +70,10 @@ export const coach={
 "Find the halfway point in each direction separately. Average the horizontal coordinates, then the vertical ones.",
 "The water stop is at P. One part before it, two after it. That's three equal parts altogether. From point A, walk one part towards B. Starting at B? Walk two parts back. Stop after just one and you'll still be thirsty!",
 "Our drone snaps a photo after two of five equal steps. Two steps from A, three from B. Closer to A! Imagine five votes. Start with all five for point A. Each step hands one vote to B. After two steps? Three votes for point A. Two for point B.",
-"A midpoint makes two equal steps. Work out how you got from the start to the middle. Repeat that exact step to find the finish."
+"The midpoint of a straight footbridge is a handy replay button. Start at point A. Move three squares right and two up to reach the middle. From there, go three right and two up again. No sideways move on the first half? Keep the same x all the way across."
 ],
 8:[
-"Find the right angle first. The side across from it is the hypotenuse. Now stand at the chosen angle and look straight across for the opposite side.",
+"The toy car rides the hypotenuse. That's the ramp across from the right angle. Set it aside. Of the two legs, only one touches your chosen corner. That's adjacent. The other is opposite. At point A, the rise is opposite. Up at point B, it's the floor.",
 "Sine tells you how much height you gain for each unit along the cable. Divide the opposite side by the hypotenuse.",
 "Cosine tells you how much ground you cover for each unit along the cable. Divide the adjacent leg by the hypotenuse.",
 "Tangent compares the vertical rise with the horizontal run. A steeper ramp gains more height over the same distance.",

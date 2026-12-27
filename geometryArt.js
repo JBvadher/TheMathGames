@@ -1,4 +1,4 @@
-import {mapScene,flightScene} from './maps.js'
+import {mapScene,flightScene,bridgeScene} from './maps.js'
 // Shared drawing vocabulary, in a 640 by 360 coordinate system.
 const mint='#63ebbf',gold='#ffce71',rose='#ff8b89',violet='#b5a2ff',white='#f4f7ff',muted='#8ca2c4',night='#101b31'
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -72,9 +72,10 @@ function triangles(p,s){
 export function geometryArt(ch,part,step){return [triangles,coordinates,trig,applications,circles][ch-6](part,step)}
 
 function coordinates(p,s){
+ if(p===10)return bridgeScene(s).graphic
  if(p===9)return flightScene(s)
  if(p===1||p===8)return mapScene(p,s)
- const [x,y,u,v]=[null,[0,0,-3,-2],[-3,1,1,4],[-2,-1,2,2],[3,2,-1,-1],[-1,-1,2,2],[-4,-2,2,2],null,null,[-3,-1,3,3]][p-1]
+ const [x,y,u,v]=[null,[0,0,-3,-2],[-3,1,1,4],[-2,-1,2,2],[3,2,-1,-1],[-1,-1,2,2],[-4,-2,2,2]][p-1]
  const at=(a,b)=>[181+34*a,180-34*b],A=at(x,y),B=at(u,v),C=at(u,y)
  const sign=n=>String(n).replace('-','−')
  const name=(a,b)=>'('+sign(a)+', '+sign(b)+')'
@@ -99,22 +100,23 @@ function coordinates(p,s){
   if(s===2||s&&p>=4)panel+=group(side(242,'y change',violet,21)+side(274,sign(v)+' − '+(y<0?'('+sign(y)+')':y)+' = '+sign(v-y),violet))
   if(s===2)panel+=group(side(326,['','I · upper right','III · lower left','Move '+move,'d = √25 = 5','d = √25 = 5','d = 3√2'][p],gold))
  }else{
-  panel+=line(A,B,muted,3,dash)+side(60,'A '+name(x,y),mint)+side(99,p===10?'M (0, 1)':'B '+name(u,v),p===10?violet:gold)
-  if(s||p===10){
+  panel+=line(A,B,muted,3,dash)+side(60,'A '+name(x,y),mint)+side(99,'B '+name(u,v),gold)
+  if(s){
    panel+=line(A,P,mint,5,draw)
-   if(p!==10||s===2)panel+=line(P,B,violet,5,draw)
+   panel+=line(P,B,violet,5,draw)
    panel+=dot(P,violet,9)+label(P,0,-16,'M',violet)
   }
-  if(s)panel+=group(side(159,p===10?'First move':'Total move',white,21)+side(193,p===10?'(3, 2)':move)+side(242,p===10?'Repeat it':'Take 1/2',mint))
-  if(s===2)panel+=group(side(304,p===7?'M (−1, 0)':'B (3, 3)',gold))
+  if(s)panel+=group(side(159,'Total move',white,21)+side(193,move)+side(242,'Take 1/2',mint))
+  if(s===2)panel+=group(side(304,'M (−1, 0)',gold))
  }
  panel+=dot(A,mint,7)
  if(p>=3)panel+=label(A,0,y>v?-14:31,'A',mint)
- if((p<=2&&s===2)||(p>=3&&p!==10)||p===10&&s===2)panel+=dot(B,gold,8)+ring(B,13,gold+'99')+(p>=3?label(B,0,v>y?-17:34,'B',gold):'')
+ if(s===2||p>=3)panel+=dot(B,gold,8)+ring(B,13,gold+'99')+(p>=3?label(B,0,v>y?-17:34,'B',gold):'')
  return panel
 }
 
 function trig(p,s){
+ if(p===1)return rampScene(s).graphic
  const A=[52,267],B=[332,57],C=[332,267]
  const panel=(y,text,c=white,size=25)=>txt(510,y,text,c,size)
  if(p===7){
@@ -150,7 +152,7 @@ function trig(p,s){
   label(A,-15,27,'A')+label(B,0,-16,'B')+
   label(lerp(A,B),-20,-12,5*scale,gold)+label(lerp(A,C),0,35,4*scale,run)+label(lerp(B,C),27,9,3*scale,rise)
  const info=[
-  [],['Name each side','Longest · 5','Opposite · 3','Adjacent · 4'],
+  [],[],
   ['Which height?','Opposite · 3','Cable · 5','sin A = 3/5'],
   ['Which reach?','Adjacent · 4','Cable · 5','cos A = 4/5'],
   ['Which slope?','Rise · 3','Run · 4','tan A = 3/4'],
@@ -160,13 +162,12 @@ function trig(p,s){
  ][p]
  let out=poly([A,C,B],muted)+marks()+(top?arc(B,50,90,143.13):arc(A,54,323.13,360))
  if(s===0)return out+panel(171,info[0],white,23)
- const highlights={1:[gold,violet,mint],2:[violet,gold,white],3:[mint,gold,white],4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
+ const highlights={2:[violet,gold,white],3:[mint,gold,white],4:[violet,mint,white],5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
  out+=group(panel(103,info[1],highlights[0],23)+panel(156,info[2],highlights[1],23))
  if(s===2)out+=group(panel(218,info[3],highlights[2],23))
  if(p===4&&s===2)out+=poly([A,lerp(A,C),lerp(A,B)],white)+txt(168,221,'3')+txt(125,255,'4')+panel(274,'6/8 = 3/4',gold)
  if(p===5&&s===2)out+=banner('sin A = cos B = 3/5')
  if(p===10&&s===2)out+=banner('sin² A + cos² A = 1')
- if(p===1&&s===1)out+=line(A,B,gold,8,draw)
  if(s===2&&[2,3].includes(p))out+=line(p===2?B:A,C,p===2?violet:mint,8,draw)
  return out
 }
@@ -558,4 +559,63 @@ export function shadowScene(step,value,from=1.5){
  if(step===1)return movingSun(value??3,from)
  if(step===2)return fourClimbs()
  return flagpole(value)
+}
+
+// 8.1. One fixed right triangle. Only the reference angle changes.
+const rampAngle=Math.atan2(3,4)/degree
+function stuntRamp(){
+ const A=[96,274],B=[384,58],C=[384,274]
+ const wheel=x=>`<g transform="translate(${x} -12)">${ring([0,0],12,night,'#495578',3)}
+  <g class="toyWheel">${seq(3,i=>line([0,0],[8*Math.cos(i*2*Math.PI/3),8*Math.sin(i*2*Math.PI/3)],white,3))}</g></g>`
+ const car=`<g transform="translate(96 274) rotate(${-rampAngle})"><g class="rampCar">
+  ${path('M-26 -28L-8 -49H13L29 -28Z',rose,5,'#abd9ff')+line([2,-47],[2,-29],rose,5)}
+  ${path('M-46 -12V-23L-40 -29H39Q46 -29 46 -20V-12Z','#ff8873',3,'#dc4750')}
+  ${line([-45,-21],[-38,-21],gold,6)+wheel(-27)+wheel(27)}
+ </g></g>`
+ return line([28,279],[603,279],muted,4)+poly([A,B,C],'#5684a4','40')+
+  seq(5,i=>line([144+48*i,269],[144+48*i,244-36*i],'#446682',9))+
+  line(A,B,violet,7)+line(A,C,mint,5)+line(B,C,rose,5)+right(C,-1,-1,25)+
+  arc(A,63,360-rampAngle,360)+txt(67,276,'A',gold,34)+txt(419,65,'B',white,30)+
+  txt(411,312,'C',white,30)+txt(240,326,'4 m floor',mint,32)+txt(490,179,'3 m rise',rose,32)+car
+}
+function rampTriangle(x,y,unit,top){
+ const a=[x,y],b=[x+4*unit,y-3*unit],c=[b[0],y]
+ const floor=top?gold:mint,rise=top?mint:gold
+ const opposite=top?a:b
+ return poly([a,b,c],muted)+line(a,b,violet,7)+line(a,c,floor,6)+line(b,c,rise,6)+
+  right(c,-1,-1,unit*.33)+line(c,opposite,white,2,draw+' data-opposite="'+(top?4:3)+'"')+
+  (top?arc(b,unit*.72,90,180-rampAngle):arc(a,unit*.82,360-rampAngle,360))+
+  label(a,-22,8,'A',top?muted:gold,30)+label(b,19,-10,'B',top?gold:muted,30)+label(c,18,30,'C',white,26)+
+  label(lerp(a,c),0,40,'4 m',floor,30)+label(lerp(b,c),46,10,'3 m',rise,30)+label(lerp(a,b),-33,-16,'5 m',violet,30)
+}
+function rampRoles(key){
+ const top=key==='B',other=top?4:3,touching=7-other
+ const graphic=rampTriangle(50,272,67,top)+
+  txt(495,69,'From '+key,white,33)+
+  group(txt(495,147,'Opposite '+other+' m',gold,29)+txt(495,200,'Adjacent '+touching+' m',mint,29))+
+  group(txt(495,272,'Hypotenuse',violet,29)+txt(495,314,'5 m',violet,31),'rise',.65)
+ return {graphic,feedback:'Opposite '+other+' m · Adjacent '+touching+' m',
+  detail:'Look down from B. The 3 m rise touches B, so it’s the adjacent leg. The 4 m floor is across from B, so it’s opposite. Did the ramp move? Just your viewpoint!'}
+}
+function kiteTrial(key){
+ const a=[75,277],b=[507,97],c=[507,277],ok=key==='12'
+ const edges={5:[b,c],12:[a,c],13:[a,b]}
+ const hints={5:'The vertical line touches the kite. It’s the adjacent leg.',12:'Yes! Only the ground misses the kite completely.',13:'The string faces the square corner. It’s the hypotenuse.'}
+ const chosen=ok?mint:rose
+ const graphic=line([30,282],[609,282],'#38716a',7)+line(a,b,white,4,draw)+line(b,c,muted,4,dash)+line(a,c,white,4)+
+  (key?line(...edges[key],chosen,7,'data-choice="'+key+'"'):'')+right(c,-1,-1,22)+
+  arc(b,58,90,180-Math.atan2(5,12)/degree)+
+  path('M507 97L460 49L483 12L535 30Z',gold,3,'#ff865a')+poly([[507,97],[483,12],[535,30]],gold,'cc')+
+  line([460,49],[535,30],white,2)+dot(a,gold,10)+dot(b,gold,7)+
+  txt(267,158,'13 m',white,31)+txt(567,201,'5 m',white,31)+txt(291,324,'12 m',white,31)+
+  group(txt(204,61,key?'You chose '+key+' m':'At the kite',key?chosen:gold,31))
+ return {graphic,feedback:key?key+' m · '+hints[key]:'',ok}
+}
+export function rampScene(step,key){
+ if(step===0)return {graphic:stuntRamp()}
+ if(step===1)return rampRoles(key??'A')
+ if(step===2)return {graphic:rampTriangle(43,214,44,false)+rampTriangle(359,214,44,true)+
+  group(txt(164,312,'Opposite 3 m',gold,30))+
+  group(txt(475,312,'Opposite 4 m',gold,30),'rise',.82)}
+ return kiteTrial(key)
 }

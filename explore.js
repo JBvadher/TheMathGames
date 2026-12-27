@@ -1,9 +1,9 @@
-import {mapControls,bindMap,flightControls,bindFlight} from './maps.js'
+import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -21,6 +21,8 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ const view=views[c+'/'+p+'/'+s]
+ if(view)return viewControls(view,s)
  if(c===7&&p===9&&s>0)return flightControls(s)
  if(c===7&&(p===1||p===8)&&(s===1||s===3))return mapControls(p,s)
  if(c===6&&p===10&&(s===1||s===3))return shadowControls(s)
@@ -108,6 +110,8 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ const view=views[c+'/'+p+'/'+s]
+ if(view)return bindView(view,s)
  if(c===7&&p===9&&s>0)return bindFlight(s)
  if(c===7&&(p===1||p===8)&&(s===1||s===3))return bindMap(p,s)
  if(c===6&&p===10&&(s===1||s===3))return bindShadow(s)
@@ -318,4 +322,36 @@ function bindShadow(step){
  }
  for(const button of buttons)button.onclick=()=>select(button)
  if(sun)select(buttons[1],true)
+}
+
+const views={
+ '7/10/1':['bridge','route','Try a different direction',[['across','Slant'],['vertical','Up'],['flat','Right']],bridgeScene],
+ '7/10/3':['bridge','end','Where does the pier end?',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']],bridgeScene],
+ '8/1/1':['ramp','angle','Pick the angle to look from',[['A','Foot A'],['B','Top B']],rampScene],
+ '8/1/3':['ramp','length','Opposite the angle at the kite?',[['5','5 m'],['12','12 m'],['13','13 m']],rampScene]
+}
+function viewControls([name,attr,title,choices]){
+ return lab(name,`<p>${title}</p><div>${choices.map(([key,label])=>
+  `<button data-${attr}="${key}" aria-pressed="false">${label}</button>`).join('')}</div>`)
+}
+function bindView([name,attr,,,scene],step){
+ const panel=document.querySelector('#'+name+'Lab')
+ const buttons=panel.querySelectorAll('button')
+ const copy=document.querySelector('.explain .copy'),original=copy.textContent
+ function select(button,initial=false){
+  const {graphic,feedback,detail,ok}=scene(step,button.dataset[attr])
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
+  panel.classList.toggle('retry',step===3&&!ok)
+  panel.querySelector('output').textContent=feedback
+  copy.textContent=step===1&&button!==buttons[0]?detail:original
+  const svg=document.querySelector('#picture svg')
+  svg.setAttribute('aria-label',copy.textContent+' '+feedback)
+  if(initial)return
+  svg.innerHTML=graphic
+  if(step===3||svg.closest('.frozen')){
+   for(const a of svg.getAnimations({subtree:true}))a.finish()
+  }
+ }
+ for(const button of buttons)button.onclick=()=>select(button)
+ if(step===1)select(buttons[0],true)
 }

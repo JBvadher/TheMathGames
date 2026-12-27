@@ -339,3 +339,84 @@ export function bindFlight(step){
  for(const b of buttons)b.onclick=()=>select(b.dataset[attr])
  if(initialKey)select(initialKey,true)
 }
+
+// 7.10. A straight footbridge has two equal moves in the same direction.
+const bridgeMids={across:[0,1],vertical:[-3,1],flat:[0,-1]}
+const pierEnds={double:[4,4],move:[2,-3],finish:[2,-1]}
+function missingBridge(){
+ const a=[120,314],m=[324,178]
+ return `<path d="M0 0H640V360H0Z" fill="#18435b"/>
+ <path d="M0 0H135Q213 60 167 137T225 360H0Z" fill="#28625a"/>
+ <path d="M477 0H640V360H504Q421 326 458 206T477 0" fill="#276457"/>`+
+  seq(22,i=>{
+   const x=196+(i*117)%230,y=8+16*i
+   return line([x,y],[x+23,y],'#357593',3)
+  })+
+  [[46,220],[88,186],[561,96],[578,166],[525,295],[57,104]].map(([x,y])=>
+    dot([x,y],25,'#143e41','#143e41')+dot([x,y-9],23,'#429972','#205244')).join('')+
+  line(a,m,'#592e28',44)+
+  seq(12,i=>{
+   const x=120+17*(i+.5),y=314-136*(i+.5)/12
+   return line([x-6,y-9],[x+6,y+9],i%2?'#eda969':'#ca8051',15)
+  })+
+  seq(2,i=>{
+   const d=i?1:-1
+   return line([120+11*d,314+16*d],[324+11*d,178+16*d],'#eecf93',5)
+  })+dot(a,12,mint)+dot(m,12,gold)+text(99,250,'A (−3, −1)',mint,30)+
+  text(291,130,'M (0, 1)',gold,30)+
+  reveal(text(480,304,'Where is B?',white,31),.35)
+}
+function bridgePlot(key){
+ const a=[-3,-1],m=bridgeMids[key],b=m.map((v,i)=>2*v-a[i])
+ const at=([x,y])=>[228+52*x,215-52*y]
+ const [start,mid,end]=[a,m,b].map(at)
+ const guide=seq(7,i=>line(at([i-3,-1.4]),at([i-3,3.35]),i===3?blue:'#35516e',i===3?3:2))+
+  seq(5,i=>line(at([-3.4,i-1]),at([3.4,i-1]),i===1?blue:'#35516e',i===1?3:2))
+ const move=pair([m[0]-a[0],m[1]-a[1]])
+ const graphic=guide+text(228,31,'y',blue,26)+text(419,224,'x',blue,26)+
+  line(start,mid,mint,7,trace(.14))+
+  `<g class="copySpan" style="--dx:${start[0]-mid[0]}px;--dy:${start[1]-mid[1]}px">${line(mid,end,lilac,7)}</g>`+
+  dot(start,10,mint)+dot(mid,10,gold)+text(72,312,'A',mint,30)+
+  text(mid[0]-29,mid[1]-15,'M',gold,30)+
+  reveal(dot(end,11,lilac)+text(end[0]+26,end[1]-15,'B',lilac,30),2.38)+
+  text(525,69,'A to M',mint)+text(525,114,move,mint,33)+
+  reveal(text(525,183,'M to B',lilac)+text(525,228,move,lilac,33),1.45)+
+  reveal(text(342,337,'B = '+pair(b),white,34),2.36)
+ const detail=key==='vertical'?'Keep A at (−3, −1). Now M is (−3, 1). Both x values are −3, so there is no sideways move. Go 2 up to M and 2 more up to B.':
+  'Keep A at (−3, −1). Now M is (0, −1). The y coordinate stays at −1. Go 3 right to M and 3 more right to B.'
+ return {graphic,detail,feedback:'M '+pair(m)+' gives B '+pair(b)+'.'}
+}
+function midpointCheck(){
+ function ruler(axis,y,a,m,b){
+  const x=v=>340+80*v
+  return text(42,y+10,axis,white,33)+line([81,y],[599,y],blue,3)+
+   seq(7,i=>line([x(i-3),y-8],[x(i-3),y+8],blue,3))+
+   line([x(a),y],[x(m),y],mint,6,trace(0))+line([x(m),y],[x(b),y],lilac,6,trace(1.35))+
+   [a,m,b].map((v,i)=>{
+    const c=[mint,gold,lilac][i]
+    return dot([x(v),y],11,c)+text(x(v),y-25,'AMB'[i],c)+text(x(v),y+45,String(v).replace('-','−'),white,30)
+   }).join('')
+ }
+ return ruler('x',67,-3,0,3)+ruler('y',213,-1,1,3)+reveal(text(320,332,'B = (3, 3)',lilac,36),2.15)
+}
+function pier(key){
+ const at=([x,y])=>[68+34*x,45+(5-y)*34]
+ const a=[2,5],m=[2,2],b=pierEnds[key],ok=key==='finish'
+ const panel=seq(9,i=>line(at([0,i-3]),at([5,i-3]),i===3?blue:'#34536e',2)+
+   text(37,at([0,i-3])[1]+8,String(i-3).replace('-','−'),blue,23))+
+  seq(6,i=>line(at([i,5]),at([i,-3]),'#34536e',2)+text(at([i,0])[0],349,i,blue,23))+
+  text(269,224,'x',blue,24)+text(68,25,'y',blue,24)+
+  line(at(a),at(m),mint,6,trace(.1))+text(448,54,'Start A (2, 5)',mint,29)+text(448,111,'Middle M (2, 2)',gold,29)
+ const trial=b?line(at(a),at(b),ok?lilac:rose,5,'stroke-dasharray="7 8"')+
+  dot(at(b),10,ok?lilac:rose)+text(at(b)[0]+27,at(b)[1]+8,'B',ok?lilac:rose,26)+
+  text(448,210,'Your end B',blue)+text(448,269,pair(b),ok?lilac:rose,38):
+  reveal(text(448,242,'End B = ?',lilac,32),.72)
+ const hints={double:'This would move right. A and M both have x = 2. Keep going straight down.',move:'−3 is the change in y. Start at y = 2 and move down 3.',finish:'Yes! Two equal drops of 3 keep x fixed at 2.'}
+ return {graphic:panel+trial+dot(at(a),10,mint)+dot(at(m),10,gold),feedback:b?pair(b)+' · '+hints[key]:'',ok}
+}
+export function bridgeScene(step,key){
+ if(step===0)return {graphic:missingBridge()}
+ if(step===1)return bridgePlot(key??'across')
+ if(step===2)return {graphic:midpointCheck()}
+ return pier(key)
+}

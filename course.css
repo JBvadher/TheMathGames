@@ -400,3 +400,17 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 @keyframes dronePhoto{from{transform:translate(-136px,-81.6px)}to{transform:none}}
 @keyframes photoStep{from{transform:translate(var(--dx,0px),var(--dy))}to{transform:none}}
 @keyframes voteSwitch{from{transform:scaleY(0)}to{transform:none}}
+
+.diagram .rampCar{transform:translateX(52px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .copySpan{animation:copySpan 1.15s ease-in-out 1.35s both}
+ html:not(.still) .diagram :is(.rampCar,.toyWheel){animation:rollDown 2.55s ease-in .4s both}
+ html:not(.still) .diagram .toyWheel{animation-name:spinWheel}
+}
+@keyframes copySpan{
+ 0%,15%{opacity:0;transform:translate(var(--dx),var(--dy))}
+ 26%{opacity:1}
+ 100%{opacity:1;transform:none}
+}
+@keyframes rollDown{from{transform:translateX(296px)}to{transform:translateX(52px)}}
+@keyframes spinWheel{from{transform:rotate(0rad)}to{transform:rotate(-20.333rad)}}

@@ -683,6 +683,66 @@ async function flight(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
+async function bridgesAndRamps(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ for(const [part,id,mode,examples,attr,options] of [
+  ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
+   'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
+  ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
+   'length',[['5','5 m'],['12','12 m'],['13','13 m']]]
+ ]){
+  const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
+  const feedback=lab.locator('output[aria-live=polite]')
+  const check=async ([key,label])=>{
+   assert.equal(await selected.getAttribute('data-'+mode),key)
+   assert.ok(!await lab.evaluate(el=>el.classList.contains('retry')))
+   for(const text of [await feedback.innerText(),await diagram.textContent()])assert.ok(text.includes(label),text)
+   if(mode==='angle'){
+    const opposite=diagram.locator('[data-opposite]')
+    assert.equal(await opposite.getAttribute('d'),key==='A'?'M318 272L318 71':'M318 272L50 272')
+   }else{
+    const points=await diagram.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.cx.baseVal.value,n.cy.baseVal.value]))
+    const [a,m,b]=points
+    assert.deepEqual(b,m.map((v,i)=>2*v-a[i]))
+    assert.deepEqual(b,{across:[384,59],vertical:[72,59],flat:[384,267]}[key])
+   }
+   await verify()
+  }
+  await scene(part+'/1')
+  await check(examples[0])
+  await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
+  await check(examples[1])
+  await expand()
+  for(const example of [...examples.slice(2),examples[0]]){
+   await choose(id,mode,example[0],false)
+   await check(example)
+  }
+  await scene(part+'/3')
+  assert.equal(await selected.count(),0)
+  const initial=await feedback.innerText(),[first,correct,other]=options
+  let previous=initial
+  for(const [key,label] of [first,correct,other,correct]){
+   const msg=await choose(id,attr,key,key!==correct[0])
+   assert.notEqual(msg,previous)
+   if(attr==='length'){
+    const edge=diagram.locator('[data-choice]')
+    assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
+   }
+   for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
+   previous=msg
+  }
+  await expand()
+  await p.locator('#answer summary').tap()
+  assert.ok((await p.innerText('#answer p')).includes(correct[1]))
+  await scene(part+'/1')
+  await check(examples[0])
+  await scene(part+'/3')
+  assert.equal(await selected.count(),0)
+  assert.equal(await feedback.innerText(),initial)
+  assert.equal(await p.locator('#answer').getAttribute('open'),null)
+ }
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -826,6 +886,7 @@ try{
    await run(shadows,'reduce')
    await run(maps,'reduce')
    await run(flight,'reduce')
+   await run(bridgesAndRamps,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

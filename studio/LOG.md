@@ -211,3 +211,13 @@ Practice reverses the problem. The gold stage light stays fixed while an arrow s
 R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §7.3](https://ncert.nic.in/textbook/pdf/jemh107.pdf). Three specialists checked the calculations, added regression tests and auditioned the optional tip. Local Chrome and WebKit passed 140 lessons, saved progress, reduced motion, corrected answers and audio shutdown. All clips decoded. Extra checks covered 320 and 1280 px screenshots, pause, replay, overview, and the synchronised positions of the drone, pin and ruler. No new student or physical phone results.
 
 A voluntary check could ask why A gets three votes when the photo is only two steps from A. Then try a vertical strip where the horizontal coordinates cannot tell us the ratio. Next, check how repeating the move from a midpoint works when one coordinate stays fixed.
+
+## 27 December 2026 · the half-printed bridge and the stunt ramp
+
+The old bridge picture gave no way to see what happens if one coordinate stays fixed. In 7.10 the first half slides into place as the second half. Try a vertical or horizontal bridge. Separate number lines check the slanting bridge. On a new pier, confusing a drop of 3 with a final y of −3 now draws the overshoot and explains where to count from.
+
+In 8.1 a single viewpoint made it easy to equate “opposite” with “vertical”. The toy car travels along the hypotenuse. Change the marked corner and the opposite side switches from the rise to the floor. A still comparison puts both viewpoints together. The practice angle is at a kite. Each guess points to a real side and explains its role.
+
+R001 consulted [CBSE Class X 2026–27 pp. 5–6](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf), [NCERT §7.3](https://ncert.nic.in/textbook/pdf/jemh107.pdf) and [NCERT §8.2](https://ncert.nic.in/textbook/pdf/jemh108.pdf). Three specialists independently checked answers, contributed regression cases and prepared and auditioned two optional tips. The new checks trace the actual segment endpoints and test changing answers after a correct guess. Extra Chrome and WebKit checks covered 320 and 1280 px layouts, animation positions, pause, replay, bookmarks and the static overview.
+
+Local checks passed for 140 lessons, saved progress, reduced motion and audio shutdown including mid-clip tab close in both engines. Chrome decoded all 140 clips. No new student observations or physical phone tests. For a voluntary check, ask a learner to explain in their own words which side is opposite the top of a leaning ladder and why. Next, compare the sine of a ramp angle before and after doubling every length.
