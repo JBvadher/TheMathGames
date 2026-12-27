@@ -507,6 +507,61 @@ async function stickers(p){
  assert.equal(await p.locator('#answer').getAttribute('open'),null)
 }
 
+async function shadows(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ const lab=p.locator('#shadowLab'),selected=lab.locator('[aria-pressed=true]')
+ const feedback=lab.locator('output[aria-live=polite]')
+ const check=async n=>{
+  assert.equal(await selected.getAttribute('data-shadow'),String(n))
+  for(const text of [await feedback.innerText(),await diagram.textContent()]){
+   for(const metres of [n,4*n])assert.ok(text.includes(metres+' m'),text)
+  }
+  // Moving the sun must change both rays together, including in the still view.
+  const slopes=await diagram.locator('path.shadowRay').evaluateAll(rays=>rays.map(ray=>{
+   const point=d=>ray.getPointAtLength(d).matrixTransform(ray.getCTM())
+   const a=point(0),b=point(ray.getTotalLength())
+   return (b.y-a.y)/(b.x-a.x)
+  }))
+  assert.equal(slopes.length,2)
+  assert.ok(Math.abs(slopes[0]-slopes[1])<.01)
+  assert.ok(Math.abs(slopes[0]-2/n)<.01)
+  assert.ok(await diagram.locator('.skySun circle').evaluateAll(discs=>discs.length>0&&discs.every(c=>c.r.baseVal.value>0)))
+  await verify()
+  return Math.abs(slopes[0])
+ }
+ await scene('6/10/1')
+ const original=await check(3)
+ await lab.locator('[data-shadow="1.5"]').press('Enter')
+ assert.ok(await check(1.5)>original)
+ await expand()
+ await choose('shadowLab','shadow',4,false)
+ assert.ok(await check(4)<original)
+ await choose('shadowLab','shadow',3,false)
+ assert.equal(await check(3),original)
+ await scene('6/10/3')
+ assert.equal(await selected.count(),0)
+ const initial=await feedback.innerText()
+ for(const n of [4.5,8,12,8]){
+  const msg=await choose('shadowLab','length',n,n!==8)
+  const ray=diagram.locator('[data-flag-ray]')
+  assert.equal(await ray.count(),n===4.5?0:1)
+  if(n!==4.5){
+   const ratio=await ray.evaluate(r=>r.getBBox().height/r.getBBox().width)
+   assert.equal(ratio,n===8?1.5/2:1.5/3)
+  }
+  for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(n+' m'),text)
+ }
+ await expand()
+ await p.locator('#answer summary').tap()
+ assert.match(await p.innerText('#answer p'),/8 m/)
+ await scene('6/10/1')
+ await check(3)
+ await scene('6/10/3')
+ assert.equal(await selected.count(),0)
+ assert.equal(await feedback.innerText(),initial)
+ assert.equal(await p.locator('#answer').getAttribute('open'),null)
+}
+
 async function budget(p){
  const {scene,verify,expand,choose}=countTools(p)
  const lab=p.locator('#budgetLab'),slider=lab.locator('input[type=range]')
@@ -647,6 +702,7 @@ try{
    await run(copies,'reduce')
    await run(budget,'reduce')
    await run(stickers,'reduce')
+   await run(shadows,'reduce')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

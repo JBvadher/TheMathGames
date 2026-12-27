@@ -374,3 +374,9 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes pizzaFlip{from{transform:scaleX(-1)}to{transform:scaleX(1)}}
 @keyframes pizzaZoom{from{transform:scale(var(--start))}to{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .skySun{animation:moveSun 1s ease-in-out both}
+ html:not(.still) .diagram .rayShift{animation:stretchShadow 1s ease-in-out both}
+}
+@keyframes moveSun{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
+@keyframes stretchShadow{from{transform:scaleX(var(--ratio))}to{transform:none}}

@@ -2,7 +2,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -20,6 +20,7 @@ const bills={
  }
 }
 export function explore(c,p,s){
+ if(c===6&&p===10&&(s===1||s===3))return shadowControls(s)
  if(c===6&&p===3&&s>0)return stickerControls(s)
  if(c===5&&p===9&&s===1)return lab('reverse',`<label for="prizeCount">Envelopes <b>5</b></label>
   <div><button data-adjust="-1" aria-label="One fewer envelope">−</button>
@@ -104,6 +105,7 @@ function tryWidths(lab){
 }
 
 export function activate(c,p,s){
+ if(c===6&&p===10&&(s===1||s===3))return bindShadow(s)
  if(c===6&&p===3&&s>0)return bindSticker(s)
  if(c===5&&p===9&&(s===1||s===3))return bindExample(s,false)
  if(c===6&&p===1&&s===1)return bindExample(s,true)
@@ -273,4 +275,42 @@ function bindSticker(step){
  }
  for(const button of buttons)button.onclick=()=>select(button)
  if(step!==3)select(buttons[0],true)
+}
+
+function shadowControls(step){
+ const sun=step===1
+ const label=sun?'Change the sun’s position':'Flagpole shadow now?'
+ const options=sun?[[4,'Lower'],[3,'Photo'],[1.5,'Higher']]:[[4.5,'4.5 m'],[8,'8 m'],[12,'12 m']]
+ return lab('shadow',`<p>${label}</p><div role="group" aria-label="${label}">${options.map(([value,name])=>
+  `<button data-${sun?'shadow':'length'}="${value}" aria-pressed="false">${name}</button>`).join('')}</div>`)
+}
+function bindShadow(step){
+ const panel=document.querySelector('#shadowLab'),buttons=panel.querySelectorAll('button')
+ const copy=document.querySelector('.explain .copy')
+ const sun=step===1
+ let previous=3
+ function select(button,initial=false){
+  const value=Number(sun?button.dataset.shadow:button.dataset.length)
+  let feedback
+  if(sun){
+   const change=value===4?'Lower sun, longer shadows.':value===1.5?'Higher sun, shorter shadows.':'In the photo,'
+   feedback=change+' '+value+' m and '+4*value+' m. The tower shadow is always four times as long.'
+  }else{
+   feedback=value===12?'12 m fits the morning. Which shadow does the stick cast now?':
+    value===4.5?'4.5 m reverses the ratio. The stick’s shadow is longer than the stick. Look for a shadow longer than 6 m.':
+    '8 m fits now. Four times the height means four times the current 2 m shadow.'
+   panel.classList.toggle('retry',value!==8)
+  }
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
+  const svg=document.querySelector('#picture svg')
+  if(!initial){
+   svg.innerHTML=shadowScene(step,value,previous)
+   if(!sun||svg.closest('.frozen'))for(const a of svg.getAnimations({subtree:true}))a.finish()
+  }
+  previous=value
+  svg.setAttribute('aria-label',copy.textContent+' '+feedback)
+  panel.querySelector('output').textContent=feedback
+ }
+ for(const button of buttons)button.onclick=()=>select(button)
+ if(sun)select(buttons[1],true)
 }

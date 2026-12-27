@@ -64,13 +64,13 @@ const triangles=[
   'AD/DB = AE/EC implies DE ∥ BC.',
   'Would splits of 3 and 4, and 6 and 9, pass the test?',
   'No. 3 × 9 = 27 and 4 × 6 = 24, so the ratios differ.'],
- ['Measure a tower by lunch',
-  'A 2 m pole casts a 3 m shadow. A tower nearby casts a 12 m shadow at the same moment. How tall is it?',
-  'Both stand upright on level ground. The sun rays are parallel, so both shadow tips have the same angle. The two right triangles are similar by AA.',
-  'The tower shadow is 12 ÷ 3 = 4 times as long. Its height must scale by 4 too. No rooftop expedition required.',
-  'Tower height = 2 × 4 = 8 m',
-  'A 1.5 m pole has a 2 m shadow. Another vertical pole casts 10 m in the same conditions. How tall?',
-  'The shadow scales by 5, so the height is 1.5 × 5 = 7.5 m.']
+ ['The clock tower’s moving ruler',
+  'The clock tower refuses to lie down for our tape measure. Let’s use its shadow. In one photo, a 2 m pole casts a 3 m shadow and the tower casts a 12 m shadow. Both stand upright on level ground. How tall is the tower?',
+  'Trace each gold ray from the top to the shadow tip. Sunlight reaches both objects at the same angle, and each base makes a right angle. Two matching angles give similar triangles (AA). Change the sun’s height. What stays the same?',
+  'Back in our photo, four copies of the 3 m shadow fit along the 12 m shadow. Follow the four steps up the slope. Each climbs 2 m. The tower is four times as tall as the pole.',
+  'Compare shadow with shadow.\n12 m ÷ 3 m = 4\nUse that factor for the heights.\n4 × 2 m = 8 m\n\nCheck the proportions.\n8 ÷ 12 = 2 ÷ 3\n\nMeasure both shadows together. If the sun’s angle changes between readings, the triangles no longer have the same slope.',
+  'At school, a 1.5 m measuring stick cast a 3 m shadow this morning. Its shadow is 2 m now. A 6 m flagpole stands beside it. Both are upright on level ground. How long is the flagpole’s shadow now?',
+  'Use the stick’s current shadow, 2 m. Both objects see the same sun angle now.\n\nCompare heights first.\n6 m ÷ 1.5 m = 4\nScale the shadow by the same factor.\n4 × 2 m = 8 m\n\nThe morning shadow would be 4 × 3 m = 12 m. The flagpole hasn’t shrunk. The sun is higher now.']
 ]
 
 export const geometry=[triangles]

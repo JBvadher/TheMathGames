@@ -181,3 +181,13 @@ R001 reviewed [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_mate
 Screenshot review found both stickers pointing inward and the top label R clipping at double size. Corrected the sign of the artwork transform and left more headroom. Chrome and WebKit checks at 320 and 1280 px covered pause, replay, all choices and the static overview. Measured the reflection and three scale changes at the start, midpoint and end. The square corner stayed fixed during resizing. Local checks covered all 140 lessons, saves, reduced motion, corrected choices, audio release and decoded clips. No new student or physical phone results.
 
 A voluntary follow-up could ask which edge would need 12 cm of ribbon and how the student knows. Next, test whether two shadows measured at different times can be used to compare heights.
+
+## 27 December 2026 · how long is a shadow now?
+
+In 6.10 the sun stayed still, so a learner could miss why timing mattered. Now a clock tower and pole turn into two matching right triangles. Moving the sun changes the two shadow lengths together from 3 and 12 metres to 1.5 and 6 or 4 and 16. Four equal climbs show how the 12 m shadow gives an 8 m tower.
+
+The new flagpole question reverses the unknown. The morning stick reading gives a plausible 12 m answer. Its ray matches that morning’s stick, while the current reading gives 8 m. Different times alone do not rule out equal angles. The change in the same stick’s shadow shows that the angle changed here.
+
+R001 checked [CBSE Class X 2026–27 p. 5](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf) and [NCERT §6.4](https://ncert.nic.in/textbook/pdf/jemh106.pdf). Three specialists checked the arithmetic, added tests and auditioned the optional clip. Screenshots caught an empty sun icon. Corrected the radius and added a check. Local Chrome and WebKit passed 140 lessons, progress, reduced motion and audio release at 320 px. All clips decoded. Separate checks covered 320 and 1280 px screenshots, pause, replay, bookmark reload and parallel rays during motion. No new physical phone or learner results.
+
+A voluntary check could ask why the tower stays the same height when both shadows shorten. Try a 3 m post and a 2 m stick at the same time. Next, compare two map pins whose coordinates have been swapped and see how the learner chooses which direction to move first.

@@ -65,13 +65,7 @@ function triangles(p,s){
   if(s&&p!==8)out+=txt(477,73,p===7&&s===1?'2/3 = 4/?':'2/3 = 4/6',mint)
   return out+(s===2?banner(p===7?'EC = 6':p===8?'AD/DB = AE/EC':'DE ∥ BC'):s===1&&p===8?banner('Area BDE = Area CDE'):'')
  }
- function tower(x,k){
-  const B=[x,268],T=[x,268-44*k],S=[x+66*k,268]
-  return line(T,B,violet,k===4?14:6)+line(B,S,mint,5)+line(T,S,gold,3,draw)+right(B,1,-1,10)+
-   label(lerp(B,S),0,29,3*k+' m',mint,22)+label(lerp(T,B),-35,6,k===4&&s<2?'?':2*k+' m',violet,22)+
-   (s?arc(S,26,180,213.69):'')+(k===4?seq(8,i=>line([x-3,110+i*19],[x+3,110+i*19],gold,4)):'')
- }
- return dot([108,65],gold,27)+ring([108,65],38,gold+'66')+line([32,268],[612,268])+tower(91,1)+tower(302,4)+(s===2?banner('12 ÷ 3 = 4    ·    2 × 4 = 8 m'):'')
+ return shadowScene(s)
 }
 
 export function geometryArt(ch,part,step){return [triangles,coordinates,trig,applications,circles][ch-6](part,step)}
@@ -462,4 +456,106 @@ export function stickerScene(step,value,from=1){
  if(step===1)return pizzaPrint(value??1,from)
  if(step===2)return matchSides(value??'AB')
  return kitePanels(value)
+}
+
+// 6.10. The photo and the changing sun use 21 diagram units per metre.
+// A single horizontal stretch moves each ray and its shadow together.
+function clockTower(){
+ return `<g transform="translate(255 257)">
+  <path d="M-24 0V-116H24V0Z" fill="#ea9670"/>
+  <path d="M7 0V-116H24V0Z" fill="#a45b61"/>
+  <path d="M-29 -120L0 -168L29 -120Z" fill="#85d5d5"/>
+  <path d="M0 -168L29 -120H12Z" fill="#2d7b92"/>
+  <path d="M-28 -118H28M-27 -62H27M-27 -5H27" stroke="#ffc88c" stroke-width="7"/>
+  <path d="M-10 0V-29a10 10 0 1 1 20 0V0" fill="#563b50"/>
+  ${ring([0,-90],20,night,'#fff1cf',4)}
+  ${seq(12,i=>dot([15*Math.sin(i*Math.PI/6),-90-15*Math.cos(i*Math.PI/6)],night,1.6))}
+  ${path('M-9 -96L0 -90V-102',night,3)}
+ </g>`
+}
+const sunPosition=n=>{
+ const radius=115/Math.hypot(n,2)
+ return [179-n*radius,145-2*radius]
+}
+function sunshine(n,from){
+ const [x,y]=sunPosition(n),[u,v]=sunPosition(from)
+ return `<g class="skySun" style="--dx:${u-x}px;--dy:${v-y}px">`+
+  dot([x,y],'#ffcd6910',45)+dot([x,y],'#ffcd6920',34)+dot([x,y],gold,23)+
+  seq(10,i=>{
+   const at=r=>[x+r*Math.cos(i*Math.PI/5),y+r*Math.sin(i*Math.PI/5)]
+   return line(at(32),at(39),gold,3)
+  })+'</g>'
+}
+function photo(){
+ return path('M0 257V219L37 192L73 207L164 170L262 200L330 167L390 188L440 160L520 178L568 144L640 177V257Z','#243b60',1,'#243b60')+
+  seq(18,i=>{
+   const x=i*36,y=212-(i*29)%38
+   return path(`M${x} 257V${y}h32V257`,'#152c48',2,'#152c48')+
+    seq(3,j=>line([x+7+8*j,y+9],[x+7+8*j,y+15],(i+j)%3?'#355275':'#b18460',3))
+  })+clockTower()+line([77,215],[77,257],white,9)+line([77,226],[77,238],rose,9)+
+  line([22,257],[618,257],muted,3)+sunshine(3,3)+
+  [[77,215,63],[255,89,252]].map(([x,y,w],i)=>
+   line([x,y],[x+w,257],gold,4,draw)+
+   group(line([x,257],[x+w,257],mint,9)+txt(x+w/2,300,w/21+' m',mint,31),'rise',.75+i*.5)
+  ).join('')+
+  txt(40,219,'2 m',white,27)+txt(198,179,'? m',white,32)+
+  txt(459,64,'One photo',white,32)+txt(459,103,'Two shadows',mint,28)
+}
+function movingSun(n,from){
+ function object(x,k){
+  const h=42*k,w=21*n*k,top=257-h
+  const angle=Math.atan2(h,w)/degree
+  return `<g transform="translate(${x} 257)">
+   <g class="rayShift" style="--ratio:${from/n}">
+    ${path(`M0 0V${-h}L${w} 0Z`,'none',0,'#68e8c324')}
+    ${line([0,-h],[w,0],gold,4,'class="shadowRay"')}
+    ${line([0,0],[w,0],mint,7)}
+   </g></g>`+
+   line([x,top],[x,257],violet,7)+right([x,257],1,-1,10)+
+   group(arc([x+w,257],k===1?17:39,180,180+angle,gold)+
+    txt(x+w/2,300,n*k+' m',mint,31),'rise',.73)
+ }
+ return sunshine(n,from)+line([22,257],[618,257],muted,3)+
+  object(77,1)+object(255,4)+txt(40,213,'2 m',violet,27)+txt(199,180,'? m',violet,31)+
+  txt(451,43,'Parallel rays',gold,30)+
+  group(txt(320,345,(4*n)+' ÷ '+n+' = 4',white,31),'rise',1.04)
+}
+function fourClimbs(){
+ // The diagonal is four consecutive 3 m runs with a 2 m rise each.
+ return txt(320,40,'Four equal climbs',white,32)+'<g transform="translate(95 0)">'+
+  poly([[152,65],[152,265],[452,265]],muted,'12')+
+  seq(4,i=>{
+   const x=152+75*i,y=65+50*i
+   return group(
+    path(`M${x} ${y}v50h75Z`,gold,3,gold+'25')+
+    line([152,y+4],[152,y+46],violet,8)+txt(91,y+35,'2 m',violet,28)+
+    line([x+4,265],[x+71,265],mint,8)+txt(x+37,306,'3 m',mint,26),
+    'rise',.64*(3-i))
+  })+'</g>'+group(path('M131 65H117V265H131',violet,3)+txt(61,175,'8 m',violet,34)+txt(397,347,'12 m',mint,34),'rise',2.55)
+}
+function flagpole(guess){
+ // All three objects share a scale of 24 units per metre. Draw a ray
+ // only when a length matches a measured sun angle.
+ function stick(y,length,name){
+  const w=24*length
+  return txt(118,y-61,name,white,28)+line([67,y-36],[67,y],violet,6)+
+   line([67,y-36],[67+w,y],gold,3,draw)+line([67,y],[67+w,y],mint,6)+
+   txt(67+w/2,y+36,length+' m',mint,28)
+ }
+ const w=(guess??0)*24
+ return txt(119,37,'1.5 m stick',violet,29)+stick(141,3,'Morning')+stick(277,2,'Now')+
+  line([231,26],[231,322],muted,2,dash)+txt(427,42,'6 m flagpole',white,29)+
+  path('M302 133Q273 148 245 134L257 151L245 170Q274 183 302 169Z',gold,2,gold)+
+  line([302,133],[302,277],violet,7)+txt(467,115,guess===12?'Morning':guess===4.5?'Your guess':'Now',white,28)+
+  line([302,277],[606,277],muted,3,dash)+
+  (!guess?group(txt(435,322,'? m',mint,32)):
+    group(line([302,277],[302+w,277],guess===8?mint:rose,8)+
+     txt(434,322,guess===8?'8 m now':guess===12?'12 m this morning':'4.5 m is too short',guess===8?mint:rose,28))+
+    (guess===8||guess===12?line([302,133],[302+w,277],gold,3,draw+' data-flag-ray="true"'):''))
+}
+export function shadowScene(step,value,from=1.5){
+ if(step===0)return photo()
+ if(step===1)return movingSun(value??3,from)
+ if(step===2)return fourClimbs()
+ return flagpole(value)
 }

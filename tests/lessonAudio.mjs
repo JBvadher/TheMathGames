@@ -121,12 +121,12 @@ async function playback(browser){
    await p.locator('#contactLab button').first().tap()
    await released('Changing a graph ends the current tip')
   }
-  for(const [part,step] of [['4/10',0],['4/10',3],['5/3',2],['5/3',3],['5/9',1],['5/9',3],['6/1',1],['6/3',1],['6/3',2],['6/3',3]]){
+  for(const [part,step] of [['4/10',0],['4/10',3],['5/3',2],['5/3',3],['5/9',1],['5/9',3],['6/1',1],['6/3',1],['6/3',2],['6/3',3],['6/10',1],['6/10',3]]){
    const path='#lesson/'+part+'/'+step
    await p.goto(url+path)
    await p.locator('.stageBottom .on[href="'+path+'"]').waitFor()
    await play(part.replace('/','-'))
-   await p.locator('#pairLab button,#savingLab button,#reverseLab button,#zoomLab button,#stickerLab button:not([aria-pressed=true])').first().tap()
+   await p.locator('#pairLab button,#savingLab button,#reverseLab button,#zoomLab button,#stickerLab button:not([aria-pressed=true]),#shadowLab button:not([aria-pressed=true])').first().tap()
    await released('Changing a visual example')
    if(part==='5/9'&&step===1){
     await play('5-9')

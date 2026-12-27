@@ -22,7 +22,7 @@ export const coach={
 "The shelf is parallel to the base. That makes a smaller copy at the top. Compare the top length with the bottom length on each side.",
 "Look for triangles that share a height. Their areas follow their bases. The second pair has the same base and the same height between parallel lines, so the areas match.",
 "Try the shelf test backwards. If both sides split in the same ratio, the shelf must run parallel to the base.",
-"Measure both shadows at the same time on level ground. Sunlight gives the same angle, so the ratio of height to shadow stays the same."
+"Shadows stretch. Clock towers don't! Measure both shadows at once, while the sun's angle is the same. In our photo, twelve metres is four times three. So the tower is four times as tall as the two metre pole. That's eight metres."
 ],
 11:[
 "One radius gets you from the centre to the edge. A diameter takes the full trip across the centre, so you need two radii.",
