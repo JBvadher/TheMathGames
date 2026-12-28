@@ -177,6 +177,7 @@ function applications(p,s){
  if(p===3)return muralScene(s).graphic
  if(p===4)return fieldScene(s).graphic
  if(p===5)return climbScene(s).graphic
+ if(p===6)return kiteScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -188,18 +189,6 @@ function applications(p,s){
  const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
- if(p===6){
-  const w=333,x=300-w/2
-  const A=[x,H-51],T=[x+w,H-51-w/root],E=[T[0],A[1]]
-  let out=sky+poly([[T[0],T[1]-26],[T[0]+22,T[1]],[T[0],T[1]+30],[T[0]-22,T[1]]],rose,'66')+
-    line([T[0],T[1]-26],[T[0],T[1]+30],white,2)+line([T[0]-22,T[1]],[T[0]+22,T[1]],white,2)+
-    path(`M${T[0]} ${T[1]+30}q36 17 13 39t19 37`,rose,3)+
-   line(A,T,gold,4,draw)+dot(A,mint)+line(A,E,mint,3,dash)+line(T,E,violet,3,dash)+right(E)+
-   arc(A,46,-30,0)+label(A,66,-11,'30°',gold,22)+label(lerp(T,E),30,7,'h',violet)+label(lerp(A,T),-19,-12,'20 m',gold)
-  if(s)out+=group(txt(148,41,'sin 30° = h/20',white,23))
-  if(s===2)out+=banner('h = 10 m')
-  return out
- }
  if(p===7||p===8){
   const B=[112,H],T=[112,68],near=[316,H],far=[112+204*root,H]
   function target(U,a){
@@ -248,13 +237,7 @@ function circles(p,s){
    (s?line(O,whole,gold,5,draw)+panel(201,'Radius',white)+panel(236,s===1?'?':'14 cm',mint):'')+
    (s===2?line(O,L,violet,5,draw)+banner('14 + 14 = 28 cm'):'')
  }
- if(p===2){
-  const d=[3,6,5][s],v=O[1]+R*d/5,dx=R*4/5
-  return base+line(O,[221,v],violet,3,dash)+txt(258,(170+v)/2+7,d+' cm',violet,21)+
-   line([51,v],[376,v],gold,4,draw)+right([221,v],1,-1,12)+
-   group(s===0?dot([221-dx,v],gold,8)+dot([221+dx,v],gold,8):s===2?dot([221,v],gold,8):'','pop')+
-   panel(102,'Radius 5 cm',mint)+panel(169,['Secant','Miss','Tangent'][s],gold,28)+panel(217,['2 contacts','0 contacts','1 contact'][s])
- }
+ if(p===2)return rimScene(s).graphic
  if(p===3){
   const P=[[263,170],[333,170],[445,170]][s]
   let out=base+dot(P,gold,8)+label(P,s===1?21:0,-14,'P',gold)
@@ -1228,4 +1211,157 @@ export function climbScene(step,key,previous){
  if(step===1)return cameraDistance(Number(key??0),Number(previous??0))
  if(step===2)return {graphic:fourClimbsUp()}
  return festivalGap(key)
+}
+
+// 9.6. The reel, string and kite move together. The ground stays put.
+function paperKite(p){
+ const tail=path('M-6 49C-14 88 65 64 49 107Q40 132 79 132',white,3)
+ const bows=[[13,70],[50,95],[60,129]].map(([x,y])=>
+  `<g transform="translate(${x} ${y}) rotate(-24)">${path('M-10 -6L10 6V-6L-10 6Z',rose,2,rose)}</g>`).join('')
+ return `<g transform="translate(${p})">
+  ${tail+bows}<g transform="rotate(7)">
+  ${poly([[0,-47],[40,0],[0,53],[-40,0]],gold,'ff')+
+    path('M0 0L0 -47L-40 0ZM0 0L40 0L0 53Z',rose,2,'#ef635d')+
+    line([0,-47],[0,53],white,3)+line([-40,0],[40,0],white,3)}
+  </g></g>`
+}
+function reelAt(a){
+ return ring(a,13,white,night,4)+dot(a,gold,5)+line([a[0]-19,a[1]-9],[a[0]-26,a[1]+6],violet,5)
+}
+function kitePark(){
+ const a=[87,267.5],b=aim(a,340,30)
+ const trees=seq(8,i=>{
+  const x=16+i*87,y=246+12*Math.sin(i*2)
+  return line([x,294],[x,y],'#255063',5)+dot([x,y],'#154049',24)+dot([x+8,y-9],'#195055',17)
+ })
+ return trees+path('M0 293H640V360H0Z','none',0,'#18434a')+line([0,293],[640,293],mint,3)+
+  paperKite(b)+line(a,b,gold,5,draw)+dot(b,night,7)+line(a,[b[0],a[1]],white,3,dash)+
+  arc(a,68,330,360)+label(a,102,-19,'30°',gold,32)+txt(187,148,'20 m string',gold,30)+
+  line(a,[87,293],rose,6)+reelAt(a)+txt(88,335,'1.5 m',rose,30)+
+  line(b,[512,b[1]],muted,3,dash)+line([512,b[1]],[512,293],violet,5)+
+  group(txt(571,176,'How',white,28)+txt(571,214,'high?',white,28),'angleFade',1.17)
+}
+function moveReel(h,old){
+ const a=[60,293-17*h],b=aim(a,340,30),c=[b[0],a[1]],reach=10*root3
+ const motion=`<g class="heightSource" style="--dx:0px;--dy:${17*(h-old)}px">
+  ${paperKite(b)+line(a,c,mint,4,dash)+line(c,b,violet,5)+right(c)+arc(a,57,330,360)}
+  <line data-string="" x1="60" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${gold}" stroke-width="5"/>
+  ${label(lerp(a,b),-25,-20,'20 m',gold,30)+label(a,88,-14,'30°',gold,27)+reelAt(a)+dot(b,night,7)}
+ </g>`
+ const graphic=line([15,293],[617,293],muted,3)+
+  group((h?line([60,293],a,rose,7)+line(c,[c[0],293],rose,7):'')+
+    txt(529,79,'10 m rise',violet,30)+txt(529,133,'+ '+h+' m',rose,31)+
+    line([449,155],[609,155],muted,3)+txt(529,202,(10+h)+' m',white,35)+txt(529,248,'above ground',white,26),'angleFade',1.08)+
+  motion+txt(214,339,'≈ '+reach.toFixed(1)+' m across',mint,29)
+ const detail=h?'Lift the reel to 2 m. Keep the angle and string length the same. The whole triangle slides up. The knot still rises 10 m from the reel, so it is now 12 m above the ground.':
+  'Put the reel on the ground. The starting height is now zero. The knot is still 10 m above the reel. This time those 10 m are the full height.'
+ return {graphic,detail,feedback:(10+h)+' m above ground · 10 m above reel'}
+}
+function stringSteps(){
+ const a=[42,264],b=aim(a,370,30)
+ const steps=seq(10,i=>{
+  const start=lerp(a,b,i/10),end=lerp(a,b,(i+1)/10),foot=[end[0],start[1]]
+  return group(line(start,foot,mint,3)+line(foot,end,violet,4)+dot(end,gold,5),'angleFade',i*.25)
+ })
+ const foot=[394+110*root3,205],top=[foot[0],95]
+ return line([42,292],[b[0],292],muted,3)+line(a,[42,292],rose,6)+
+  line(a,b,gold,4)+steps+txt(152,140,'20 m',gold,32)+
+  group(line(b,[b[0],264],violet,4,dash)+line([b[0],264],[b[0],292],rose,5),'angleFade',2.42)+
+  txt(506,49,'One step',white,29)+line([394,205],top,gold,5)+line([394,205],foot,mint,4)+
+  line(foot,top,violet,6)+right(foot)+arc([394,205],50,330,360)+txt(478,182,'30°',gold,26)+
+  txt(462,131,'2 m',gold,28)+txt(530,98,'1 m',violet,26)+
+  group(txt(497,275,'10 m rise',violet,30)+txt(320,335,'10 m + 1.5 m = 11.5 m',white,31),'angleFade',2.52)
+}
+function balloonCord(key){
+ const a=[73,261.5],target=aim(a,336,30),end=key?aim(a,21*Number(key),30):target
+ const ok=key==='16',colour=ok?mint:rose
+ const hints={8:'That’s the rise. An 8 m line only climbs 4 m at 30°.',16:'Yes! Half the line gives 8 m of rise. Add 1.5 m to reach the knot.',19:'That would work from the ground. From the reel, the line reaches 11 m.'}
+ const balloon=`<g transform="translate(${target})">
+  ${path('M0 0C-8 -16 -43 -26 -33 -59C-22 -92 21 -92 33 -59C43 -26 8 -16 0 0Z',white,3,'#d65d80')+
+    path('M0 -3Q-36 -41 0 -81Q36 -41 0 -3',gold,2,gold)}
+ </g>`
+ const graphic=line([12,293],[623,293],muted,4)+line(a,[604,a[1]],mint,3,dash)+
+  line([73,293],a,rose,7)+txt(82,333,'1.5 m',rose,28)+line(target,[604,target[1]],muted,3,dash)+
+  txt(526,71,'Knot 9.5 m',white,30)+balloon+ring(target,11,white,night)+
+  line(a,target,muted,3,dash)+arc(a,65,330,360)+label(a,98,-15,'30°',gold,28)+reelAt(a)+
+  (key?line(a,end,colour,6)+dot(end,colour,8)+txt(510,166,'Line '+key+' m',colour,30)+
+   txt(510,218,'Up '+Number(key)/2+' m',violet,29):txt(500,188,'Line = ?',gold,32))
+ return {graphic,ok,feedback:key?key+' m · '+hints[key]:''}
+}
+export function kiteScene(step,key,previous){
+ if(step===0)return {graphic:kitePark()}
+ if(step===1)return moveReel(Number(key??1.5),Number(previous??1.5))
+ if(step===2)return {graphic:stringSteps()}
+ return balloonCord(key)
+}
+
+// 10.2. Distances are measured perpendicular to the extended ruler edge.
+function coasterTable(){
+ const centre=[221,201]
+ const slice=seq(8,i=>{
+  const point=angle=>aim(centre,89,angle+45*i)
+  return path(`M${centre}L${point(2)}A89 89 0 0 0 ${point(43)}Z`,'#ffe8ad',4,i%2?'#ed9553':'#ffc064')
+ })
+ const ruler=`<g class="clearRuler">
+  <rect x="26" y="22" width="370" height="65" rx="4" fill="#89cbf94d" stroke="${muted}" stroke-width="2"/>
+  ${seq(31,i=>line([46+i*11,85],[46+i*11,85-(i%5?10:23)],white,2))+
+   line([16,87],[405,87],gold,5)+txt(214,53,'Ruler edge',white,26)}
+ </g>`
+ return ring(centre,114,mint,'#18655d',5)+ring(centre,102,night,'#ffdd99',3)+slice+
+  dot(centre,white,11)+ruler+txt(508,100,'Radius',white,30)+txt(508,149,'5 cm',mint,37)+
+  group(txt(499,239,'One point?',gold,30)+dot([221,87],gold,9),'angleFade',1.5)
+}
+function rimContacts(d,old){
+ const o=[200,193],foot=[200,193-24*d],y=foot[1],dx=24*Math.sqrt(Math.max(0,25-d*d))
+ const hits=d>5?[]:d===5?[200]:[200-dx,200+dx]
+ const count=hits.length+(hits.length===1?' point':' points')
+ const name=d<5?'Secant':d===5?'Tangent':'Miss'
+ const rail=`<g class="rimMotion" style="--rim-start:${old};--rim-stop:${d};--rim-offset:${d}">
+  <g class="rimEdge">
+   <rect x="17" y="${y-33}" width="366" height="33" fill="#e7b84c35" rx="4"/>
+   ${seq(29,i=>line([32+i*12,y-3],[32+i*12,y-(i%4?11:21)],gold,2))}
+   <line data-edge="" x1="10" y1="${y}" x2="390" y2="${y}" stroke="${gold}" stroke-width="5"/>
+   <g class="rimTravel">${[-1,1].map(sign=>`<circle class="movingTouch" style="--side:${sign}" cx="200" cy="${y}" r="10" fill="${white}" stroke="${night}" stroke-width="3"/>`).join('')}</g>
+  </g>
+ </g>`
+ const contacts=hits.map(x=>`<circle data-contact="" cx="${x}" cy="${y}" r="10" fill="${white}" stroke="${night}" stroke-width="3"/>`).join('')
+ const graphic=`<circle data-coaster="" cx="200" cy="193" r="120" stroke="${mint}" fill="#18404a" stroke-width="5"/>`+
+  line(o,[320,193],mint,4)+txt(265,225,'5 cm',mint,27)+rail+
+  group(line(o,foot,violet,5)+right(foot,1,1,15)+txt(151,(193+y)/2+10,d+' cm',violet,28)+
+   (d===5?txt(226,55,'T',white,27):'')+
+   txt(507,202,name,gold,33)+txt(507,259,count,white,32),'angleFade',1.05)+
+  group(contacts,'rimFinal')+dot(o,white,7)+txt(181,225,'O',white,27)+txt(505,95,'Radius',white,28)+txt(505,138,'5 cm',mint,34)
+ const detail=d===5?'At T the line touches the rim. The shortest distance from O to the line is now 5 cm, exactly one radius. A line that meets a circle just once is a tangent.':
+  'Even the nearest point on the line is 6 cm from O. The rim is only 5 cm away. A 1 cm gap means there are no points in common.'
+ return {graphic,detail,feedback:d+' cm from O · '+name+' · '+count}
+}
+function tangentRoute(){
+ const o=[182,197],t=[182,62],q=[263,62]
+ return ring(o,135,mint,'#18404a',5)+line([20,62],[369,62],gold,5)+
+  line(o,t,violet,6,draw)+dot(o,white,7)+label(o,-22,26,'O',white,29)+
+  dot(t,gold,8)+label(t,-17,-19,'T',gold,30)+right(t,1,1,17)+txt(120,140,'5 cm',violet,28)+
+  group(line(t,q,rose,6)+dot(q,white,8)+label(q,16,-19,'Q',white,29)+
+   txt(228,43,'3 cm',rose,24)+line(o,q,white,4,draw),'angleFade',1.04)+
+  txt(482,91,'OT = 5 cm',violet,31)+group(txt(482,158,'OQ = √34 cm',white,29)+
+   txt(482,208,'≈ 5.83 cm',white,29)+txt(475,286,'Only T touches',gold,28),'angleFade',2.4)
+}
+function badgeTrial(key){
+ const centre=[187,222],r=96,move=Number(key??0),d=7+move,y=222-d*12,ok=d===8,c=ok?mint:rose
+ const hints={7:'7 cm was the starting distance. Another 7 cm puts the line 14 cm away.',1:'Yes! 7 + 1 = 8 cm. The line now touches the badge at one point.',9:'That reaches 16 cm, the diameter. The target is the radius. Halve 16 first.'}
+ const badge=ring(centre,r,mint,'#334373',5)+ring(centre,82,violet,'none',2)+
+  seq(10,i=>dot(aim(centre,70,i*36),violet,3))+
+  line([91,222],[283,222],mint,4)+dot(centre,white,7)+txt(187,259,'16 cm',mint,28)
+ const trial=key?line([19,y],[344,y],c,5)+
+  (ok?dot([187,y],white,9):'')+txt(484,194,'Move '+move+' cm',c,31)+txt(484,257,'Now '+d+' cm',white,29):
+  txt(485,226,'Move = ?',gold,30)
+ const graphic=badge+line([19,138],[344,138],gold,4,key?dash:'')+
+  line(centre,[187,138],white,4,draw)+right([187,138],1,1)+txt(145,193,'7 cm',white,26)+
+  txt(480,86,'Start 7 cm',gold,30)+trial
+ return {graphic,ok,feedback:key?move+' cm · '+hints[move]:''}
+}
+export function rimScene(step,key,previous){
+ if(step===0)return {graphic:coasterTable()}
+ if(step===1)return rimContacts(Number(key??3),Number(previous??6))
+ if(step===2)return {graphic:tangentRoute()}
+ return badgeTrial(key)
 }

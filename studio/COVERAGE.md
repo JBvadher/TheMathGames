@@ -12,8 +12,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Compare shadows with a non-integer height ratio |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse the endpoints of a slanting bridge and check the midpoint |
 | 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Switch corners and explain why the same leg gives sine for one angle and cosine for the other |
-| 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Distinguish kite height above a hand, height above the ground and horizontal reach |
-| 10 Circles | Radius and contact | Tangent proofs and lengths | Contrast a secant with a tangent |
+| 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Compare elevation and depression using parallel horizontals |
+| 10 Circles | Radius and contact | Tangent proofs and lengths | Count tangents through a point as it moves across the rim |
 | 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Distinguish an arc from a sector perimeter |
 | 12 Surface Areas and Volumes | Wrapping or filling | Composite and hollow solids | Find every newly exposed face |
 | 13 Statistics | Typical values | Grouped estimates and missing frequencies | Check a class boundary |

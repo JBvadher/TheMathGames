@@ -742,6 +742,39 @@ async function fieldMotion(p){
  }
 }
 
+async function rimMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('10/2/1')
+ for(const d of [5,6]){
+  await p.locator('#rimLab [data-offset="'+d+'"]').tap()
+  const samples=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   for(const t of [525,1050]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const hits=[...svg.querySelectorAll('.movingTouch')].map(c=>{
+     const pt=svg.createSVGPoint()
+     pt.x=c.cx.baseVal.value
+     pt.y=c.cy.baseVal.value
+     const v=pt.matrixTransform(c.getCTM()).matrixTransform(svg.getCTM().inverse())
+     return [v.x,v.y,+getComputedStyle(c).opacity]
+    })
+    const opacity=cls=>+getComputedStyle(svg.querySelector(cls)).opacity
+    frames.push({hits,travel:opacity('.rimTravel'),final:opacity('.rimFinal')})
+   }
+   return frames
+  })
+  const [middle,end]=samples
+  assert.deepEqual([middle.travel,middle.final,end.travel,end.final],[1,0,0,1])
+  // Halfway to tangency the perpendicular is 4 cm and each half chord is 3 cm.
+  if(d===5)middle.hits.forEach(([x,y,visible],i)=>{
+   assert.ok(Math.abs(x-(i?272:128))<.1&&Math.abs(y-97)<.1&&visible===1,JSON.stringify(middle))
+  })
+  else assert.deepEqual(middle.hits.map(h=>h[2]),[0,0])
+ }
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
@@ -767,7 +800,11 @@ async function geometryExamples(p){
   ['9/4','fieldLab','sun',[['30','9 m'],['45','3√3 m'],['60','3 m']],
    'guess',[['short','2√3 m'],['long','6√3 m'],['same','6 m']]],
   ['9/5','climbLab','camera',[['0','4√3 m'],['1.5','3.5√3 m'],['3','3√3 m']],
-   'guess',[['near','4√3 m'],['gap','12 − 4√3 m'],['sum','12 + 4√3 m']]]
+   'guess',[['near','4√3 m'],['gap','12 − 4√3 m'],['sum','12 + 4√3 m']]],
+  ['9/6','kiteLab','reel',[['1.5','11.5 m'],['0','10 m'],['2','12 m']],
+   'guess',[['8','8 m'],['16','16 m'],['19','19 m']]],
+  ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
+   'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -810,6 +847,26 @@ async function geometryExamples(p){
     const run=(startY-topY)/Math.tan(angle*Math.PI/180)
     const expected=[topX-run,startY,topX,topY]
     assert.ok(ray.every((v,i)=>Math.abs(v-expected[i])<.1),JSON.stringify({part,key,expected,ray}))
+   }else if(mode==='reel'){
+    const [dx,dy]=await legLengths('string')
+    const y=await diagram.locator('line[data-string]').evaluate(l=>l.y1.baseVal.value)
+    assert.equal(y,293-17*Number(key))
+    assert.ok(Math.abs(Math.hypot(dx,dy)-340)<.1)
+    assert.ok(Math.abs(Math.atan2(dy,dx)*180/Math.PI-30)<.1)
+    assert.ok(Math.abs((293-y+dy)/17-parseFloat(label))<.01)
+   }else if(mode==='offset'){
+    const rim=await diagram.locator('circle[data-coaster]').evaluate(c=>
+     [c.cx.baseVal.value,c.cy.baseVal.value,c.r.baseVal.value])
+    assert.deepEqual(rim,[200,193,120])
+    const [cx,cy,r]=rim,dist=24*Number(key)
+    const edge=await diagram.locator('line[data-edge]').evaluate(l=>[l.y1.baseVal.value,l.y2.baseVal.value])
+    assert.deepEqual(edge,[cy-dist,cy-dist])
+    const points=await diagram.locator('circle[data-contact]').evaluateAll(nodes=>
+     nodes.map(c=>[c.cx.baseVal.value,c.cy.baseVal.value]).sort((a,b)=>a[0]-b[0]))
+    // Check both roots separately so duplicate markers cannot pass as a secant.
+    const xs=dist>r?[]:dist===r?[cx]:[-1,1].map(sign=>cx+sign*Math.sqrt(r*r-dist*dist))
+    assert.equal(points.length,xs.length)
+    points.forEach(([x,y],i)=>assert.ok(Math.abs(x-xs[i])<.1&&Math.abs(y-edge[0])<.1,JSON.stringify({key,x,y,xs})))
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -827,14 +884,16 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(['run','vertical','distance','lens','sun','camera'].includes(mode)){
+  if(['run','vertical','distance','lens','sun','camera','reel','offset'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
    assert.equal(state.last,part)
    assert.equal(state.at,1)
   }
-  for(const example of [...examples.slice(2),examples[0]]){
+  // Return from a miss through tangency before restoring the secant.
+  const revisit=mode==='offset'?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
   }
@@ -1013,6 +1072,7 @@ try{
    await run(geometryExamples,'reduce')
    await run(dialMotion,'no-preference')
    await run(fieldMotion,'no-preference')
+   await run(rimMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

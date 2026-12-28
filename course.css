@@ -464,3 +464,22 @@ dialog[data-kind=all] .diagram *{animation:none!important}
 }
 @keyframes fieldRun{from{--cot:var(--from-cot)}to{--cot:var(--to-cot)}}
 @keyframes growShadow{from{transform:scale(var(--factor))}to{transform:scale(1)}}
+
+.rimTravel{display:none}
+dialog[data-kind=all] .diagram .rimTravel{display:none!important}
+@property --rim-offset{syntax:"<number>";initial-value:0;inherits:true}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .clearRuler{animation:slideRuler 1.45s ease-in-out both}
+ html:not(.still) .diagram .rimFinal{animation:angleFade 1.05s step-end both}
+ html:not(.still) .diagram .rimMotion{animation:rimOffset 1.05s ease-in-out both}
+ html:not(.still) .diagram .rimEdge{transform:translateY(calc((var(--rim-stop) - var(--rim-offset)) * 24px))}
+ @supports (width:calc(sqrt(4) * 1px)){
+  html:not(.still) .diagram .rimTravel{display:inline;animation:angleFade 1.05s step-start reverse both}
+  html:not(.still) .diagram .movingTouch{
+   transform:translateX(calc(var(--side) * 24px * sqrt(max(0,25 - var(--rim-offset) * var(--rim-offset)))));
+   opacity:clamp(0,(5.0001 - var(--rim-offset)) * 10000,1)
+  }
+ }
+}
+@keyframes slideRuler{from{transform:translateY(98px)}to{transform:none}}
+@keyframes rimOffset{from{--rim-offset:var(--rim-start)}to{--rim-offset:var(--rim-stop)}}
