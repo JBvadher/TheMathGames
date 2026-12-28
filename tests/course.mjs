@@ -775,11 +775,73 @@ async function rimMotion(p){
  }
 }
 
+async function pinMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('9/7/1')
+ // A wrong final camera angle can be invisible at 45 degrees.
+ await p.locator('#lookLab [data-down="60"]').tap()
+ const alignment=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),out=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,550,1100]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const lens=svg.querySelector('.tiltLens').getCTM()
+   const line=svg.querySelector('[data-look]')
+   const pt=d=>line.getPointAtLength(d).matrixTransform(line.getCTM())
+   const a=pt(0),b=pt(line.getTotalLength())
+   out.push([Math.atan2(lens.b,lens.a),Math.atan2(b.y-a.y,b.x-a.x)])
+  }
+  return out
+ })
+ for(const [lens,ray] of alignment)assert.ok(Math.abs(lens-ray)<.001,JSON.stringify(alignment))
+ assert.ok(Math.abs(alignment[2][0]-Math.PI/3)<.001)
+
+ await scene('10/3/2')
+ // Both moving contacts must stay on the visible segment as well as on the rim.
+ const errors=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),out=[]
+  for(const a of animations)a.pause()
+  for(const t of [550,1350,2150,3600,4400]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   for(const hit of svg.querySelectorAll('.sweepHit')){
+    const point=svg.createSVGPoint()
+    point.x=hit.cx.baseVal.value
+    point.y=hit.cy.baseVal.value
+    const p=point.matrixTransform(hit.getCTM()).matrixTransform(svg.getCTM().inverse())
+    const q=point.matrixTransform(hit.getCTM()).matrixTransform(hit.parentElement.getCTM().inverse())
+    if(Math.abs(Math.hypot(p.x-150,p.y-180)-106)>.1||q.x<30||q.x>429||Math.abs(q.y-180)>.1)out.push([t,p.x,p.y,q.x,q.y])
+   }
+  }
+  return out
+ })
+ assert.deepEqual(errors,[])
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
   l.x2.baseVal.value-l.x1.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value
  ])
+ const checkTangents=async(radius,op)=>{
+  const [cx,cy,r]=await diagram.locator('circle[data-logo]').evaluate(c=>
+   [c.cx.baseVal.value,c.cy.baseVal.value,c.r.baseVal.value])
+  const [px,py]=await diagram.locator('circle[data-pinpoint]').evaluate(c=>
+   [c.cx.baseVal.value,c.cy.baseVal.value])
+  assert.ok(r>0&&Math.abs(px-cx-r*op/radius)<.1&&Math.abs(py-cy)<.1,JSON.stringify({radius,op,cx,cy,r,px,py}))
+  const lines=await diagram.locator('line[data-graze]').evaluateAll(nodes=>nodes.map(l=>
+   [l.x1.baseVal.value,l.y1.baseVal.value,l.x2.baseVal.value,l.y2.baseVal.value]))
+  assert.equal(lines.length,op<radius?0:op===radius?1:2)
+  // Each full line passes through P and stays exactly one radius away from O.
+  const slopes=lines.map(([x,y,u,v])=>{
+   const dx=u-x,dy=v-y,length=Math.hypot(dx,dy)
+   const distance=(a,b)=>Math.abs(dx*(b-y)-dy*(a-x))/length
+   assert.ok(distance(px,py)<.1&&Math.abs(distance(cx,cy)-r)<.1,JSON.stringify({radius,op,lines}))
+   return Math.sign(dx*dy)
+  })
+  if(lines.length===2)assert.deepEqual(slopes.sort(),[-1,1]) // Detect a duplicate in either direction.
+ }
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
@@ -803,8 +865,12 @@ async function geometryExamples(p){
    'guess',[['near','4√3 m'],['gap','12 − 4√3 m'],['sum','12 + 4√3 m']]],
   ['9/6','kiteLab','reel',[['1.5','11.5 m'],['0','10 m'],['2','12 m']],
    'guess',[['8','8 m'],['16','16 m'],['19','19 m']]],
+  ['9/7','lookLab','down',[['30','15√3 m'],['45','15 m'],['60','5√3 m']],
+   'guess',[['short','2√3 m'],['across','6√3 m'],['long','12 m']]],
   ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
-   'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]]
+   'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]],
+  ['10/3','pinLab','pin',[['2','0 tangents'],['4','1 tangent'],['8','2 tangents']],
+   'guess',[['1','1 cm'],['3','3 cm'],['2','2 cm']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -854,6 +920,12 @@ async function geometryExamples(p){
     assert.ok(Math.abs(Math.hypot(dx,dy)-340)<.1)
     assert.ok(Math.abs(Math.atan2(dy,dx)*180/Math.PI-30)<.1)
     assert.ok(Math.abs((293-y+dy)/17-parseFloat(label))<.01)
+   }else if(mode==='down'){
+    // SVG y increases downwards. Measure the drop from the camera and the angle from horizontal.
+    const [dx,dy]=await legLengths('look')
+    const run={30:15*Math.sqrt(3),45:15,60:5*Math.sqrt(3)}[key]
+    assert.ok(Math.abs(dy+210)<.1&&Math.abs(Math.abs(dx)/14-run)<.01,JSON.stringify({key,dx,dy}))
+    assert.ok(Math.abs(Math.atan2(-dy,Math.abs(dx))*180/Math.PI-Number(key))<.1)
    }else if(mode==='offset'){
     const rim=await diagram.locator('circle[data-coaster]').evaluate(c=>
      [c.cx.baseVal.value,c.cy.baseVal.value,c.r.baseVal.value])
@@ -867,6 +939,8 @@ async function geometryExamples(p){
     const xs=dist>r?[]:dist===r?[cx]:[-1,1].map(sign=>cx+sign*Math.sqrt(r*r-dist*dist))
     assert.equal(points.length,xs.length)
     points.forEach(([x,y],i)=>assert.ok(Math.abs(x-xs[i])<.1&&Math.abs(y-edge[0])<.1,JSON.stringify({key,x,y,xs})))
+   }else if(mode==='pin'){
+    await checkTangents(4,Number(key))
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -884,15 +958,15 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(['run','vertical','distance','lens','sun','camera','reel','offset'].includes(mode)){
+  if(['run','vertical','distance','lens','sun','camera','reel','down','offset','pin'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
    assert.equal(state.last,part)
    assert.equal(state.at,1)
   }
-  // Return from a miss through tangency before restoring the secant.
-  const revisit=mode==='offset'?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  // Cross the single-contact boundary again on the way back.
+  const revisit=['offset','pin'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -900,16 +974,29 @@ async function geometryExamples(p){
   await scene(part+'/3')
   assert.equal(await selected.count(),0)
   const initial=await feedback.innerText(),[first,correct,other]=options
-  let previous=initial
+  let previous=initial,correctMessage
   for(const [key,label] of [first,correct,other,correct]){
    const msg=await choose(id,attr,key,key!==correct[0])
    assert.notEqual(msg,previous)
+   if(key===correct[0]){
+    if(correctMessage!==undefined)assert.equal(msg,correctMessage)
+    correctMessage=msg
+   }
    if(attr==='length'){
     const edge=diagram.locator('[data-choice]')
     assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
    }else if(mode==='lens'){
     const pin=diagram.locator('circle[data-lens-pin]')
     assert.equal(await pin.evaluate(n=>n.cy.baseVal.value),292-8*Number(key))
+   }else if(mode==='pin'){
+    await checkTangents(6,4+Number(key))
+   }else if(mode==='down'){
+    const [dx,dy]=await legLengths('look')
+    const run={short:2*Math.sqrt(3),across:6*Math.sqrt(3),long:12}[key]
+    assert.ok(Math.abs(dy+180)<.1&&Math.abs(Math.abs(dx)/30-run)<.01,JSON.stringify({key,dx,dy}))
+    // The practice angle is measured from the vertical wall.
+    const fromWall=Math.atan2(Math.abs(dx),-dy)*180/Math.PI
+    assert.equal(Math.abs(fromWall-60)<.1,key==='across')
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1073,6 +1160,7 @@ try{
    await run(dialMotion,'no-preference')
    await run(fieldMotion,'no-preference')
    await run(rimMotion,'no-preference')
+   await run(pinMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

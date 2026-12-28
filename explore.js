@@ -3,7 +3,7 @@ import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {kiteScene,rimScene,fieldScene,climbScene,towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {lookScene,pinScene,kiteScene,rimScene,fieldScene,climbScene,towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -325,6 +325,10 @@ function bindShadow(step){
 }
 
 const views={
+ '9/7/1':['look','down','Tilt below horizontal',[['30','30°'],['45','45°'],['60','60°']],lookScene],
+ '9/7/3':['look','guess','Distance along the ground',[['short','2√3 m'],['across','6√3 m'],['long','12 m']],lookScene],
+ '10/3/1':['pin','pin','Distance from O to the pin',[['2','2 cm'],['4','4 cm'],['8','8 cm']],pinScene],
+ '10/3/3':['pin','guess','Move the pin to the right',[['1','1 cm'],['2','2 cm'],['3','3 cm']],pinScene],
  '9/6/1':['kite','reel','Reel height above ground',[['1.5','1.5 m'],['0','0 m'],['2','2 m']],kiteScene],
  '9/6/3':['kite','guess','How long is the line?',[['8','8 m'],['16','16 m'],['19','19 m']],kiteScene],
  '10/2/1':['rim','offset','Distance from centre to line',[['3','3 cm'],['5','5 cm'],['6','6 cm']],rimScene],

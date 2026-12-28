@@ -127,7 +127,7 @@ export const coach={
 "Stand at the tip of the shadow. Nine metres across, then straight up the pole. Tangent is height divided by shadow length. Multiply nine by the tangent of thirty degrees. That gives three times the square root of three metres. Higher sun? Shorter shadow. Same pole!",
 "Imagine a stripe across the climbing wall, level with the camera lens. Tangent is rise divided by distance across. At sixty degrees, that ratio is the square root of three. Lens on the ground? Divide twelve by the square root of three. Raise the lens? Count only the wall above the stripe.",
 "Your kite gets a head start. Your hand is already a metre and a half above the ground! The tight string slopes up at thirty degrees from the horizontal. Sine of thirty degrees is one half. Half of twenty metres gives ten metres above your hand. Add the head start. Eleven and a half metres above the ground.",
-"The horizontal through the balcony is parallel to level ground. The angle looking down equals the angle looking back up.",
+"What if the chalk mark could look back? Tilt the camera down thirty degrees from the horizontal. Measuring from the wall would give you sixty! The horizontal through the camera and the ground are parallel. The line of sight cuts across both. So the chalk mark looks up thirty degrees too!",
 "Find each boat's distance from the same reference point. If they're lined up on the same side, subtract the nearer distance from the farther one.",
 "Now the mast stands between the two cameras. The trip from one camera to the other covers both distances. Add them together.",
 "Draw the two lines of sight to the same top. The height stays fixed. The ground distance gets shorter by exactly the distance you walked."
@@ -135,7 +135,7 @@ export const coach={
 10:[
 "The circle is the boundary. The disc includes everything inside too. A straight line from one edge through the centre to the opposite edge is a diameter.",
 "Imagine your ruler's edge goes on forever in both directions. Slide it towards the coaster. Just one touch? That's a tangent! Call that spot T. Draw the radius from the centre to T. It meets the line at a right angle. That's the shortest distance to the line. Five centimetres.",
-"Imagine turning a ruler around a fixed point. From outside the circle it can just touch on either side. From inside it always cuts through.",
+"Spin a ruler around the pin. A tangent is a straight line that touches the rim just once. Pin inside? Every line cuts through, so zero tangents. On the rim? One tangent. Outside? Two different lines can skim the logo, one on each side. Each gets just one touch!",
 "The shortest route from the centre to a straight line meets it at a right angle. On a tangent that shortest route has to be the radius.",
 "Start at the point on the circle. Draw a line at a right angle to the radius. Every other point on that line is farther from the centre.",
 "Join the outside point to the centre. That's the longest side of a right triangle. Subtract the squared radius to find the squared tangent length.",

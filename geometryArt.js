@@ -178,6 +178,7 @@ function applications(p,s){
  if(p===4)return fieldScene(s).graphic
  if(p===5)return climbScene(s).graphic
  if(p===6)return kiteScene(s).graphic
+ if(p===7)return lookScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -189,22 +190,19 @@ function applications(p,s){
  const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
- if(p===7||p===8){
+ if(p===8){
   const B=[112,H],T=[112,68],near=[316,H],far=[112+204*root,H]
-  function target(U,a){
-   const icon=p===8?path(`M${U[0]-30} 257h60l-12 15h-36Z`,rose,2,rose+'66')+line([U[0],254],[U[0],237],white,3):
-    ring([U[0]-14,261],10,white)+ring([U[0]+14,261],10,white)+path(`M${U[0]-14} 261l10 -17 18 17h-28`,rose,3)
+  function target(U){
+   const icon=path(`M${U[0]-30} 257h60l-12 15h-36Z`,rose,2,rose+'66')+line([U[0],254],[U[0],237],white,3)
    return icon+line(T,U,gold,3,draw)+dot(U,white,4)
   }
   let out=sky+line(B,T,violet,9)+right(B,1)+line(T,[565,68],mint,3,dash)+dot(T,white,7)+
-   label(lerp(B,T),-43,5,p===7?'15 m':'10 m',violet,23)+target(near)+(p===7?arc(T,53,0,45,gold)+label(T,77,22,'45°',gold,21):arc(near,54,180,225,gold)+label(near,-84,-18,'45°',gold,21))
-  if(p===8){
-   out+=target(far)+arc(far,58,180,210,rose)+label(far,-86,-12,'30°',rose,21)
-   out+=line([20,282],[620,282],'#388eaf',3)
-   if(s)out+=txt(214,309,'10 m',mint)
-   if(s===2)out+=line(near,far,rose,5,draw)+txt(390,309,'gap',rose)+txt(324,347,'10√3 − 10 m',gold)
-  }else if(s)out+=line(B,near,mint,4,draw)+arc(near,59,180,225)+label(near,-92,-17,'45°',gold)
-  return out+(p===7&&s===2?banner('Run = 15 m'):'')
+   label(lerp(B,T),-43,5,'10 m',violet,23)+target(near)+arc(near,54,180,225,gold)+label(near,-84,-18,'45°',gold,21)
+  out+=target(far)+arc(far,58,180,210,rose)+label(far,-86,-12,'30°',rose,21)
+  out+=line([20,282],[620,282],'#388eaf',3)
+  if(s)out+=txt(214,309,'10 m',mint)
+  if(s===2)out+=line(near,far,rose,5,draw)+txt(390,309,'gap',rose)+txt(324,347,'10√3 − 10 m',gold)
+  return out
  }
  if(p===9){
   const T=[364,56],B=[364,H],A=[364-216,H],C=[364+216/root,H]
@@ -238,17 +236,7 @@ function circles(p,s){
    (s===2?line(O,L,violet,5,draw)+banner('14 + 14 = 28 cm'):'')
  }
  if(p===2)return rimScene(s).graphic
- if(p===3){
-  const P=[[263,170],[333,170],[445,170]][s]
-  let out=base+dot(P,gold,8)+label(P,s===1?21:0,-14,'P',gold)
-  if(s===0)out+=line([56,170],[372,170],rose,3,draw)+dot(L,rose)+dot([333,170],rose)
-  if(s===1)out+=line([333,30],[333,307],gold,4,draw)+line(O,P,violet,4)+right(P)
-  if(s===2)for(const j of [-1,1]){
-   const A=[277,170+j*56*Math.sqrt(3)]
-   out+=line(P,A,gold,4,draw)+dot(A,mint,6)
-  }
-  return out+banner(['Inside · no tangent','On the circle · 1 tangent','Outside · 2 tangents'][s])
- }
+ if(p===3)return pinScene(s).graphic
  if(p<=6){
   const name=p===6?'P':'Q'
   return base+line([49,T[1]],[404,T[1]],gold,4)+dot(T,gold,7)+label(T,0,30,'T',gold)+line(O,T,violet,4,draw)+
@@ -1364,4 +1352,160 @@ export function rimScene(step,key,previous){
  if(step===1)return rimContacts(Number(key??3),Number(previous??6))
  if(step===2)return {graphic:tangentRoute()}
  return badgeTrial(key)
+}
+
+// 9.7. Hold the camera still. Move the intersection of its ray with the ground.
+const downRun=angle=>210/Math.tan(angle*degree)
+function roof(a,b,angle,tilt=false){
+ const [x,y]=a
+ const floors=seq(4,i=>seq(2,j=>{
+  const left=x-100+45*j,top=y+20+i*43
+  return path(`M${left} ${top}h32v23h-32Z`,'#4a688e',2,(i+j)%3?'#253e65':'#594a52')
+ }))
+ const camera=`<g transform="translate(${a})"><g ${tilt?'class="tiltLens"':''} transform="rotate(${angle})">
+  <rect x="-53" y="-19" width="46" height="38" rx="8" fill="#284762" stroke="${white}" stroke-width="4"/>
+  ${path('M-14 -6L0 -14V14L-14 6Z',mint,4,night)+dot([-41,-7],rose,5)}
+ </g></g>`
+ return path(`M0 ${y}H${x}V${b[1]}H0Z`,'none',0,'#162d4b')+floors+
+  line(a,b,violet,5)+line([0,y],[x,y],muted,4)+line([0,b[1]],[632,b[1]],mint,4)+
+  right(b,1)+camera+dot(a,white,7)
+}
+function chalk(x){
+ return path(`M${x-13} 267l26 26m-26 0l26 -26`,rose,7)
+}
+const lookLine=(a,p,c)=>`<line data-look="" x1="${a[0]}" y1="${a[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${c}" stroke-width="5"/>`
+function rooftop(step,angle,old){
+ const a=[120,70],b=[120,280],run=downRun(angle),x=120+run,p=[x,280]
+ const distance={30:'15√3 m',45:'15 m',60:'5√3 m'}[angle]
+ const frame=roof(a,b,angle,step===1)+txt(61,184,'15 m',violet,30)+
+  line(a,[608,70],mint,4,dash)+txt(493,47,'Horizontal',mint,29)
+ const up=arc(p,61,180,180+angle)+txt(x-(angle===30?107:86),262,angle+'°',gold,27)
+ const down=arc(a,64,0,angle)+txt(228,106,angle+'°',gold,27)
+ if(!step)return {graphic:frame+line(a,p,gold,5,draw)+down+chalk(x)+
+  txt(544,260,'Chalk',rose,29)+group(txt(300,333,'How far?',white,33),'angleFade',1)}
+ if(step===2){
+  // A half turn about the midpoint maps both arms of the upper angle onto the lower ones.
+  const pivot=lerp(a,p)
+  const wedge=path('M120 70H200A80 80 0 0 1 189.282 110Z',gold,2,gold+'50')
+  return {graphic:frame+line(a,[x,70],mint,5)+line(a,p,gold,5)+line(b,p,mint,5)+wedge+
+   `<g class="halfLook" style="transform-origin:${pivot[0]}px ${pivot[1]}px">${wedge}</g>`+
+   down+chalk(x)+group(up+txt(301,331,'15√3 m',mint,34)+txt(478,170,'Same tilt',gold,31),'angleFade',2)}
+ }
+ const ray=`<g class="fieldAngle" style="--from-cot:${downRun(old)/210};--cot:${run/210};--to-cot:${run/210}">
+   ${frame}<g class="lookRay">${lookLine(a,p,gold)}</g>
+   <g class="lookMark" style="--run:${run}px">${chalk(x)}</g>
+  </g>`
+ const graphic=ray+group(down+up+txt(467,160,'Down = up',white,31)+
+  txt(467,208,angle+'° = '+angle+'°',gold,32)+txt((120+x)/2,332,distance,mint,32),'angleFade',1.1)
+ const detail=angle===45?'At 45° the mark looks up at 45° too. The triangle has two equal angles, so the ground distance equals the height of the camera.':
+  'Now both angles are 60°. Keep the same height and aim more steeply down. The mark moves closer to the wall. Divide 15 by tan 60° to get 5√3 m.'
+ return {graphic,detail,feedback:angle+'° down · '+distance+' across'}
+}
+function ballView(key){
+ const a=[120,96],b=[120,276],p=[120+180*root3,276]
+ const guesses={
+  short:[2*root3,'2√3 m','That gives 60° from horizontal. The question measures from the wall.'],
+  across:[6*root3,'6√3 m','Yes! The view is 30° below horizontal, so the ball looks up at 30°.'],
+  long:[12,'12 m','That’s the sloping length. Laying it flat takes you past the ball.']
+ }
+ const [run,labelText,reason]=guesses[key]??[],ok=key==='across',c=ok?mint:rose
+ const ball=ring([p[0],248],28,white,'#f7a940',3)+
+  path(`M${p[0]-27} 248h54m-27 -27q-26 28 0 54m0 -54q26 28 0 54`,'#803e37',3)
+ const trial=key?lookLine(a,[120+30*run,276],c)+dot([120+30*run,276],c,9)+
+  line(b,[120+30*run,276],c,6)+txt(318,333,labelText,c,32):txt(318,333,'How far?',white,32)
+ const graphic=roof(a,b,30)+txt(62,195,'6 m',violet,31)+line(a,[600,96],muted,3,dash)+
+  txt(476,67,'Horizontal',white,28)+line(a,p,gold,5,draw)+ball+
+  arc(a,60,30,90)+dot(p,white,7)+trial+txt(216,189,'60°',gold,30)
+ return {graphic,ok,feedback:key?labelText+' · '+reason:''}
+}
+export function lookScene(step,key,previous){
+ if(step===3)return ballView(key)
+ return rooftop(step,Number(key??30),Number(previous??45))
+}
+
+// 10.3. One line may cut the rim twice. Two tangents touch once each.
+function pinnedLogo(){
+ const o=[166,179]
+ const logo=ring(o,125,mint,'#22465d',6)+ring(o,108,'#428291','none',3)+
+  path('M92 187A74 74 0 0 1 240 187',gold,13)+
+  path('M97 179v36m138-36v36',gold,28)+
+  dot([140,170],white,9)+path('M181 172q10 -11 20 0M142 201q24 27 48 0',white,7)
+ const pin=`<g class="logoSlide">
+  ${path('M166 179l22 -43',white,5)+ring([188,136],20,white,rose,3)+dot([181,130],white,5)+
+    dot(o,white,8)+txt(195,209,'P',white,30)}
+ </g>`
+ return logo+line(o,[406,179],white,3,dash)+pin+
+  txt(497,77,'Radius',white,30)+txt(497,122,'4 cm',mint,36)+
+  group(txt(474,258,'How many',gold,32)+txt(474,301,'tangents?',gold,32),'angleFade',1.56)
+}
+function pinDisc(r){
+ return `<circle data-logo="" cx="150" cy="180" r="${r}" fill="#1e3854" stroke="${violet}" stroke-width="5"/>`
+}
+function pinDot(x){
+ return `<circle data-pinpoint="" cx="${x}" cy="180" r="10" fill="${white}" stroke="${night}" stroke-width="3"/>`
+}
+function pinLines(r,d){
+ const x=150+d
+ if(d<r){
+  const dy=Math.sqrt(r*r-d*d)
+  return line([x,34],[x,326],rose,5)+dot([x,180-dy],rose,9)+dot([x,180+dy],rose,9)
+ }
+ const slope=Math.sqrt(d*d-r*r)/r
+ // At a contact the radius is perpendicular to the line through the pin.
+ return (d===r?[1]:[1,-1]).map(sign=>{
+  const c=sign===1?gold:mint,h=r*r/d
+  return `<line data-graze="" x1="${x-146*slope}" y1="${180-146*sign}" x2="${x+36*slope}" y2="${d===r?326:180+36*sign}" stroke="${c}" stroke-width="5"/>`+
+   (d===r?line([150,180],[x,180],violet,5)+right([x,180]):
+    ring([150+h,180-sign*h*slope],9,night,c,3))
+ }).join('')
+}
+function throughPin(distance,old){
+ const d=distance*26.5,x=150+d
+ const [position,count]=distance<4?['Inside','0 tangents']:distance===4?['On rim','1 tangent']:['Outside','2 tangents']
+ const moving=`<g class="pinTravel" style="--pin-start:${old/4};--pin-end:${distance/4}">
+  <g class="pinShift">
+   ${[1,-1].map(sign=>`<g style="--sign:${sign};--tint:${sign===1?gold:mint}">
+    <line class="turnLine" x1="150" y1="${180-sign*146}" x2="150" y2="${180+sign*36}" stroke-width="5"/>
+    <circle class="turnHit" cx="150" cy="180" r="9"/>
+   </g>`).join('')}
+   ${dot([150,180],white,10)}
+  </g></g>`
+ const graphic=pinDisc(106)+moving+
+  `<g class="pinFinish">${line([150,180],[x,180],muted,3,dash)+pinLines(106,d)+pinDot(x)+
+   txt(x+(distance>4?44:29),190,'P',white,29)+txt(512,190,position,white,31)+txt(512,239,count,gold,32)+
+   txt(510,309,'OP = '+distance+' cm',white,28)}</g>`+
+  dot([150,180],white,7)+txt(126,191,'O',white,27)+txt(508,80,'Radius 4 cm',violet,29)
+ const detail=distance===4?'P is exactly on the rim. Draw the radius OP. Only the line at a right angle to OP touches once. Tip it either way and it cuts the logo again.':
+  'P is outside. Follow the gold line past the pin. It grazes the upper half once. The green line grazes the lower half once. Two lines qualify.'
+ return {graphic,detail,feedback:distance+' cm · '+position+' · '+count}
+}
+function turningLines(){
+ const sweep=[1,-1].map(sign=>`<g class="pinSweep" style="--sign:${sign};--delay:${sign===1?.55:2.8}s">
+  ${line([30,180],[429,180],sign===1?gold:mint,5)}
+  ${[-1,1].map(side=>`<circle class="sweepHit" style="--side:${side}" cx="362" cy="180" r="9" fill="${sign===1?gold:mint}"/>`).join('')}
+ </g>`).join('')
+ return pinDisc(106)+line([17,180],[362,180],rose,4,dash)+sweep+
+  dot([44,180],rose,8)+dot([256,180],rose,8)+pinDot(362)+txt(412,190,'P',white,29)+
+  txt(510,94,'Dashed line',rose,30)+txt(510,134,'Crosses twice',white,28)+
+  group(txt(509,259,'2 tangents',mint,31)+txt(509,301,'1 touch each',white,28),'angleFade',4.42)
+}
+function patchMove(key){
+ const n=Number(key??0),d=(4+n)*20,x=150+d
+ const counts=['','0 tangents','1 tangent','2 tangents']
+ const hints=['','The pin is still inside. Every line through it crosses twice.','You reached the rim. Only one tangent fits here.','Yes! The pin is past the rim. Each of the two lines touches once.']
+ const patch=pinDisc(120)+'<circle cx="150" cy="180" r="107" stroke="#8ca2c4" stroke-width="2" fill="none" stroke-dasharray="9 8"/>'+
+  line([30,180],[270,180],violet,4,draw)+txt(150,237,'12 cm',violet,30)+
+  txt(492,65,'Start 4 cm',white,29)
+ const trial=key?pinLines(120,d)+txt(495,140,'Move '+n+' cm',gold,31)+
+  txt(495,199,'OP = '+(4+n)+' cm',white,28)+txt(495,282,counts[n],n===3?mint:rose,33):
+  path('M250 180H355m-18 -13l18 13 -18 13',gold,4,'none',draw)+txt(495,190,'Move = ?',gold,31)
+ const graphic=patch+trial+dot([150,180],white,7)+txt(125,169,'O',white,27)+
+  ring([230,180],7,white,night,2)+pinDot(x)+txt(x+43,169,'P',white,29)
+ return {graphic,ok:n===3,feedback:key?n+' cm · OP = '+(4+n)+' cm. '+hints[n]:''}
+}
+export function pinScene(step,key,previous){
+ if(step===0)return {graphic:pinnedLogo()}
+ if(step===1)return throughPin(Number(key??2),Number(previous??4))
+ if(step===2)return {graphic:turningLines()}
+ return patchMove(key)
 }

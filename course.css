@@ -483,3 +483,51 @@ dialog[data-kind=all] .diagram .rimTravel{display:none!important}
 }
 @keyframes slideRuler{from{transform:translateY(98px)}to{transform:none}}
 @keyframes rimOffset{from{--rim-offset:var(--rim-start)}to{--rim-offset:var(--rim-stop)}}
+
+/* The two angles are a half turn apart. Both arms land on the second angle. */
+.diagram .halfLook{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .lookRay{transform-origin:120px 70px;transform:scaleX(calc(var(--cot) / var(--to-cot)))}
+ html:not(.still) .diagram .tiltLens{transform:rotate(atan(1 / var(--cot)))}
+ html:not(.still) .diagram .lookMark{transform:translateX(calc(210px * var(--cot) - var(--run)))}
+ html:not(.still) .diagram .halfLook{animation:flipAngle 1.5s ease-in-out .5s both}
+}
+@keyframes flipAngle{from{transform:rotate(0deg)}to{transform:rotate(180deg)}}
+
+/* Keep both contact points on the circle as the pin crosses the rim. */
+@property --pin-u{syntax:"<number>";initial-value:1;inherits:true}
+@property --swing{syntax:"<angle>";initial-value:30deg;inherits:true}
+.diagram .pinTravel{display:none}
+.diagram .logoSlide{transform:translateX(235px)}
+.diagram .pinSweep{transform-origin:362px 180px;transform:rotate(calc(var(--sign) * 30deg))}
+.diagram .sweepHit{transform:translateX(-183.597px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .logoSlide{animation:movePin 1.55s ease-in-out both}
+ @supports (transform:skewX(atan(sqrt(1)))){
+  html:not(.still) .diagram .pinTravel{display:inline;animation:travelPin 1.5s ease-in-out both,angleFade 1.5s step-start reverse both}
+  html:not(.still) .diagram .pinFinish{animation:angleFade 1.5s step-end both}
+  .diagram .pinShift{transform:translateX(calc(106px * var(--pin-u)))}
+  .diagram .turnLine{
+   transform-origin:150px 180px;
+   transform:skewX(calc(var(--sign) * atan(sqrt(max(0,var(--pin-u) * var(--pin-u) - 1)))));
+   stroke:var(--tint)
+  }
+  .diagram .turnHit{
+   --q:min(var(--pin-u),1 / var(--pin-u));
+   transform:translate(calc(106px * (var(--q) - var(--pin-u))),calc(-106px * var(--sign) * sqrt(max(0,1 - var(--q) * var(--q)))));
+   fill:var(--tint)
+  }
+  html:not(.still) .diagram .pinSweep{
+   animation:sweepPin 1.6s ease-in-out var(--delay) both;
+   transform:rotate(calc(var(--sign) * var(--swing)))
+  }
+  html:not(.still) .diagram .sweepHit{
+   --half:sqrt(max(0,1 - 4 * sin(var(--swing)) * sin(var(--swing))));
+   transform:translateX(calc(106px * (var(--side) * var(--half) - 2 * cos(var(--swing)))))
+  }
+ }
+}
+dialog[data-kind=all] .diagram .pinTravel{display:none!important}
+@keyframes movePin{from{transform:translateX(53px)}to{transform:translateX(235px)}}
+@keyframes travelPin{from{--pin-u:var(--pin-start)}to{--pin-u:var(--pin-end)}}
+@keyframes sweepPin{from{--swing:0deg;opacity:0}5%{opacity:1}to{--swing:30deg;opacity:1}}
