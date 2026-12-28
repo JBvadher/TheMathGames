@@ -616,3 +616,14 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 }
 @keyframes openWalls{from{--open-glass:0deg}to{--open-glass:90deg}}
 @keyframes viewNet{from{--overhead:0}to{--overhead:1}}
+
+/* Unwrap one circumference. Travel, rotation and paper width share a clock. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .rollingLabel .tinTravel{animation:rollTin 2.4s ease-in-out .2s both}
+ html:not(.still) .diagram .rollingLabel .tinRim{animation:spinTin 2.4s ease-in-out .2s both}
+ html:not(.still) .diagram .rollingLabel .labelSheet{animation:unrollTape 2.4s ease-in-out .2s both}
+ html:not(.still) .diagram .looseEnd{animation:liftTinEnd 1.35s ease-in-out both}
+}
+@keyframes rollTin{from{transform:translate(0,-48px)}to{transform:translate(var(--travel),-48px)}}
+@keyframes spinTin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes liftTinEnd{from{transform:translateY(var(--from))}to{transform:translateY(0)}}

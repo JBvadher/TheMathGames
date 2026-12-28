@@ -32,6 +32,7 @@ function circles(p,s){
  if(p===2)return rollScene(s).graphic
  if(p===3)return pizzaScene(s).graphic
  if(p===4)return beamScene(s).graphic
+ if(p===6)return fenceScene(s).graphic
  if(p===10){
   return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
    [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
@@ -39,22 +40,21 @@ function circles(p,s){
    (s===2?trace('M152 102H488A84 84 0 0 1 488 270H152A84 84 0 0 1 152 102Z',gold,5):'')+
    text(320,192,s===2?'800 m²':'20 m across',ice)+text(320,323,s===0?'A lap and the area inside':s===1?'Two halves make a full circle':'Total area = 800 + 100π m²',mint)
  }
- const [deg,L]=[[60,9],[90,8],[90,10],[60,6],[120,4]][p-5]
+ const deg={5:60,7:90,8:60,9:120}[p]
  const a=Math.PI*deg/360,d=r*Math.sin(a),h=r*Math.cos(a),l=x-d,u=x+d,v=y-h
  const arc=`M${l} ${v}A125 125 0 0 1 ${u} ${v}`
  const tri=`M${l} ${v}L172 178L${u} ${v}`
- const rows=[
-  [['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
-  [['90° garden','r = 8 m'],['Arc only','16π ÷ 4','4π m'],['Two radii','8 m + 8 m','(4π + 16) m']],
-  [['Radius 10 cm','90° cut'],['Chord + arc','form the edge'],['Sector 25π','Triangle 50','(25π − 50) cm²']],
-  [['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
-  [['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
- ][p-5][s]
+ const rows={
+  5:[['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
+  7:[['Radius 10 cm','90° cut'],['Chord + arc','form the edge'],['Sector 25π','Triangle 50','(25π − 50) cm²']],
+  8:[['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
+  9:[['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
+ }[p][s]
  const chord=p>=7
  return ring+path(arc+'L172 178Z',violet,2,'#504588')+
   (chord?layer(path(arc+'Z',mint,2,'#20806e'),1)+(s?trace(`M${l} ${v}H${u}`,gold):''):'')+
   (p===9&&s===2?layer(path(`M${u} ${v}A125 125 0 1 1 ${l} ${v}Z`,gold,4,'#70512a')):'')+
-  (p===6&&s===2?trace(tri,rose,6,2):path(tri,ice,2))+
+  path(tri,ice,2)+
   ((p===8&&s===2)||(p===9&&s)?line(x,v,x,y,gold,3,true)+path(`M172 ${v+10}h10v-10`,gold,2):'')+
   trace(arc,p===9&&s===2?muted:mint,p===5?9:5)+dot(x,y)+text(x,218,deg+'°',gold)+
   text(x,263,chord?(p===9&&s===2?'Larger part':'Chord cut'):p===5?'Arc':'Sector',ice,23)+notes(rows)
@@ -80,6 +80,7 @@ function dome(x,y,r){
 function solids(p,s){
  let art='',rows
  if(p===1)return tankScene(s).graphic
+ if(p===3)return tinScene(s).graphic
  if(p===10){
   const y=124,h=149,w=146,j=78,X=51,b=y+h
   art=path(`M51 ${y}h${w}v${h}H51Z`,mint,2,'#225557')+path(`M${X+w} ${y}l${j} -63v${h}l-${j} 63Z`,mint,2,'#15384c')+
@@ -89,16 +90,11 @@ function solids(p,s){
   (s===1?layer(path('M108 92a55 55 0 0 0 110 0','#f7cf84',3,'#16213699','stroke-dasharray="6 6"')):'')+
   (s===2?layer(oval(163,92,55,24,'#60412e',gold,3)+oval(153,95,37,14,'#e6a84b55')):'')
   rows=[['Side 8 cm','Bowl r = 3 cm'],['Cube 512 cm³','Remove 18π cm³','512 − 18π'],['Lose disc 9π','Gain bowl 18π','(384 + 9π) cm²']]
- }else if(p===2||p===3){
-  if(p===3&&s){
-   art=layer(box(29,99,270,129,'#225557',mint,0)+size(29,236,299,236,'8π cm')+text(164,171,'12 cm high'))+
-    (s===2?layer(oval(91,55,42,42,'#433d74',violet)+oval(235,55,42,42,'#433d74',violet),3):'')
-  }else{
-   const R=p===2?62:66,H=p===2?206:198
-   art=cylinder(148,76,R,H)+size(148+R+14,76,148+R+14,76+H,p===2?'10 cm':'12 cm')+line(148,76,148+R,76,gold,4)+text(149,39,p===2?'3 cm':'4 cm',gold)
-   if(s)art+=many(s===1?1:10,i=>layer(oval(148,76+H-i*H/10,R,R*.25,'#5bead934',mint,1.7),i))
-  }
-  rows=p===2?[['Water depth','10 cm'],['Base area','π × 3²','9π cm²'],['10 × 9π','90π cm³','≈ 283 mL']]:[['Side or ends?','r = 4 cm'],['Side label','8π × 12','96π cm²'],['Two ends','2 × 16π','Total 128π cm²']]
+ }else if(p===2){
+  const R=62,H=206
+  art=cylinder(148,76,R,H)+size(148+R+14,76,148+R+14,76+H,'10 cm')+line(148,76,148+R,76,gold,4)+text(149,39,'3 cm',gold)
+  if(s)art+=many(s===1?1:10,i=>layer(oval(148,76+H-i*H/10,R,R*.25,'#5bead934',mint,1.7),i))
+  rows=[['Water depth','10 cm'],['Base area','π × 3²','9π cm²'],['10 × 9π','90π cm³','≈ 283 mL']]
  }else if(p===4||p===5){
   const x=p===4?150:95,R=p===4?89:52,H=p===4?213.6:139,y=p===4?63:106,b=y+H
   art=path(`M${x} ${y}L${x-R} ${b}a${R} ${R/4} 0 0 0 ${R*2} 0Z`,violet,3,'#493f70')+oval(x,b,R,R/4,'none',violet,2)
@@ -469,4 +465,120 @@ export function tankScene(step,key){
  if(step===1)return tankDepth(Number(key??1))
  if(step===2)return {graphic:glassNet()}
  return tankTrial(key)
+}
+
+// 11.6. Trace a continuous walk clockwise. A dotted edge still needs fencing.
+function garden(step,n,previous){
+ const arc='M78 42A240 240 0 0 1 318 282'
+ const sides=['M318 282H78','M78 282V42']
+ const total=['4π m','(4π + 8) m','(4π + 16) m'][n]
+ const gap=['Two gaps','One gap','Closed'][n]
+ const patch=path(arc+'H78Z','#356672',3,'#134b4b')+
+  many(3,i=>{
+   const y=242-54*i
+   return many(3-i,j=>{
+    const x=144+54*j
+    return oval(x,y,21,18,'#103d40')+oval(x-7,y-7,12,8,'#3e9a68')+oval(x+8,y-6,8,12,'#75b86b')+
+     dot(x,y+5,rose,9)+dot(x-2,y+2,'#ffd69a',3)
+   })
+  })+path('M78 308V319M318 308V319M78 314H146M250 314H318',muted,2)+
+  text(198,324,'8 m',ice,31)+text(41,169,'8 m',ice,27)+path('M78 255h27v27',ice,3)
+ const fence=(d,i)=>path(d,i?mint:gold,9,'none',
+  `data-${i?'rail':'arc'}="" pathLength="1" ${motion('draw',20*i)}`)
+ const walk=line(318,282,78,282,rose,4,true)+line(78,282,78,42,rose,4,true)+
+  (step===0?trace(arc,muted,5):fence(arc,0)+many(n,i=>fence(sides[i],i+1)))+
+  dot(78,42,ice,10)+dot(78,282,ice,5)+dot(318,282,ice,5)
+ const captions=step===0?text(470,90,'Quote',ice,31)+text(470,143,'4π m',gold,40)+
+  text(470,222,'Enough for',ice,30)+text(470,265,'every edge?',ice,30):
+  text(474,54,'Arc · 4π m',gold,31)+
+  text(474,107,n?'+ 8 m':'Gap · 8 m',n?mint:rose,30)+
+  text(474,155,n===2?'+ 8 m':'Gap · 8 m',n===2?mint:rose,30)+
+  line(352,184,596,184,'#3e5776',2)+text(474,235,total,ice,31)+
+  layer(text(474,307,gap,n===2?mint:rose,31),20*(n+1),'angleFade')
+ const detail=n===1?'The fence now reaches the centre. Look up from the corner. There’s still an 8 m gap to the white dot.':
+  'Back at the white dot! Two straight sides add 16 m to the curved fence. The vegetables can relax.'
+ const startAt=previous==null?0:1400*(1+Math.min(n,Number(previous)))
+ return {graphic:patch+walk+captions,startAt,detail,feedback:total+' · '+gap}
+}
+function windowFrame(key){
+ const ok=key==='frame',full=key==='full',base=full||ok
+ const arc='M30 177A141 141 0 0 1 312 177'
+ const pane=path(arc+'Z',muted,4,'#27476b')+
+  path('M66 158L128 96M92 158L114 136','#567ca2',6)+dot(171,177,ice,7)
+ const frame=trace(arc,gold,7)+(base?trace('M312 177H30',mint,7,20):line(30,177,312,177,key?rose:ice,4,true))+
+  (full?trace('M312 177A141 141 0 0 1 30 177',rose,6,40):'')
+ const length={arc:'5π cm',frame:'(5π + 10) cm',full:'(10π + 10) cm'}
+ const hint={arc:'You trimmed the arch. The dotted straight edge still needs 10 cm.',
+  frame:'Yes! Half the rim takes 5π cm. The straight edge takes another 10 cm.',
+  full:'The red curve would go below the window. Keep the straight edge and use only half the rim.'}
+ return {graphic:pane+frame+text(171,226,'10 cm',ice,30)+text(481,102,key?'Your trim':'Trim needed',ice,30)+
+  text(481,162,key?length[key]:'?',key&&!ok?rose:mint,30)+
+  text(481,253,({arc:'Base missing',frame:'Fits exactly',full:'Extra curve'})[key]??'Half circle',ice,28),
+  ok,feedback:key?length[key]+' · '+hint[key]:''}
+}
+export function fenceScene(step,key,previous){
+ if(step===3)return windowFrame(key)
+ return garden(step,step===2?2:Number(key??0),previous)
+}
+
+// 12.3. One full turn of a 4 cm rim at 12 SVG units per centimetre.
+// The contact point travels 2πr along the top edge of the paper.
+function labelRoll(n,previous){
+ const r=48,width=2*Math.PI*r,area=(96+16*n)+'π cm²'
+ const end=(i,y)=>i<=n?
+  layer(`<circle data-end="" cx="522" cy="${y}" r="48" fill="#4a3b72" stroke="${violet}" stroke-width="3"/>`+
+   text(522,y+10,'16π',ice,30),38+7*i,'angleFade'):
+  `<circle cx="522" cy="${y}" r="48" stroke="#536887" stroke-width="3" stroke-dasharray="6 7" fill="none"/>`
+ const dial=`<g class="tinRim">${oval(0,0,r,r,'#234065',gold,4)+
+  many(12,i=>`<g transform="rotate(${30*i})">${line(0,36,0,44,muted,3)}</g>`)+
+  line(0,0,0,r,gold,5)+dot(0,0,ice,5)+dot(0,r,ice,8)}</g>`
+ const sheet=`<g class="rollingLabel" style="--travel:${width}px" transform="translate(64 117)">
+  <g class="labelSheet"><rect data-wrap="" width="${width}" height="144" fill="#16534f" stroke="${mint}" stroke-width="4"/>
+  ${line(0,0,width,0,gold,6)}</g>
+  <g class="tinTravel" transform="translate(${width} -48)">${dial}</g></g>`
+ const caption=layer(text(163,77,'2π × 4 = 8π cm',gold,29)+text(215,181,'Side',ice,28)+text(215,227,'96π cm²',mint,35),38,'angleFade')+
+  `<g transform="translate(45 189) rotate(-90)">${text(0,0,'12 cm',ice,28)}</g>`
+ const ends=text(522,39,'Ends in cm²',violet,27)+end(2,103)+end(1,214)
+ const detail=n===1?'Add a paper circle for the base. Its area is π × 4² = 16π cm². The side still needs exactly the same rectangle.':
+  'A lid gets the same size circle as the base. Two circles add 32π cm². The label hasn’t grown a millimetre.'
+ const startAt=previous==null?0:3150+490*Math.min(n,Number(previous))
+ return {startAt,graphic:sheet+caption+ends+text(320,326,'Total · '+area,ice,34),detail,feedback:'Side + '+n+(n===1?' end':' ends')+' · '+area}
+}
+function snackTin(worked){
+ const tin=cylinder(168,84,64,192)+
+  line(168,84,232,84,gold,5)+dot(168,84,ice,6)+(worked?'':text(200,46,'4 cm',gold,29))+
+  line(81,84,81,276,ice,2)+path('M72 84h18M72 276h18',ice,3)+
+  `<g transform="translate(60 180) rotate(-90)">${text(0,0,'12 cm',ice,29)}</g>`
+ const seam=trace('M104 84V276',mint,6)+
+  trace('M104 84a64 16 0 1 0 128 0a64 16 0 1 0 -128 0',gold,4,16)
+ const logo=box(115,141,106,96,'#102943',mint,18)+text(168,179,worked?'Side':'CHIP',ice,29)+text(168,218,worked?'96π':'DIP',mint,32)
+ const ends=[28,330].map((y,i)=>`<g class="looseEnd" style="--from:${i?-54:56}px">${oval(168,y,64,16,'#514775',violet,3)}</g>`).join('')
+ const notes=worked?text(452,43,'r = 4 cm',gold,29)+text(452,89,'Areas in cm²',ice,29)+
+  layer(text(452,138,'Lid · 16π',violet,31)+text(452,182,'Side · 96π',mint,31)+
+  text(452,236,'Base · 16π',violet,31)+text(452,313,'Total · 128π',ice,34),22,'angleFade'):
+  text(450,90,'One label',ice,33)+text(450,170,'Height · 12 cm',mint,30)+
+  text(450,221,'Width · ?',gold,31)+text(450,302,'Paper area?',ice,33)
+ return {graphic:(worked?ends:'')+tin+seam+logo+notes}
+}
+function penPot(key){
+ const ok=key==='51'
+ const pot=cylinder(166,103,78,182,false)+oval(166,103,76,18,'#101c35',ice,3)+
+  trace('M88 103H244',gold,4)+text(166,74,'6 cm',gold,31)+
+  line(69,103,69,285,ice,2)+path('M61 103h16M61 285h16',ice,3)+
+  `<g transform="translate(49 194) rotate(-90)">${text(0,0,'7 cm',ice,29)}</g>`
+ const cover=key?text(166,194,'Wall',ice,29)+text(166,238,'42π',mint,34)+
+  (key!=='42'?oval(166,332,78,19.5,'#514775',violet,3):oval(166,332,78,19.5,'none',rose,3))+
+  (key==='60'?oval(166,28,78,19.5,'#693948',rose,3):''):''
+ const hint={42:'That covers the wall. The bottom circle still needs paper. Its radius is 3 cm.',
+  51:'Yes! The wall takes 42π cm² and one circle underneath adds 9π cm².',
+  60:'That includes a lid. The pens need a way in! Take away one circle of area 9π cm².'}
+ const rows=key?text(447,71,'Your paper',ice,30)+text(447,130,key+'π cm²',ok?mint:rose,37)+
+  text(447,224,({42:'No base',51:'One base',60:'Extra lid'})[key],ok?mint:rose,32):
+  text(447,93,'Open pot',ice,33)+text(447,177,'Wall + base',mint,31)+text(447,259,'Paper area?',ice,31)
+ return {graphic:pot+cover+rows,ok,feedback:key?key+'π cm² · '+hint[key]:''}
+}
+export function tinScene(step,key,previous){
+ if(step===1)return labelRoll(Number(key??0),previous)
+ if(step===3)return penPot(key)
+ return snackTin(step===2)
 }

@@ -14,8 +14,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Switch corners and explain why the same leg gives sine for one angle and cosine for the other |
 | 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Recover a height from the gap between opposite observers |
 | 10 Circles | Radius and contact | Tangent proofs and lengths | Test a tilted line through the rim against a perpendicular construction |
-| 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Compare an arc with the complete boundary of a sector |
-| 12 Surface Areas and Volumes | Water layers and five glass panels | Composite and hollow solids | Compare cylinder capacity with the area of its label and ends |
+| 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Use a straight cut to distinguish a segment from a sector |
+| 12 Surface Areas and Volumes | Water layers and five glass panels | Composite and hollow solids | Show which circular faces disappear when joining two solids |
 | 13 Statistics | Typical values | Grouped estimates and missing frequencies | Check a class boundary |
 | 14 Probability | Equally likely outcomes | Ordered pairs and changing totals | Contrast replacement with removal |
 

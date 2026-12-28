@@ -1,4 +1,4 @@
-import {beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -329,6 +329,10 @@ function bindShadow(step){
 const views={
  '11/4/1':['beam','angle','Turn the light',[['60','60°'],['90','90°'],['120','120°']],beamScene],
  '11/4/3':['beam','guess','Sprinkler turn',[['45','45°'],['90','90°'],['180','180°']],beamScene],
+ '11/6/1':['fence','rails','How much fence?',[['0','Arc only'],['1','+ 1 side'],['2','+ 2 sides']],fenceScene],
+ '11/6/3':['fence','guess','Trim length in cm',[['arc','5π'],['frame','5π + 10'],['full','10π + 10']],fenceScene],
+ '12/3/1':['tin','ends','Which parts need paper?',[['0','Side'],['1','+ Base'],['2','+ Both ends']],tinScene],
+ '12/3/3':['tin','guess','Paper area in cm²',[['42','42π'],['51','51π'],['60','60π']],tinScene],
  '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
  '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],
@@ -378,7 +382,7 @@ function bindView([name,attr,,,scene],step){
  const copy=document.querySelector('.explain .copy'),original=copy.textContent
  function select(button,initial=false){
   const previous=panel.querySelector('[aria-pressed=true]')?.dataset[attr]
-  const {graphic,feedback,detail,ok,animateChoice}=scene(step,button.dataset[attr],previous)
+  const {graphic,feedback,detail,ok,animateChoice,startAt}=scene(step,button.dataset[attr],previous)
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   panel.classList.toggle('retry',step===3&&!ok)
   panel.querySelector('output').textContent=feedback
@@ -389,6 +393,9 @@ function bindView([name,attr,,,scene],step){
   svg.innerHTML=graphic
   if((step===3&&!animateChoice)||svg.closest('.frozen')){
    for(const a of svg.getAnimations({subtree:true}))a.finish()
+  }else if(startAt){
+   // Keep completed pieces in place on a change. Replay still starts at zero.
+   for(const a of svg.getAnimations({subtree:true}))a.currentTime=startAt
   }
  }
  for(const button of buttons)button.onclick=()=>select(button)

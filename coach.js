@@ -30,7 +30,7 @@ export const coach={
 "No snacking yet! Line up thin pizza slices with the tips pointing up, down, up, down. Almost a rectangle! Its height is about the radius. Its width is about half the crust length. Double the radius from three to six centimetres. The crust doubles. So do the width and height. That's four times the pizza!",
 "You're on stage! The light reaches six metres from the centre. A hundred and twenty degrees is a third of a full turn. Dancing shoes need floor space. A third of the floor is twelve times pi square metres. Fairy lights along the curved edge? A third of the rim is four times pi metres.",
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
-"An ant walking around the entire slice has to walk back along both straight edges too. Add two radii to the arc length.",
+"Walk along the curved fence. A quarter of the circle takes four times pi metres. Hang on, the goat can still get in! Walk eight metres to the centre, then eight more back to where you started. Those two straight sides need sixteen more metres of fence.",
 "Draw a straight line between the ends of the arc. Take the triangle out of the sector. The curved scrap left over is the segment.",
 "Two equal radii enclose sixty degrees. The other angles are sixty degrees too. That gives you an equilateral triangle to subtract.",
 "Start with the whole disc. If the small segment is easier to measure, subtract it once and keep everything on the other side.",
@@ -87,7 +87,7 @@ export const coach={
 12:[
 "Imagine the fish ordering room service. Water? Count cubes. Each cubic decimetre holds one litre. Six rows of four give twenty-four litres per layer. Three layers hold seventy-two litres. Glass? Measure the bottom and four sides in square decimetres. The fish didn't order a lid!",
 "Imagine filling the cylinder with thin circular layers. Each layer has the same base area. Multiply that area by the height.",
-"Peel the label off a can. It's a rectangle as wide as the distance around the can. Add the two circles only if you're covering the ends.",
+"Peel the label off your snack tin. Flat on the table, it's a rectangle, still twelve centimetres tall. How wide? One trip around the rim! Twice the radius gives eight centimetres. Multiply by pi for the width. The lid and base need their own circles of paper.",
 "Draw a line along the sloping side. That's the length you need for wrapping the cone. The vertical height is shorter.",
 "Picture pouring the same cone three times into a cylinder with the same base and height. That fills the cylinder exactly.",
 "The skin gets measured in square units. The filling gets measured in cubic units. Matching numbers don't make them the same measurement.",
