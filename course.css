@@ -627,3 +627,20 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 @keyframes rollTin{from{transform:translate(0,-48px)}to{transform:translate(var(--travel),-48px)}}
 @keyframes spinTin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes liftTinEnd{from{transform:translateY(var(--from))}to{transform:translateY(0)}}
+
+/* Start with the quarter at its size and position on the whole sticker. */
+.glueFace,.boardFace{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .zoomSticker{animation:enlargeQuarter 1.4s ease-in-out both}
+ html:not(.still) .diagram .splitSticker .stickerBase{animation:dropTriangle 1.15s ease-in-out 1.6s both}
+ html:not(.still) .diagram .closeRoof .roofCap{animation:attachRoof 1.5s ease-in-out .3s both}
+ html:not(.still) .diagram .openRoof .roofCap{animation:attachRoof 1.25s ease-in-out reverse both}
+ html:not(.still) .diagram .closeRoof .glueFace{animation:coverFace 1.8s step-end both}
+ html:not(.still) .diagram .onPlinth .mountBoard{animation:bringBoard 1.2s ease-in-out 1.8s both}
+ html:not(.still) .diagram .onPlinth .boardFace{animation:coverFace 3s step-end both}
+}
+@keyframes enlargeQuarter{from{transform:translate(-11px,-68px) scale(.680556)}to{transform:none}}
+@keyframes dropTriangle{from{transform:translateY(0)}to{transform:translateY(60px)}}
+@keyframes attachRoof{from{transform:translateY(-70px)}to{transform:translateY(0)}}
+@keyframes bringBoard{from{transform:translateY(90px)}to{transform:translateY(0)}}
+@keyframes coverFace{from{opacity:1}to{opacity:0}}

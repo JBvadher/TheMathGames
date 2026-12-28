@@ -31,7 +31,7 @@ export const coach={
 "You're on stage! The light reaches six metres from the centre. A hundred and twenty degrees is a third of a full turn. Dancing shoes need floor space. A third of the floor is twelve times pi square metres. Fairy lights along the curved edge? A third of the rim is four times pi metres.",
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
 "Walk along the curved fence. A quarter of the circle takes four times pi metres. Hang on, the goat can still get in! Walk eight metres to the centre, then eight more back to where you started. Those two straight sides need sixteen more metres of fence.",
-"Draw a straight line between the ends of the arc. Take the triangle out of the sector. The curved scrap left over is the segment.",
+"Picture a quarter of the sticker. Draw a straight line between the ends of the curve. That line is a chord. See the right triangle below it? Both short sides measure ten centimetres. Subtract the triangle's area from the quarter. The little curved scrap left over is called a segment.",
 "Two equal radii enclose sixty degrees. The other angles are sixty degrees too. That gives you an equilateral triangle to subtract.",
 "Start with the whole disc. If the small segment is easier to measure, subtract it once and keep everything on the other side.",
 "Slide the two semicircles together to make one circle. Count the straight sides for the lap, but leave out the seams inside the track."
@@ -92,7 +92,7 @@ export const coach={
 "Picture pouring the same cone three times into a cylinder with the same base and height. That fills the cylinder exactly.",
 "The skin gets measured in square units. The filling gets measured in cubic units. Matching numbers don't make them the same measurement.",
 "A hemisphere has half of a sphere's curved skin. If you need the whole outside, include the flat circular base as well.",
-"Imagine spray painting the finished shape. If paint can't reach a face because it's glued to another piece, leave that face out.",
+"Lift the dome. See the flat circle underneath it? There's another one on top of the tower. Glue them together and both circles disappear inside. Your paintbrush isn't getting in there! Paint the curved roof, the wall, and the bottom of the model.",
 "Join the two rounded ends to make one sphere. Add its volume to the straight cylinder in the middle. Use only the straight part for the cylinder's height.",
 "Carving takes away volume but exposes a new curved surface. Remove the flat circle that used to sit over the opening."
 ],

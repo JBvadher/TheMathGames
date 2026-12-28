@@ -1,4 +1,4 @@
-import {fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -333,6 +333,10 @@ const views={
  '11/6/3':['fence','guess','Trim length in cm',[['arc','5π'],['frame','5π + 10'],['full','10π + 10']],fenceScene],
  '12/3/1':['tin','ends','Which parts need paper?',[['0','Side'],['1','+ Base'],['2','+ Both ends']],tinScene],
  '12/3/3':['tin','guess','Paper area in cm²',[['42','42π'],['51','51π'],['60','60π']],tinScene],
+ '11/7/1':['cut','piece','Find each piece',[['sector','Sector'],['triangle','Triangle'],['scrap','Scrap']],cutScene],
+ '11/7/3':['cut','guess','Scrap area in cm²',[['18','18'],['10','10'],['28','28']],cutScene],
+ '12/8/1':['join','build','When do we paint?',[['apart','Apart'],['joined','Joined'],['fixed','On board']],joinScene],
+ '12/8/3':['join','guess','Painted area in cm²',[['32','32π'],['40','40π'],['48','48π']],joinScene],
  '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
  '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],

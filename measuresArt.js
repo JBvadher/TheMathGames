@@ -33,6 +33,7 @@ function circles(p,s){
  if(p===3)return pizzaScene(s).graphic
  if(p===4)return beamScene(s).graphic
  if(p===6)return fenceScene(s).graphic
+ if(p===7)return cutScene(s).graphic
  if(p===10){
   return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
    [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
@@ -40,13 +41,12 @@ function circles(p,s){
    (s===2?trace('M152 102H488A84 84 0 0 1 488 270H152A84 84 0 0 1 152 102Z',gold,5):'')+
    text(320,192,s===2?'800 m²':'20 m across',ice)+text(320,323,s===0?'A lap and the area inside':s===1?'Two halves make a full circle':'Total area = 800 + 100π m²',mint)
  }
- const deg={5:60,7:90,8:60,9:120}[p]
+ const deg={5:60,8:60,9:120}[p]
  const a=Math.PI*deg/360,d=r*Math.sin(a),h=r*Math.cos(a),l=x-d,u=x+d,v=y-h
  const arc=`M${l} ${v}A125 125 0 0 1 ${u} ${v}`
  const tri=`M${l} ${v}L172 178L${u} ${v}`
  const rows={
   5:[['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
-  7:[['Radius 10 cm','90° cut'],['Chord + arc','form the edge'],['Sector 25π','Triangle 50','(25π − 50) cm²']],
   8:[['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
   9:[['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
  }[p][s]
@@ -81,6 +81,7 @@ function solids(p,s){
  let art='',rows
  if(p===1)return tankScene(s).graphic
  if(p===3)return tinScene(s).graphic
+ if(p===8)return joinScene(s).graphic
  if(p===10){
   const y=124,h=149,w=146,j=78,X=51,b=y+h
   art=path(`M51 ${y}h${w}v${h}H51Z`,mint,2,'#225557')+path(`M${X+w} ${y}l${j} -63v${h}l-${j} 63Z`,mint,2,'#15384c')+
@@ -116,14 +117,11 @@ function solids(p,s){
    rows=[['Paint the dome','r = 3 cm'],['Half the skin','2 × 9π','18π cm²'],['Add one disc','18π + 9π','27π cm²']]
   }
  }else{
-  const tube=p===9,r=tube?61:65,y=s===1?141:117,h=tube?122:173
-  if(tube){
-   art=`<g transform="rotate(180 163 ${y+h+(s===1?22:0)})">${dome(163,y+h+(s===1?22:0),r)}</g>`
-  }
-  art+=cylinder(163,y,r,h)+layer(dome(163,y-(s===1?48:0),r))+
-   size(249,y,249,y+h,tube?'6 mm':'8 cm')+
-   (!tube&&s===2?layer(oval(163,y+h,r,r/4,'#674276',violet)+text(164,331,'9π cm²',violet)):'')
-  rows=tube?[['Inner r = 3 mm','Two caps'],['Cylinder','π × 9 × 6','54π mm³'],['One sphere','54π + 36π','90π mm³']]:[['r = 3 cm','Paint outside'],['Wall 48π','Dome 18π','Skip the join'],['Base 9π','48π + 18π + 9π','75π cm²']]
+  const r=61,y=s===1?141:117,h=122
+  art=`<g transform="rotate(180 163 ${y+h+(s===1?22:0)})">${dome(163,y+h+(s===1?22:0),r)}</g>`+
+   cylinder(163,y,r,h)+layer(dome(163,y-(s===1?48:0),r))+
+   size(249,y,249,y+h,'6 mm')
+  rows=[['Inner r = 3 mm','Two caps'],['Cylinder','π × 9 × 6','54π mm³'],['One sphere','54π + 36π','90π mm³']]
  }
  return art+notes(rows[s])
 }
@@ -581,4 +579,115 @@ export function tinScene(step,key,previous){
  if(step===1)return labelRoll(Number(key??0),previous)
  if(step===3)return penPot(key)
  return snackTin(step===2)
+}
+
+// 11.7. The same two 45° directions locate both ends of the chord.
+function stickerShape(r,part,lift=false){
+ const d=r/Math.SQRT2
+ const arc=`M${-d} ${-d}A${r} ${r} 0 0 1 ${d} ${-d}`
+ const chord=`M${-d} ${-d}H${d}`
+ const radii=`M${-d} ${-d}L0 0L${d} ${-d}`
+ const sector=part==='sector',tri=part==='triangle'
+ const edge=path(arc,mint,5,'none','data-arc=""')
+ const cut=path(chord,gold,5,'none',`data-chord="" pathLength="1" ${motion('draw',3)}`)
+ const wedge=path(arc+'Z','none',0,tri?'#24405b':'#167569')+edge+(sector?'':cut)
+ const triangle=path(radii,'none',0,sector?'#167569':tri?'#694f99':'#263c59')+
+  path(radii,sector?mint:tri?violet:ice,4)+path('M-15 -15L0 -30L15 -15',ice,3)+
+  text(0,-43,'90°',ice,27)
+ // The cut is complete before the triangle slides away. Leave a matching edge on it.
+ const bottom=triangle+(lift?trace(chord,gold,4,3):'')
+ return `<g class="stickerBase" transform="translate(0 ${lift?60:0})">${bottom}</g>`+
+  `<g class="stickerCap">${wedge}</g>`
+}
+function roundSticker(practice,key){
+ const guess={18:'triangle',10:'scrap',28:'sector'}[key]
+ const circle=oval(171,179,147,147,'#172e49','#567693',3)
+ const art=`<g transform="translate(171 179)">${stickerShape(147,guess)}</g>`
+ const measure=practice?line(24,179,318,179,ice,3)+dot(171,179,ice,6)+text(171,225,'12 cm',ice,31):
+  line(171,179,318,179,ice,4)+dot(171,179,ice,6)+text(242,218,'10 cm',ice,29)
+ const ok=key==='10'
+ const hints={18:'That’s the triangle below the cut. Take it away from the whole quarter.',
+  10:'Yes! The radius is 6 cm. The quarter covers about 28.26 cm². Removing 18 cm² leaves about 10.26 cm².',
+  28:'That’s the full quarter, rounded. Subtract the triangle first. Its two short sides are each 6 cm.'}
+ const captions=key?text(480,98,'You chose',ice,30)+text(480,157,key+' cm²',ok?mint:rose,38)+
+  text(480,237,({18:'Triangle',10:'Small scrap',28:'Whole quarter'})[key],ice,29):
+  text(480,79,'Straight cut',gold,30)+path('M370 96H293L261 75',gold,3)+dot(261,75,gold,4)+
+  text(480,186,practice?'Badge':'Sticker',ice,32)+text(480,249,'Scrap area?',mint,31)
+ return {graphic:circle+art+measure+captions,feedback:key?key+' cm² · '+hints[key]:'',ok}
+}
+function stickerPieces(piece,reason){
+ const split=piece==='scrap',tri=piece==='triangle'
+ const area=split?'(25π − 50) cm²':tri?'50 cm²':'25π cm²'
+ const heading=split?'Minor segment':tri?'Right triangle':'Quarter circle'
+ const c=tri?violet:mint
+ const label=(sign)=>`<g transform="translate(${102*sign} -60) rotate(${-45*sign})">${text(0,0,'10 cm',ice,27)}</g>`
+ const part=`<g transform="translate(182 247)"><g class="${split?'splitSticker':tri?'markSticker':'zoomSticker'}">
+  ${stickerShape(216,piece,split)}
+  <g class="stickerBase" transform="translate(0 ${split?60:0})">${label(-1)+label(1)}</g></g></g>`
+ const math=split?text(489,141,'25π',mint,34)+text(489,193,'− 50',violet,34):
+  text(489,173,tri?'½ × 10 × 10':'100π ÷ 4',ice,30)
+ const caption=text(489,76,heading,c,29)+math+line(373,217,605,217,'#476181',2)+
+  layer(text(489,277,area,c,30),split?40:20,'angleFade')
+ const detail=tri?'The straight cut joins the ends of the curve. Below it, the two radii meet at a right angle. Half of a 10 cm by 10 cm square fits here.':
+  'Slide the triangle away. The scrap hugs the arc above the straight cut. That’s why we subtract 50 from 25π. Even the leftovers get a name in maths.'
+ return {graphic:part+caption+(reason?layer(text(182,76,'Scrap',ice,27),41,'angleFade'):''),
+  detail,feedback:heading+' · '+area}
+}
+export function cutScene(step,key){
+ if(step===0||step===3)return roundSticker(step===3,key)
+ return stickerPieces(step===2?'scrap':key??'sector',step===2)
+}
+
+// 12.8. Each mating surface is a separate disc until the pieces touch.
+const flatFace=(x,y,r,colour=violet,fill='#51427c')=>
+ `<ellipse data-disc="" cx="${x}" cy="${y}" rx="${r}" ry="${r/4}" fill="${fill}" stroke="${colour}" stroke-width="4"/>`
+function observatory(step,build,previous){
+ const apart=build==='apart',fixed=build==='fixed',question=step===0
+ const discs=apart?3:fixed?0:1,area=(66+9*discs)+'π cm²'
+ const model=`<g transform="translate(163 145)" class="${apart?'openRoof':'closeRoof'}${fixed?' onPlinth':''}">`
+ const board=fixed?`<g class="mountBoard">${path('M-108 160L0 131L108 160L0 189Z',ice,3,'#354767')+
+  path('M-108 160L0 189L108 160V172L0 201L-108 172Z',ice,2,'#273755')}</g>`:''
+ const contact=(y,filled)=>filled?flatFace(0,y,60):
+  `<g class="glueFace">${oval(0,y,60,15,'#51427c',violet,4)}</g>`
+ const bottom=fixed?`<g class="boardFace">${oval(0,160,60,15,'#51427c',violet,4)}</g>`:flatFace(0,160,60)
+ const wall=cylinder(0,0,60,160)+many(3,i=>box(-43+32*i,54,21,43,'#132e48',mint,9))
+ const tower=wall+bottom+contact(0,apart)
+ const roof=`<g class="roofCap" transform="translate(0 ${apart?-70:0})">${dome(0,0,60)+contact(0,apart)}</g>`
+ const height=path('M-80 0h-14M-87 0V160M-80 160h-14',ice,3)+
+  `<g transform="translate(-104 80) rotate(-90)">${text(0,0,'8 cm',ice,28)}</g>`
+ const radius=question?line(0,160,60,160,gold,4)+dot(0,160,gold,5)+text(110,169,'3 cm',gold,27):''
+ const building=model+board+tower+roof+height+radius+'</g>'
+ const labels=question?text(455,64,'Paint outside',ice,30)+text(455,134,'Dome',gold,32)+
+  text(455,192,'Wall',mint,32)+text(455,250,'Underside',violet,32)+text(455,322,'Area?',ice,34):
+  text(459,46,'Areas in cm²',ice,29)+text(459,102,'Dome · 18π',gold,30)+text(459,151,'Wall · 48π',mint,30)+
+  layer(text(459,202,discs===1?'1 disc · 9π':discs===3?'3 discs · 27π':'No flat faces',violet,29),apart?18:fixed?44:26,'angleFade')+
+  line(335,231,583,231,'#436081',2)+layer(text(459,294,area,ice,38),apart?18:fixed?44:26,'angleFade')
+ const detail=fixed?'Glue the finished model flat onto a board before painting. Now even the bottom is hidden. Leave the board unpainted. Only the curved wall and roof need paint.':
+  'Two purple circles meet and disappear inside. That removes 2 × 9π cm². The bottom is still exposed. Our brush can reach it if we flip the model over.'
+ return {graphic:building+labels,detail,feedback:area+' · '+discs+' flat '+(discs===1?'face':'faces'),
+  startAt:fixed&&previous==='joined'?1800:0}
+}
+function stackedTins(key){
+ const ok=key==='40',extra=key==='48',missing=key==='32'
+ const ring=y=>oval(162,y,64,16,'none',missing?rose:ice,3)
+ const ends=y=>key&&!missing?flatFace(162,y,64):ring(y)
+ const cap=y=>flatFace(162,y,64,rose,'#753847')
+ const top=extra?34:56,bottom=extra?177:152
+ const height=(y,h,label)=>path(`M79 ${y}h-12M73 ${y}v${h}m-6 0h12`,ice,2)+
+  `<g transform="translate(53 ${y+h/2}) rotate(-90)">${text(0,0,label,ice,26)}</g>`
+ const stack=cylinder(162,bottom,64,160)+(extra?cap(bottom):ring(bottom))+ends(bottom+160)+
+  cylinder(162,top,64,96)+(extra?cap(top+96):ring(top+96))+ends(top)+
+  line(162,top,226,top,gold,4)+dot(162,top,gold,5)+height(top,96,'3 cm')+height(bottom,160,'5 cm')
+ const hints={32:'The walls are covered. Add a circle at the top and another at the bottom.',
+  40:'Yes! The outside looks like one tall tin. Two ends add 8π cm² to the wall’s 32π cm².',
+  48:'That counts all four circles. The two red faces are glued together. Take away 4π cm² twice.'}
+ const caption=key?text(451,80,'Your paint',ice,32)+text(451,149,key+'π cm²',ok?mint:rose,38)+
+  text(451,228,extra?'Two hidden':missing?'Ends missing':'Two ends',ok?mint:rose,30)+
+  text(451,270,extra?'faces counted':missing?'Add both':'Wall + ends',ice,27):
+  text(448,90,'Radius · 2 cm',gold,31)+text(448,178,'Glued stack',ice,31)+text(448,257,'Paint area?',mint,33)
+ return {graphic:layer(stack,0,'angleFade')+caption,ok,feedback:key?key+'π cm² · '+hints[key]:''}
+}
+export function joinScene(step,key,previous){
+ if(step===3)return stackedTins(key)
+ return observatory(step,step===1?key??'apart':'joined',previous)
 }

@@ -910,6 +910,46 @@ async function sliceMotion(p){
  }
 }
 
+async function stickerAndRoofMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('11/7/2')
+ const cut=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,1560,2175,2750]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const y=selector=>svg.getCTM().inverse().multiply(svg.querySelector(selector).getCTM()).f
+   frames.push([y('.stickerBase')-y('.stickerCap'),parseFloat(getComputedStyle(svg.querySelector('[data-chord]')).strokeDashoffset)])
+  }
+  return frames
+ })
+ cut.forEach(([gap,offset],i)=>{
+  assert.ok(Math.abs(gap-[0,0,30,60][i])<.1,JSON.stringify(cut))
+  assert.ok(Math.abs(offset-(i?0:1))<.01,JSON.stringify(cut))
+ })
+ await scene('12/8/1')
+ await p.locator('#joinLab [data-build="fixed"]').tap()
+ const roof=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,1050,1801,2400,3001]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const y=selector=>svg.getCTM().inverse().multiply(svg.querySelector(selector).getCTM()).f
+   const faces=[...svg.querySelectorAll('.glueFace,.boardFace')].filter(face=>Number(getComputedStyle(face).opacity)>0)
+   frames.push([y('.roofCap'),y('.mountBoard'),faces.length])
+  }
+  return frames
+ })
+ roof.forEach(([top,board,count],i)=>{
+  assert.ok(Math.abs(top-[75,110,145,145,145][i])<.1,JSON.stringify(roof))
+  assert.ok(Math.abs(board-[235,235,235,190,145][i])<.1,JSON.stringify(roof))
+  assert.equal(count,[3,3,1,1,0][i])
+ })
+}
+
+
 async function fenceAndLabelMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('11/6/1')
@@ -1096,10 +1136,14 @@ async function geometryExamples(p){
    'guess',[['45','45°'],['90','90°'],['180','180°']]],
   ['11/6','fenceLab','rails',[['0','4π m'],['1','(4π + 8) m'],['2','(4π + 16) m']],
    'guess',[['arc','5π cm'],['frame','(5π + 10) cm'],['full','(10π + 10) cm']]],
+  ['11/7','cutLab','piece',[['sector','25π cm²'],['triangle','50 cm²'],['scrap','(25π − 50) cm²']],
+   'guess',[['18','18 cm²'],['10','10 cm²'],['28','28 cm²']]],
   ['12/1','tankLab','depth',[['1','24 L'],['2','48 L'],['3','72 L']],
    'guess',[['30','30 dm²'],['47','47 dm²'],['62','62 dm²']]],
   ['12/3','tinLab','ends',[['0','96π cm²'],['1','112π cm²'],['2','128π cm²']],
-   'guess',[['42','42π cm²'],['51','51π cm²'],['60','60π cm²']]]
+   'guess',[['42','42π cm²'],['51','51π cm²'],['60','60π cm²']]],
+  ['12/8','joinLab','build',[['apart','93π cm²'],['joined','75π cm²'],['fixed','66π cm²']],
+   'guess',[['32','32π cm²'],['40','40π cm²'],['48','48π cm²']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -1118,6 +1162,24 @@ async function geometryExamples(p){
     const lengths=await diagram.locator('path[data-rail]').evaluateAll(paths=>paths.map(path=>path.getTotalLength()))
     assert.equal(lengths.length,Number(key))
     for(const length of lengths)assert.ok(Math.abs(length-radius)<.15,JSON.stringify({key,length,radius}))
+   }else if(mode==='piece'){
+    const radius=await checkArc(90)
+    if(key!=='sector'){
+     // The chord runs straight between the arc endpoints, in either direction.
+     const [length,error]=await diagram.evaluate(svg=>{
+      const arc=svg.querySelector('path[data-arc]'),cut=svg.querySelector('path[data-chord]')
+      const ends=p=>[p.getPointAtLength(0),p.getPointAtLength(p.getTotalLength())]
+      const [a,b]=ends(arc),[c,d]=ends(cut)
+      const gap=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y)
+      return [cut.getTotalLength(),Math.min(gap(a,c)+gap(b,d),gap(a,d)+gap(b,c))]
+     })
+     assert.ok(error<.3&&Math.abs(length-radius*Math.SQRT2)<.3,JSON.stringify({key,length,error,radius}))
+    }
+   }else if(mode==='build'){
+    const faces=await diagram.locator('ellipse[data-disc]').count()
+    assert.equal(faces,{apart:3,joined:1,fixed:0}[key])
+    const wall=2*3*8,dome=2*3**2
+    assert.equal((wall+dome+faces*3**2)+'π cm²',label)
    }else if(mode==='ends'){
     const [w,h]=await diagram.locator('rect[data-wrap]').evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value])
     const diameters=await diagram.locator('circle[data-end]').evaluateAll(nodes=>nodes.map(c=>2*c.r.baseVal.value))
@@ -1238,7 +1300,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1246,7 +1308,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1308,6 +1370,12 @@ async function geometryExamples(p){
    }else if(mode==='ends'){
     const wallAndBase=6*7+(6/2)**2
     assert.equal(Number(key)===wallAndBase,key===correct[0])
+   }else if(mode==='piece'){
+    const r=12/2,sector=3.14*r*r/4,triangle=r*r/2
+    assert.equal(Number(key)===Math.round(sector-triangle),key===correct[0])
+   }else if(mode==='build'){
+    const r=2,h=3+5
+    assert.equal(Number(key)===2*r*h+2*r*r,key===correct[0])
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1476,6 +1544,7 @@ try{
    await run(sliceMotion,'no-preference')
    await run(stageAndTankMotion,'no-preference')
    await run(fenceAndLabelMotion,'no-preference')
+   await run(stickerAndRoofMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
