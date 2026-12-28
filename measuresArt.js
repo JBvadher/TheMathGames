@@ -31,6 +31,7 @@ function circles(p,s){
   (s?trace('M172 178H47',mint,5,2)+text(111,163,'7 cm',mint):'')+dot(x,y)+notes(s===0?['Centre → rim','7 cm']:s===1?['Two radii','7 cm + 7 cm']:['Diameter','2 × 7 cm','14 cm'])
  if(p===2)return rollScene(s).graphic
  if(p===3)return pizzaScene(s).graphic
+ if(p===4)return beamScene(s).graphic
  if(p===10){
   return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
    [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
@@ -38,18 +39,17 @@ function circles(p,s){
    (s===2?trace('M152 102H488A84 84 0 0 1 488 270H152A84 84 0 0 1 152 102Z',gold,5):'')+
    text(320,192,s===2?'800 m²':'20 m across',ice)+text(320,323,s===0?'A lap and the area inside':s===1?'Two halves make a full circle':'Total area = 800 + 100π m²',mint)
  }
- const [deg,L]=[[120,6],[60,9],[90,8],[90,10],[60,6],[120,4]][p-4]
+ const [deg,L]=[[60,9],[90,8],[90,10],[60,6],[120,4]][p-5]
  const a=Math.PI*deg/360,d=r*Math.sin(a),h=r*Math.cos(a),l=x-d,u=x+d,v=y-h
  const arc=`M${l} ${v}A125 125 0 0 1 ${u} ${v}`
  const tri=`M${l} ${v}L172 178L${u} ${v}`
  const rows=[
-  [['120° of 360°','r = 6 m'],['120 ÷ 360','1/3 of a disc'],['Disc = 36π m²','36π ÷ 3','12π m²']],
   [['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
   [['90° garden','r = 8 m'],['Arc only','16π ÷ 4','4π m'],['Two radii','8 m + 8 m','(4π + 16) m']],
   [['Radius 10 cm','90° cut'],['Chord + arc','form the edge'],['Sector 25π','Triangle 50','(25π − 50) cm²']],
   [['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
   [['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
- ][p-4][s]
+ ][p-5][s]
  const chord=p>=7
  return ring+path(arc+'L172 178Z',violet,2,'#504588')+
   (chord?layer(path(arc+'Z',mint,2,'#20806e'),1)+(s?trace(`M${l} ${v}H${u}`,gold):''):'')+
@@ -79,23 +79,16 @@ function dome(x,y,r){
 }
 function solids(p,s){
  let art='',rows
- if(p===1||p===10){
-  const hollow=p===10,y=hollow?124:166,h=hollow?149:91,w=hollow?146:186,j=hollow?78:62,X=51,b=y+h
+ if(p===1)return tankScene(s).graphic
+ if(p===10){
+  const y=124,h=149,w=146,j=78,X=51,b=y+h
   art=path(`M51 ${y}h${w}v${h}H51Z`,mint,2,'#225557')+path(`M${X+w} ${y}l${j} -63v${h}l-${j} 63Z`,mint,2,'#15384c')+
    path(`M51 ${y}l${j} -63h${w}l-${j} 63Z`,mint,2,'#2e8c85')+
-   size(X,b+12,X+w,b+12,hollow?'8 cm':'6 cm')
-  if(hollow){
-   art+=layer(oval(163,92,55,24,'#10283b',gold,3)+oval(160,97,44,17,'#235269')+line(163,92,218,92,gold)+dot(163,92,gold,4))+
-   (s===1?layer(path('M108 92a55 55 0 0 0 110 0','#f7cf84',3,'#16213699','stroke-dasharray="6 6"')):'')+
-   (s===2?layer(oval(163,92,55,24,'#60412e',gold,3)+oval(153,95,37,14,'#e6a84b55')):'')
-   rows=[['Side 8 cm','Bowl r = 3 cm'],['Cube 512 cm³','Remove 18π cm³','512 − 18π'],['Lose disc 9π','Gain bowl 18π','(384 + 9π) cm²']]
-  }else{
-   art+=text(25,y+53,'3',ice)+text(293,y-31,'4',ice)
-   if(s===1)art+=many(5,i=>line(82+i*31,y,82+i*31,b,mint,1)+line(82+i*31,y,144+i*31,y-63,mint,1))+
-    many(2,i=>trace(`M51 ${y+30+i*30}h186l62 -63`,gold,2,i*3))+many(3,i=>line(66.5+15.5*i,y-16-i*16,252.5+15.5*i,y-16-i*16,mint,1))
-   if(s===2)art+=layer(text(144,220,'18',gold)+text(174,142,'24',gold)+text(269,192,'12',gold))
-   rows=[['6 by 4 by 3 cm','Fill or cover?'],['24 per layer','3 layers','72 cm³'],['2 of each face','2 × (24 + 18 + 12)','108 cm²']]
-  }
+   size(X,b+12,X+w,b+12,'8 cm')
+  art+=layer(oval(163,92,55,24,'#10283b',gold,3)+oval(160,97,44,17,'#235269')+line(163,92,218,92,gold)+dot(163,92,gold,4))+
+  (s===1?layer(path('M108 92a55 55 0 0 0 110 0','#f7cf84',3,'#16213699','stroke-dasharray="6 6"')):'')+
+  (s===2?layer(oval(163,92,55,24,'#60412e',gold,3)+oval(153,95,37,14,'#e6a84b55')):'')
+  rows=[['Side 8 cm','Bowl r = 3 cm'],['Cube 512 cm³','Remove 18π cm³','512 − 18π'],['Lose disc 9π','Gain bowl 18π','(384 + 9π) cm²']]
  }else if(p===2||p===3){
   if(p===3&&s){
    art=layer(box(29,99,270,129,'#225557',mint,0)+size(29,236,299,236,'8π cm')+text(164,171,'12 cm high'))+
@@ -333,4 +326,147 @@ export function pizzaScene(step,key,previous){
  if(step===1)return pizzaSize(Number(key??3),Number(previous??3))
  if(step===2)return {graphic:sliceStrip()}
  return ribbonTrial(key)
+}
+
+// 11.4. A radial sweep. The wide stroke at half radius fills the sector
+// while the narrow one at the outer radius traces only the arc.
+function sweepArc(r,angle){
+ const t=angle*Math.PI/180
+ return `M${-r} 0A${r} ${r} 0 0 1 ${-r*Math.cos(t)} ${-r*Math.sin(t)}`
+}
+function roundStage(lawn=false){
+ const ticks=many(36,i=>`<g transform="rotate(${i*10})">${dot(0,-140,i%3?muted:gold,i%3?2:4)}</g>`)
+ return oval(0,0,126,126,lawn?'#194440':'#202f55',muted,3)+
+  many(3,i=>oval(0,0,32*(i+1),32*(i+1),'none',lawn?'#255f58':'#304569',2))+
+  (lawn?'':ticks)
+}
+function beamSweep(angle,edge=gold,fill='#218d7c'){
+ return `<g class="lightSweep" style="--turn:${angle}deg">
+   <path class="sweepStroke" d="${sweepArc(63,angle)}" stroke="${fill}" stroke-width="126" fill="none" pathLength="1"/>
+   <path class="sweepStroke" data-arc="" d="${sweepArc(126,angle)}" stroke="${edge}" stroke-width="9" fill="none" pathLength="1"/>
+   ${line(0,0,-126,0,ice,3)}
+   <g class="beamArm" transform="rotate(${angle})">${line(0,0,-126,0,ice,4)+dot(-126,0,edge,7)}</g>
+   ${dot(0,0,ink,13)+dot(0,0,ice,8)}
+  </g>`
+}
+function litFloor(angle,question=false){
+ const whole=360/angle,area=angle/10+'π m²',arc=angle/30+'π m'
+ const caption=question?text(477,89,'Stage light',ice,33)+text(477,181,'Floor area?',mint,31)+text(477,250,'Curved edge?',gold,30):
+  text(479,53,'1 of '+whole+' parts',ice,31)+text(479,124,'Lit floor',mint,29)+text(479,170,area,mint,37)+
+  text(479,245,'Curved edge',gold,29)+text(479,291,arc,gold,37)
+ const graphic=`<g transform="translate(170 178)">${roundStage()+beamSweep(angle)+
+  text(0,52,angle+'°',ice,31)+text(0,89,'r = 6 m',ice,26)}</g>`+layer(caption,question?5:21,'angleFade')
+ const detail=angle===90?'A 90° turn lights one quarter of the floor. It also traces a quarter of the rim. The green part takes square metres of carpet. The gold part takes metres of strip lights.':
+  'At 120° you’ve swept a third of the floor and traced a third of the rim. The straight sides just show where the light started and stopped. Only the curve needs strip lights.'
+ return {graphic,detail,feedback:'Floor '+area+' · Arc '+arc}
+}
+function thirds(){
+ const pieces=many(3,i=>{
+  const turn=120*i,t=(60+turn)*Math.PI/180
+  const sector=`<g transform="rotate(${turn})">${path(sweepArc(126,120)+'L0 0Z',ink,3,['#197966','#344a71','#51457a'][i])+
+    path(sweepArc(126,120),i?muted:gold,6)}</g>`
+  return layer(sector+text(-73*Math.cos(t),10-73*Math.sin(t),'120°',ice,26),i*10,'angleFade')
+ })
+ return `<g transform="translate(165 177)">${pieces+dot(0,0,ice,6)}</g>`+
+  text(462,68,'120° ÷ 360°',ice,31)+text(462,119,'= ⅓',ice,38)+
+  layer(text(462,204,'36π ÷ 3',mint,31)+text(462,252,'= 12π m²',mint,34)+text(319,335,'Three equal sectors',ice,29),24,'angleFade')
+}
+function lawnTurn(key){
+ const angle=Number(key),ok=angle===90,c=ok?mint:rose
+ const hints={45:'That wets 8π m², only half the target. Double the turn.',
+  90:'Yes! A quarter of 64π m² gives exactly 16π m².',
+  180:'That wets half the circle, twice the target. Try half this turn.'}
+ const lawn=roundStage(true)+many(12,i=>`<g transform="rotate(${30*i})">${path('M-6 -98L0 -89L5 -101','#338278',3)}</g>`)
+ const trial=key?beamSweep(angle,c,'#2766a5')+text(0,49,angle+'°',ice,31)+text(0,89,'r = 8 m',ice,26):
+  trace('M0 0H-126',gold,5)+dot(0,0,ice,9)+text(0,57,'8 m',gold,31)
+ const graphic=`<g transform="translate(164 180)">${lawn+trial}</g>`+
+  text(471,84,'Target area',ice,30)+text(471,136,'16π m²',gold,37)+
+  text(471,229,'Wet grass',ice,30)+text(471,281,key?64*angle/360+'π m²':'?',key?c:mint,37)
+ return {graphic,ok,feedback:key?key+'° · '+hints[angle]:''}
+}
+export function beamScene(step,key){
+ if(step===0)return litFloor(120,true)
+ if(step===1)return litFloor(Number(key??60))
+ if(step===2)return {graphic:thirds()}
+ return lawnTurn(key)
+}
+
+// 12.1. Project a rectangular tank with a fixed depth direction (0.55, -0.44).
+// Water rises one 1 dm layer at a time. The top grid has one cell per litre in a layer.
+function glassTank(length,width,height,depth,unit){
+ const x=36,y=261,w=length*unit,h=height*unit,u=.55*width*unit,v=.44*width*unit
+ const floor=`M0 0h${w}l${u} ${-v}h${-w}Z`
+ const back=path(floor,muted,2,'#1e4559')+box(u,-v-h,w,h,'#224761',muted,0)+
+  path(`M0 0V${-h}l${u} ${-v}v${h}Z`,muted,2,'#173550')
+ const grid=path(floor,mint,3,'#197e94')+
+  many(length-1,i=>line(unit*(i+1),0,unit*(i+1)+u,-v,'#79d5d4',2))+
+  many(width-1,i=>line(u*(i+1)/width,-v*(i+1)/width,w+u*(i+1)/width,-v*(i+1)/width,'#79d5d4',2))
+ const water=many(depth,i=>`<g data-water-layer="" transform="translate(0 ${-unit*i})" style="--delay:${.25+.88*i}s;--lift:${unit}px">
+   <g class="waterFace">${box(0,-unit,w,unit,'#115c94',mint,0)+
+    many(length-1,j=>line(unit*(j+1),0,unit*(j+1),-unit,'#508fbc',2))}</g>
+   <g transform="translate(${w} 0) skewY(${-Math.atan(v/u)*180/Math.PI})">
+    <g class="waterFace">${box(0,-unit,u,unit,'#15477c',mint,0)+
+     many(width-1,j=>line(u*(j+1)/width,0,u*(j+1)/width,-unit,'#477eab',2))}</g>
+   </g>
+   <g class="waterSurface">${grid}</g>
+  </g>`)
+ const glass=box(0,-h,w,h,'#69cceb12',ice,0)+path(`M${w} 0l${u} ${-v}v${-h}l${-u} ${v}Z`,ice,3,'#6ad2fa15')+
+  path(`M0 ${-h}l${u} ${-v}h${w}`,ice,3)+line(0,-h,w,-h,ice,4)+
+  many(height-1,i=>line(-6,-unit*(i+1),10,-unit*(i+1),gold,4))
+ return `<g transform="translate(${x} ${y})">${back+water+glass}</g>`+
+  text(x+w/2,y+45,length+' dm',ice,30)+
+  text(x+u/2-12,y-h-v/2-30,width+' dm',ice,27)+
+  text(x+w+u+10,y-h/2-v+9,height+' dm',ice,27,'start')
+}
+function tankDepth(depth){
+ const litres=24*depth
+ const graphic=glassTank(6,4,3,depth,38)+
+  text(511,81,'Water',mint,30)+layer(text(511,132,litres+' L',mint,40),Math.ceil((depth*.88+.25)/.07),'angleFade')+
+  text(511,243,'Glass',gold,30)+text(511,291,'5 panels',gold,31)
+ const detail=depth===2?'Two layers hold 24 + 24 = 48 litres. The water now reaches 2 dm up the walls. The tank still has the same four walls and one base.':
+  'Three layers fill the tank. That’s 3 × 24 = 72 litres. The fish could order more water, but the five glass panels haven’t grown.'
+ return {graphic,detail,feedback:depth+' dm deep · '+litres+' L · 5 glass panels'}
+}
+function glassNet(){
+ // The four walls hinge on the edges of the base. Final SVG transforms also
+ // provide the exact flat net when animation is disabled.
+ const panel=(kind,matrix,w,h,c,fill)=>`<g data-panel="${kind}" class="panel${kind}" transform="matrix(${matrix})">${box(0,0,w,h,fill,c,0)}</g>`
+ const glass=panel('Back','1 0 0 -1 0 -116',174,87,gold,'#755130ad')+
+  panel('Left','0 -1 -1 0 0 0',116,87,violet,'#554785bd')+
+  panel('Base','1 0 0 -1 0 0',174,116,mint,'#156357dc')+
+  panel('Right','0 -1 1 0 174 0',116,87,violet,'#554785bd')+
+  panel('Front','1 0 0 1 0 0',174,87,gold,'#755130ad')
+ const labels=text(191,86,'18',ice,32)+text(191,275,'18',ice,32)+text(191,188,'24',ice,34)+
+  text(61,188,'12',ice,32)+text(322,188,'12',ice,32)
+ return `<g class="foldGlass" transform="translate(104 235)">${glass}</g>`+
+  layer(labels+text(498,61,'Glass in dm²',ice,29)+text(495,123,'Base · 24',mint,29)+
+   text(498,173,'Long · 2 × 18',gold,28)+text(498,223,'Short · 2 × 12',violet,28)+
+   text(498,303,'84 dm²',ice,37),50,'angleFade')
+}
+function smallerNet(){
+ const face=(x,y,w,h,c,fill)=>box(x,y,w*32,h*32,fill,c,0)+text(x+w*16,y+h*16+10,w*h,ice,30)
+ return face(96,116,5,3,mint,'#156357')+
+  [52,212].map(y=>face(96,y,5,2,gold,'#755130')).join('')+
+  [32,256].map(x=>face(x,116,2,3,violet,'#554785')).join('')+
+  text(176,326,'Areas in dm²',ice,29)
+}
+function tankTrial(key){
+ const ok=key==='47',lid=key==='62',c=ok?mint:rose
+ const hints={30:'5 × 3 × 2 counts cubes of space. For glass, add the areas of the flat panels.',
+  47:'Yes! The base uses 15 dm². The four walls add 20 + 12 = 32 dm².',
+  62:'That includes a 15 dm² lid. Take it off to leave the tank open.'}
+ const picture=ok?smallerNet():glassTank(5,3,2,key==='30'?2:0,44)
+ const cap=path('M36 76L108.6 17.92H328.6L256 76Z',rose,3,'#834051')+text(179,56,'Extra lid',ice,25)
+ const info=key?text(516,83,'Your guess',ice,28)+text(516,132,key+' dm²',c,32)+
+  text(510,247,lid?'6 panels':ok?'5 panels':'Volume',ice,28)+
+  text(510,291,lid?'1 extra':ok?'No lid':'30 dm³',c,29):
+  text(509,103,'Open top',gold,29)+text(508,248,'Glass area?',ice,30)
+ return {graphic:picture+(lid?cap:'')+layer(info,3,'angleFade'),ok,feedback:key?key+' dm² · '+hints[key]:''}
+}
+export function tankScene(step,key){
+ if(step===0)return {graphic:glassTank(6,4,3,0,38)+layer(text(512,89,'Open top',gold,31)+
+  text(510,232,'Water?',mint,34)+text(510,291,'Glass?',ice,34),4,'angleFade')}
+ if(step===1)return tankDepth(Number(key??1))
+ if(step===2)return {graphic:glassNet()}
+ return tankTrial(key)
 }

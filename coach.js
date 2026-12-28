@@ -28,7 +28,7 @@ export const coach={
 "One radius gets you from the centre to the edge. A diameter takes the full trip across the centre, so you need two radii.",
 "Imagine a dab of paint where the tyre touches the ground. Roll straight without slipping. See the next print? One full turn! That gap is the circumference, the length around the tyre. Area would need square centimetres. The diameter is seventy centimetres, so the gap is seventy times pi, about two hundred and twenty centimetres.",
 "No snacking yet! Line up thin pizza slices with the tips pointing up, down, up, down. Almost a rectangle! Its height is about the radius. Its width is about half the crust length. Double the radius from three to six centimetres. The crust doubles. So do the width and height. That's four times the pizza!",
-"The central angle tells you what fraction of the whole pizza you have. Take that same fraction of the whole area.",
+"You're on stage! The light reaches six metres from the centre. A hundred and twenty degrees is a third of a full turn. Dancing shoes need floor space. A third of the floor is twelve times pi square metres. Fairy lights along the curved edge? A third of the rim is four times pi metres.",
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
 "An ant walking around the entire slice has to walk back along both straight edges too. Add two radii to the arc length.",
 "Draw a straight line between the ends of the arc. Take the triangle out of the sector. The curved scrap left over is the segment.",
@@ -85,7 +85,7 @@ export const coach={
 "Start with the right triangle rule. Divide all three squared lengths by the square of the longest side. Two ratios appear and the right side becomes one."
 ],
 12:[
-"For volume, count cubes packed inside. For surface area, count squares covering the outside. Same box, two completely different shopping lists.",
+"Imagine the fish ordering room service. Water? Count cubes. Each cubic decimetre holds one litre. Six rows of four give twenty-four litres per layer. Three layers hold seventy-two litres. Glass? Measure the bottom and four sides in square decimetres. The fish didn't order a lid!",
 "Imagine filling the cylinder with thin circular layers. Each layer has the same base area. Multiply that area by the height.",
 "Peel the label off a can. It's a rectangle as wide as the distance around the can. Add the two circles only if you're covering the ends.",
 "Draw a line along the sloping side. That's the length you need for wrapping the cone. The vertical height is shorter.",

@@ -1,4 +1,4 @@
-import {pizzaScene} from './measuresArt.js'
+import {beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -327,6 +327,10 @@ function bindShadow(step){
 }
 
 const views={
+ '11/4/1':['beam','angle','Turn the light',[['60','60°'],['90','90°'],['120','120°']],beamScene],
+ '11/4/3':['beam','guess','Sprinkler turn',[['45','45°'],['90','90°'],['180','180°']],beamScene],
+ '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
+ '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],
  '9/8/3':['harbour','guess','Gap between the marks',[['12','12 m'],['24','24 m'],['18','18 m']],harbourScene],
  '11/3/1':['pizza','radius','Pizza radius',[['3','3 cm'],['6','6 cm'],['9','9 cm']],pizzaScene],

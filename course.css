@@ -578,3 +578,41 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  100%{transform:translate(var(--shift),var(--level))}
 }
 @keyframes unrollTape{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* The moving radius, swept floor and lit arc use the same fraction of a turn. */
+.waterSurface{transform:translateY(calc(-1 * var(--lift)))}
+@property --open-glass{syntax:"<angle>";inherits:true;initial-value:90deg}
+@property --overhead{syntax:"<number>";inherits:true;initial-value:1}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .sweepStroke{stroke-dasharray:1 1;animation:trace 1.55s ease-in-out both}
+ html:not(.still) .diagram .beamArm{animation:turnBeam 1.55s ease-in-out both}
+ html:not(.still) .diagram .waterFace{animation:raiseWater .83s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .waterSurface{animation:raiseGrid .83s ease-in-out var(--delay) both}
+ @supports (transform:matrix(1,0,sin(45deg),1,0,0)){
+  html:not(.still) .diagram .foldGlass{
+   animation:openWalls 1.9s ease-in-out .4s both,viewNet 1s ease-in-out 2.35s both;
+   --dx:calc(.55 * (1 - var(--overhead)));
+   --dy:calc(-.44 - .56 * var(--overhead));
+   --out:sin(var(--open-glass));
+   --up:cos(var(--open-glass))
+  }
+  html:not(.still) .diagram .panelBase{transform:matrix(1,0,var(--dx),var(--dy),0,0)}
+  html:not(.still) .diagram .panelLeft{transform:matrix(var(--dx),var(--dy),calc(-1 * var(--out)),calc(-1 * var(--up)),0,0)}
+  html:not(.still) .diagram .panelRight{transform:matrix(var(--dx),var(--dy),var(--out),calc(-1 * var(--up)),174,0)}
+  html:not(.still) .diagram .panelBack{
+   transform:matrix(1,0,calc(var(--out) * var(--dx)),calc(var(--out) * var(--dy) - var(--up)),calc(116 * var(--dx)),calc(116 * var(--dy)))
+  }
+  html:not(.still) .diagram .panelFront{
+   transform:matrix(1,0,calc(-1 * var(--out) * var(--dx)),calc(-1 * var(--out) * var(--dy) - var(--up)),0,0)
+  }
+ }
+}
+@keyframes turnBeam{from{transform:rotate(0deg)}to{transform:rotate(var(--turn))}}
+@keyframes raiseWater{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes raiseGrid{
+ 0%{transform:translateY(0);opacity:0}
+ 5%{opacity:1}
+ 100%{transform:translateY(calc(-1 * var(--lift)));opacity:1}
+}
+@keyframes openWalls{from{--open-glass:0deg}to{--open-glass:90deg}}
+@keyframes viewNet{from{--overhead:0}to{--overhead:1}}
