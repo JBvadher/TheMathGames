@@ -819,6 +819,51 @@ async function pinMotion(p){
  assert.deepEqual(errors,[])
 }
 
+async function wheelMotion(p){
+ const {scene,diagram}=countTools(p)
+ // Compare positions after SVG transforms, including the middle of each movement.
+ const samples=async selector=>diagram.evaluate(async(svg,selector)=>{
+  const all=svg.getAnimations({subtree:true})
+  for(const a of all)a.pause()
+  const timing=svg.querySelector(selector).getAnimations()[0].effect.getTiming(),frames=[]
+  for(const f of [0,.25,.5,.75,1]){
+   for(const a of all)a.currentTime=timing.delay+timing.duration*f
+   await new Promise(requestAnimationFrame)
+   function point(sel){
+    const el=svg.querySelector(sel),q=svg.createSVGPoint()
+    q.x=(el.cx??el.x2).baseVal.value
+    q.y=(el.cy??el.y2).baseVal.value
+    const v=q.matrixTransform(el.getCTM()).matrixTransform(svg.getCTM().inverse())
+    return [v.x,v.y]
+   }
+   frames.push(selector==='.slideThread'?
+    [f,...point('[data-spoke]'),...point('.threadTip circle'),...point('.threadGauge line')]:
+    [f,...point('[data-tyre]'),...point('[data-paint]'),...point('[data-track]'),
+     parseFloat(getComputedStyle(svg.querySelector('.rolledArc')).strokeDasharray)])
+  }
+  return frames
+ },selector)
+ const close=(a,b)=>assert.ok(a.every((v,i)=>Math.abs(v-b[i])<.15),JSON.stringify([a,b]))
+ await scene('10/4/1')
+ for(const side of ['right','touch','left']){
+  await p.locator('#roadLab [data-side="'+side+'"]').tap()
+  const frames=await samples('.slideThread')
+  for(const [f,x,y,u,v,g] of frames){
+   close([u,v,y],[x,y,253])
+   close([g],[376+45*Math.hypot(x-180,y-149)/26])
+   if(f===.5&&side==='right')close([x],[180])
+  }
+ }
+ await scene('11/2/1')
+ for(const [key,turns] of [['quarter',.25],['half',.5],['full',1]]){
+  await p.locator('#rollLab [data-turn="'+key+'"]').tap()
+  for(const [f,x,y,u,v,a,b,arc] of await samples('.rollAlong')){
+   const angle=2*Math.PI*turns*f
+   close([x,y,u,v,a,b,arc*2*Math.PI*70],[92+70*angle,128,x-70*Math.sin(angle),y+70*Math.cos(angle),x,198,x-92])
+  }
+ }
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
@@ -870,7 +915,11 @@ async function geometryExamples(p){
   ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
    'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]],
   ['10/3','pinLab','pin',[['2','0 tangents'],['4','1 tangent'],['8','2 tangents']],
-   'guess',[['1','1 cm'],['3','3 cm'],['2','2 cm']]]
+   'guess',[['1','1 cm'],['3','3 cm'],['2','2 cm']]],
+  ['10/4','roadLab','side',[['left','5 cm'],['touch','4 cm'],['right','5 cm']],
+   'guess',[['8','8 cm'],['12','12 cm'],['13','13 cm']]],
+  ['11/2','rollLab','turn',[['quarter','17.5π cm'],['half','35π cm'],['full','70π cm']],
+   'guess',[['1.5','1½ turns'],['3','3 turns'],['6','6 turns']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -941,6 +990,19 @@ async function geometryExamples(p){
     points.forEach(([x,y],i)=>assert.ok(Math.abs(x-xs[i])<.1&&Math.abs(y-edge[0])<.1,JSON.stringify({key,x,y,xs})))
    }else if(mode==='pin'){
     await checkTangents(4,Number(key))
+   }else if(mode==='side'){
+    // Left and right have the same length. Check which way the line actually points.
+    const [dx,dy]=await legLengths('spoke')
+    const offset={left:-3,touch:0,right:3}[key]
+    assert.deepEqual([dx,dy],[26*offset,-4*26])
+    assert.equal(Math.hypot(dx,dy)/26,parseFloat(label))
+   }else if(mode==='turn'){
+    const radius=await diagram.locator('circle[data-tyre]').evaluate(c=>c.r.baseVal.value)
+    const [dx,dy]=await legLengths('track')
+    const fraction={quarter:.25,half:.5,full:1}[key]
+    assert.equal(radius,70)
+    assert.equal(dy,0)
+    assert.ok(Math.abs(dx-2*Math.PI*radius*fraction)<.1,JSON.stringify({key,dx,radius}))
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -958,7 +1020,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(['run','vertical','distance','lens','sun','camera','reel','down','offset','pin'].includes(mode)){
+  if(['run','vertical','distance','lens','sun','camera','reel','down','offset','pin','side','turn'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -966,7 +1028,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Cross the single-contact boundary again on the way back.
-  const revisit=['offset','pin'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  const revisit=['offset','pin','side'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -990,6 +1052,15 @@ async function geometryExamples(p){
     assert.equal(await pin.evaluate(n=>n.cy.baseVal.value),292-8*Number(key))
    }else if(mode==='pin'){
     await checkTangents(6,4+Number(key))
+   }else if(mode==='side'){
+    const [dx,dy]=await legLengths('spoke')
+    assert.deepEqual([dx,dy],[23*Number(key),-5*23])
+    assert.equal(Math.hypot(dx,dy)/23===13,key==='12')
+   }else if(mode==='turn'){
+    // Each 20π cm turn fills 90 pixels of the 60π cm target.
+    const [dx,dy]=await legLengths('track')
+    assert.deepEqual([dx,dy],[90*Number(key),0])
+    assert.equal(dx===270,key==='3')
    }else if(mode==='down'){
     const [dx,dy]=await legLengths('look')
     const run={short:2*Math.sqrt(3),across:6*Math.sqrt(3),long:12}[key]
@@ -1161,6 +1232,7 @@ try{
    await run(fieldMotion,'no-preference')
    await run(rimMotion,'no-preference')
    await run(pinMotion,'no-preference')
+   await run(wheelMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

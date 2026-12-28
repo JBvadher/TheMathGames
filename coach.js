@@ -26,7 +26,7 @@ export const coach={
 ],
 11:[
 "One radius gets you from the centre to the edge. A diameter takes the full trip across the centre, so you need two radii.",
-"Mark the spot where the tyre touches the ground. Roll it without slipping until that spot returns to the ground. You have travelled one circumference.",
+"Imagine a dab of paint where the tyre touches the ground. Roll straight without slipping. See the next print? One full turn! That gap is the circumference, the length around the tyre. Area would need square centimetres. The diameter is seventy centimetres, so the gap is seventy times pi, about two hundred and twenty centimetres.",
 "Slice a circle into narrow wedges. Alternate them to make almost a rectangle. Its height is the radius and its width is half the circumference.",
 "The central angle tells you what fraction of the whole pizza you have. Take that same fraction of the whole area.",
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
@@ -136,7 +136,7 @@ export const coach={
 "The circle is the boundary. The disc includes everything inside too. A straight line from one edge through the centre to the opposite edge is a diameter.",
 "Imagine your ruler's edge goes on forever in both directions. Slide it towards the coaster. Just one touch? That's a tangent! Call that spot T. Draw the radius from the centre to T. It meets the line at a right angle. That's the shortest distance to the line. Five centimetres.",
 "Spin a ruler around the pin. A tangent is a straight line that touches the rim just once. Pin inside? Every line cuts through, so zero tangents. On the rim? One tangent. Outside? Two different lines can skim the logo, one on each side. Each gets just one touch!",
-"The shortest route from the centre to a straight line meets it at a right angle. On a tangent that shortest route has to be the radius.",
+"Imagine stretching a thread from the wheel's centre to the road. At the touching point, T, you need just four centimetres. Slide either way and you're outside the wheel. You need more thread! So the radius to T is the shortest route. The shortest route to a straight line meets it at a right angle.",
 "Start at the point on the circle. Draw a line at a right angle to the radius. Every other point on that line is farther from the centre.",
 "Join the outside point to the centre. That's the longest side of a right triangle. Subtract the squared radius to find the squared tangent length.",
 "Both right triangles have a radius and the same longest side. They match exactly, so the two straight strings must have equal lengths.",

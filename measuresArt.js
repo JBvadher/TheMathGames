@@ -1,3 +1,4 @@
+import {rollScene} from './wheels.js'
 // Coordinates belong to the 640 × 360 lesson stage. All labels are SVG text.
 const mint='#63ebbf',gold='#ffce71',violet='#b5a2ff',rose='#ff8b89',ice='#edf4ff',muted='#a6b8d8',ink='#101b31'
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
@@ -35,18 +36,7 @@ function circles(p,s){
  if(p===1)return ring+many(30,i=>`<g transform="rotate(${12*i} ${x} ${y})">${dot(x,y-108,muted,2.5)}</g>`)+
   oval(x,y,81,81,'#163048','#375779')+oval(x,y,45,45,'#10233d','#34516b')+trace('M172 178H297',gold)+text(231,163,'7 cm',gold)+
   (s?trace('M172 178H47',mint,5,2)+text(111,163,'7 cm',mint):'')+dot(x,y)+notes(s===0?['Centre → rim','7 cm']:s===1?['Two radii','7 cm + 7 cm']:['Diameter','2 × 7 cm','14 cm'])
- if(p===2){
-  const b=128,R=72,a=84,travel=2*Math.PI*R
-  const wheel=oval(a,b,R,R,'#172943',violet,6)+many(12,i=>`<g transform="rotate(${i*30} ${a} ${b})">${line(a,b,a,b-R+4,muted,2)}</g>`)+
-    line(a,b,a,b+R,gold,4)+dot(a,b)+dot(a,b+R,gold,7)
-  if(!s)return wheel+size(a-R,226,a+R,226,'70 cm')+notes(['One turn','How far?'],431,286)
-  // The marker returns to the ground after one rotation and 2πr of travel.
-  return oval(a,b,R,R,'none','#586889',2)+line(a,b+R,a+travel,b+R,muted,2)+
-   path(`M${a} ${b+R}h${travel}`,gold,5,'none','class="rollTrail" pathLength="1"')+
-   `<g class="rollAlong" style="--trip:${travel}px"><g class="rollWheel">${wheel}</g></g>`+
-   size(a,235,a+travel,235,'One full turn')+
-   text(320,322,s===1?'Rim laid flat · C = π × d':'70π cm ≈ 220 cm',mint,28)
- }
+ if(p===2)return rollScene(s).graphic
  if(p===3){
   if(s===1)return wedges()+notes(['Thin wedges','Height ≈ r','Width ≈ πr'])
   const disk=(cx,R,n)=>oval(cx,164,R,R,'#a55135',gold,9)+oval(cx,164,R-6,R-6,'#f0b751')+many(10,i=>{

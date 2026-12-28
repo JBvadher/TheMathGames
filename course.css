@@ -242,19 +242,24 @@ main:focus-visible{outline:none}
 .aim{font-weight:650;color:var(--teal);margin:0 0 11px;line-height:1.4}
 .partGoal{display:block;font-size:14px;font-weight:450;color:var(--secondary);margin-top:4px}
 .rollAlong{transform:translateX(var(--trip))}
-.rollWheel{transform-origin:84px 128px}
+.rollWheel{transform-origin:92px 128px;transform:rotate(var(--spin))}
+.rollTrail{transform-origin:92px 198px}
+.rolledArc{stroke-dasharray:var(--part) 1}
 .frozen *{animation-play-state:paused!important}
 .still [data-action=hold],.still [data-action=replay]{display:none}
 @media(prefers-reduced-motion:reduce){[data-action=hold],[data-action=replay]{display:none}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .movePrint{animation:regroup 1.5s cubic-bezier(.45,0,.2,1) var(--delay) both}
- html:not(.still) .rollAlong{animation:rollAlong 4s linear .5s both}
- html:not(.still) .rollWheel{animation:rollWheel 4s linear .5s both}
- html:not(.still) .rollTrail{stroke-dasharray:1;animation:trace 4s linear .5s both}
+ html:not(.still) .rollAlong{animation:rollAlong var(--time) linear .25s both}
+ html:not(.still) .rollWheel{animation:rollWheel var(--time) linear .25s both}
+ html:not(.still) .rolledArc{animation:paintArc var(--time) linear .25s both}
+ html:not(.still) .rollTrail{animation:paintTrack var(--time) linear .25s both}
 }
 @keyframes regroup{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0,0)}}
 @keyframes rollAlong{from{transform:translateX(0)}to{transform:translateX(var(--trip))}}
-@keyframes rollWheel{to{transform:rotate(360deg)}}
+@keyframes rollWheel{from{transform:rotate(0deg)}to{transform:rotate(var(--spin))}}
+@keyframes paintArc{from{stroke-dasharray:0 1}to{stroke-dasharray:var(--part) 1}}
+@keyframes paintTrack{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .explore{margin:0 14px;background:#1e314e;padding:0 14px;border-radius:12px}
 .explore summary,.explore summary:hover{color:var(--mint);text-align:center;min-height:44px;padding:11px 0}
 .explore>div{padding-bottom:12px}
@@ -531,3 +536,21 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 @keyframes movePin{from{transform:translateX(53px)}to{transform:translateX(235px)}}
 @keyframes travelPin{from{--pin-u:var(--pin-start)}to{--pin-u:var(--pin-end)}}
 @keyframes sweepPin{from{--swing:0deg;opacity:0}5%{opacity:1}to{--swing:30deg;opacity:1}}
+
+/* A 4 cm radius and 26 diagram units per centimetre. */
+@property --thread-x{syntax:"<number>";initial-value:0;inherits:true}
+@media(prefers-reduced-motion:no-preference){
+ @supports (transform:skewX(atan(sqrt(1)))){
+  html:not(.still) .diagram .slideThread{animation:moveThread 1.15s ease-in-out both}
+  .threadRay{
+   transform-origin:180px 149px;
+   transform:skewX(atan((var(--thread-x) - var(--end)) / 4))
+  }
+  .threadTip{transform:translateX(calc((var(--thread-x) - var(--end)) * 26px))}
+  .threadGauge{
+   transform-origin:376px 186px;
+   transform:scaleX(calc(sqrt(16 + var(--thread-x) * var(--thread-x)) / var(--length)))
+  }
+ }
+}
+@keyframes moveThread{from{--thread-x:var(--old)}to{--thread-x:var(--end)}}

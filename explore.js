@@ -1,3 +1,4 @@
+import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
@@ -325,6 +326,10 @@ function bindShadow(step){
 }
 
 const views={
+ '10/4/1':['road','side','Move the thread along the road',[['left','Left'],['touch','At T'],['right','Right']],roadScene],
+ '10/4/3':['road','guess','Distance along the shelf',[['8','8 cm'],['12','12 cm'],['13','13 cm']],roadScene],
+ '11/2/1':['roll','turn','How far should the wheel turn?',[['quarter','¼ turn'],['half','½ turn'],['full','1 turn']],rollScene],
+ '11/2/3':['roll','guess','How many turns?',[['1.5','1½'],['3','3'],['6','6']],rollScene],
  '9/7/1':['look','down','Tilt below horizontal',[['30','30°'],['45','45°'],['60','60°']],lookScene],
  '9/7/3':['look','guess','Distance along the ground',[['short','2√3 m'],['across','6√3 m'],['long','12 m']],lookScene],
  '10/3/1':['pin','pin','Distance from O to the pin',[['2','2 cm'],['4','4 cm'],['8','8 cm']],pinScene],

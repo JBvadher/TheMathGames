@@ -1,3 +1,4 @@
+import {roadScene} from './wheels.js'
 import {mapScene,flightScene,bridgeScene} from './maps.js'
 // Shared drawing vocabulary, in a 640 by 360 coordinate system.
 const mint='#63ebbf',gold='#ffce71',rose='#ff8b89',violet='#b5a2ff',white='#f4f7ff',muted='#8ca2c4',night='#101b31'
@@ -237,15 +238,16 @@ function circles(p,s){
  }
  if(p===2)return rimScene(s).graphic
  if(p===3)return pinScene(s).graphic
+ if(p===4)return roadScene(s).graphic
  if(p<=6){
   const name=p===6?'P':'Q'
   return base+line([49,T[1]],[404,T[1]],gold,4)+dot(T,gold,7)+label(T,0,30,'T',gold)+line(O,T,violet,4,draw)+
-   (p===4&&!s?'':dot(Q,white,6)+label(Q,0,30,name)+line(O,Q,mint,4,draw))+
-   (p===5||s===2||s&&p===6?right(T,1):'')+
+   dot(Q,white,6)+label(Q,0,30,name)+line(O,Q,mint,4,draw)+
+   (p===5||s?right(T,1):'')+
    (p===6?label(lerp(O,T),-23,10,'3',violet)+label(lerp(O,Q),18,-6,'5',mint)+label(lerp(T,Q),0,-12,s===2?'4':'?',gold)+panel(131,'5² − 3²',white,26)+
     (s===2?panel(184,'PT = 4 cm',gold):''):
-    s?panel(126,p===4?'OQ > OT':'OT ⟂ TQ',mint)+
-     (s===2?panel(177,p===4?'OT ⟂ TQ':'OQ > OT',gold):''):'')
+    s?panel(126,'OT ⟂ TQ',mint)+
+     (s===2?panel(177,'OQ > OT',gold):''):'')
  }
  if(p===10){
   const A=[116,279],B=[116,51],C=[420,279],I=[192,203],D=[116,203],E=[192,279],F=[237.6,142.2]
