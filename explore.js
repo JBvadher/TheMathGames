@@ -1,4 +1,4 @@
-import {cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -337,6 +337,10 @@ const views={
  '11/7/3':['cut','guess','Scrap area in cm²',[['18','18'],['10','10'],['28','28']],cutScene],
  '12/8/1':['join','build','When do we paint?',[['apart','Apart'],['joined','Joined'],['fixed','On board']],joinScene],
  '12/8/3':['join','guess','Painted area in cm²',[['32','32π'],['40','40π'],['48','48π']],joinScene],
+ '13/2/1':['group','seconds','Time on the gold dot',[['10','10 s'],['9','9 s'],['20','20 s']],groupScene],
+ '13/2/3':['group','guess','Class mark in minutes',[['25','25'],['35','35'],['30','30']],groupScene],
+ '13/3/1':['mean','slow','Rounds in the 20–30 s group',[['3','3 rounds'],['1','1 round'],['5','5 rounds']],meanScene],
+ '13/3/3':['mean','guess','Long rides needed',[['2','2'],['4','4'],['6','6']],meanScene],
  '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
  '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],

@@ -146,8 +146,8 @@ export const coach={
 ],
 13:[
 "One enormous value can pull the mean towards it. The median cares about the middle position. The mode just wants the most popular value.",
-"A grouped table hides individual values. Use the midpoint of each interval as its representative. That's an estimate, not a secret list of the actual scores.",
-"A group with ten people gets ten votes. Multiply each midpoint by the number of people it represents before averaging.",
+"Picture a relay race. At exactly ten seconds, the first group passes the baton to the second. So a ten second round goes in the group from ten up to twenty. Fifteen is the middle of that group. Your stopwatch still says ten!",
+"Give each round a name tag with its group's midpoint. Five rounds in the middle group? That's five tags, each saying fifteen seconds. Add up the times on all ten tags and divide by ten. That's our estimate. The tags can't tell us the exact times.",
 "Pick a convenient starting value. Count how far each group lies above or below it. Add the weighted average correction back to your starting value.",
 "When the groups are equally wide, count jumps instead of individual units. Multiply by the width at the end to get back to the original scale.",
 "Imagine a queue ordered from smallest to largest. Keep a running total. Find the group where the halfway position falls.",

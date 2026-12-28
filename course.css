@@ -644,3 +644,14 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 @keyframes attachRoof{from{transform:translateY(-70px)}to{transform:translateY(0)}}
 @keyframes bringBoard{from{transform:translateY(90px)}to{transform:translateY(0)}}
 @keyframes coverFace{from{opacity:1}to{opacity:0}}
+
+/* Move a single observation, unfold a group and share the same total equally. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .timedDot{animation:placeTime 1.15s ease-in-out both}
+ html:not(.still) .diagram .spreadTag{animation:spreadTag 1.05s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .spreadTag text{animation:angleFade .28s ease-out calc(var(--delay) + .93s) both}
+ html:not(.still) .diagram .sharedTime{animation:shareTime 1.8s ease-in-out .7s both}
+}
+@keyframes placeTime{from{transform:translateY(var(--travel-y))}to{transform:translateY(0)}}
+@keyframes spreadTag{from{transform:translateX(var(--shift))}to{transform:translateX(0)}}
+@keyframes shareTime{from{transform:scaleY(1)}to{transform:scaleY(var(--ratio))}}

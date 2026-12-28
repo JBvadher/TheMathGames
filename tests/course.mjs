@@ -910,6 +910,68 @@ async function sliceMotion(p){
  }
 }
 
+async function groupedTimeMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('13/2/1')
+ await p.locator('#groupLab [data-seconds="20"]').tap()
+ const dots=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,575,1150]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-round]')].map(dot=>{
+    const m=svg.getCTM().inverse().multiply(dot.getCTM())
+    return [m.e+dot.cx.baseVal.value,m.f+dot.cy.baseVal.value]
+   }))
+  }
+  return frames
+ })
+ for(const [i,points] of dots.entries()){
+  assert.equal(points.length,10)
+  const [x,y]=points.at(-1)
+  assert.ok(Math.abs(x-435)<.1&&Math.abs(y-(171+i*39))<.1,JSON.stringify(points))
+  assert.deepEqual(points.slice(0,-1),dots[0].slice(0,-1))
+ }
+ await scene('13/3/1')
+ // Numerals are legible only after the tags have separated.
+ const widths=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [800,1325,2100]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const row=svg.querySelector('[data-mark="15"]')
+   const xs=[...row.querySelectorAll('[data-vote]')].map(r=>svg.getCTM().inverse().multiply(r.getCTM()).e)
+   const visible=[...row.querySelectorAll('.spreadTag text')].filter(el=>Number(getComputedStyle(el).opacity)>.1).length
+   frames.push([xs.at(-1)-xs[0],visible])
+  }
+  return frames
+ })
+ widths.forEach(([w,n],i)=>{
+  assert.ok(Math.abs(w-i*118)<.15,JSON.stringify(widths))
+  assert.equal(n,i===2?5:0)
+ })
+ await scene('13/3/2')
+ const bars=await diagram.evaluate(async svg=>{
+  const frames=[],animations=svg.getAnimations({subtree:true})
+  for(const a of animations)a.pause()
+  for(const t of [0,1150,1600,2050,2500]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('.sharedTime rect')].map(r=>
+    svg.getCTM().inverse().multiply(r.getCTM()).d*r.height.baseVal.value/7))
+  }
+  return frames
+ })
+ const original=[5,5,15,15,15,15,15,25,25,25]
+ for(const [i,values] of bars.entries()){
+  assert.equal(values.length,10)
+  assert.ok(Math.abs(values.reduce((a,b)=>a+b)-160)<.1,JSON.stringify(values))
+  if(i%2===0)values.forEach((v,j)=>assert.ok(Math.abs(v-(original[j]+(16-original[j])*i/4))<.1,JSON.stringify(values)))
+ }
+}
+
 async function stickerAndRoofMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('11/7/2')
@@ -1143,7 +1205,11 @@ async function geometryExamples(p){
   ['12/3','tinLab','ends',[['0','96π cm²'],['1','112π cm²'],['2','128π cm²']],
    'guess',[['42','42π cm²'],['51','51π cm²'],['60','60π cm²']]],
   ['12/8','joinLab','build',[['apart','93π cm²'],['joined','75π cm²'],['fixed','66π cm²']],
-   'guess',[['32','32π cm²'],['40','40π cm²'],['48','48π cm²']]]
+   'guess',[['32','32π cm²'],['40','40π cm²'],['48','48π cm²']]],
+  ['13/2','groupLab','seconds',[['10','Mark 15 s'],['9','Mark 5 s'],['20','Mark 25 s']],
+   'guess',[['25','25 min'],['35','35 min'],['30','30 min']]],
+  ['13/3','meanLab','slow',[['3','16 s'],['1','13.75 s'],['5','17.5 s']],
+   'guess',[['2','2 rides'],['4','4 rides'],['6','6 rides']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -1180,6 +1246,24 @@ async function geometryExamples(p){
     assert.equal(faces,{apart:3,joined:1,fixed:0}[key])
     const wall=2*3*8,dome=2*3**2
     assert.equal((wall+dome+faces*3**2)+'π cm²',label)
+   }else if(mode==='seconds'){
+    // A boundary round must change groups exactly once, leaving the other nine alone.
+    const bins=await diagram.locator('g[data-bin]').evaluateAll(nodes=>nodes.map(bin=>[
+     bin.querySelectorAll('circle[data-round]').length,
+     bin.querySelectorAll('circle[data-round][data-timed]').length
+    ]))
+    const index=Math.floor(Number(key)/10)
+    assert.deepEqual(bins,[2,4,3].map((n,i)=>i===index?[n+1,1]:[n,0]))
+    assert.equal(await diagram.locator('circle[data-timed]').count(),1)
+    assert.equal('Mark '+(index*10+5)+' s',label)
+   }else if(mode==='slow'){
+    const votes=await diagram.locator('g[data-mark]').evaluateAll(nodes=>nodes.map(group=>[
+     Number(group.dataset.mark),group.querySelectorAll('rect[data-vote]').length
+    ]))
+    assert.deepEqual(votes,[[5,2],[15,5],[25,Number(key)]])
+    const total=votes.reduce((sum,[mark,count])=>sum+mark*count,0)
+    const rounds=votes.reduce((sum,[,count])=>sum+count,0)
+    assert.equal(total/rounds+' s',label)
    }else if(mode==='ends'){
     const [w,h]=await diagram.locator('rect[data-wrap]').evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value])
     const diameters=await diagram.locator('circle[data-end]').evaluateAll(nodes=>nodes.map(c=>2*c.r.baseVal.value))
@@ -1300,7 +1384,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1308,7 +1392,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1376,6 +1460,12 @@ async function geometryExamples(p){
    }else if(mode==='build'){
     const r=2,h=3+5
     assert.equal(Number(key)===2*r*h+2*r*r,key===correct[0])
+   }else if(mode==='seconds'){
+    const [lower,upper]=[[20,30],[30,40]].find(([lo,hi])=>lo<=30&&30<hi)
+    assert.equal(Number(key)===(lower+upper)/2,key===correct[0])
+   }else if(mode==='slow'){
+    const x=Number(key),mean=(4*10+2*30+x*50)/(4+2+x)
+    assert.equal(mean===30,key===correct[0])
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1545,6 +1635,7 @@ try{
    await run(stageAndTankMotion,'no-preference')
    await run(fenceAndLabelMotion,'no-preference')
    await run(stickerAndRoofMotion,'no-preference')
+   await run(groupedTimeMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

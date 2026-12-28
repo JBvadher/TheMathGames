@@ -126,6 +126,8 @@ function solids(p,s){
  return art+notes(rows[s])
 }
 function statistics(p,s){
+ if(p===2)return groupScene(s).graphic
+ if(p===3)return meanScene(s).graphic
  if(p===1){
   const scores=s?[4,4,5,7,30]:[4,7,5,4,30]
   return scores.map((v,i)=>{
@@ -137,18 +139,16 @@ function statistics(p,s){
  if(p<=5||p===10){
   const freq=[2,5,3],marks=p===4||p===5?[105,115,125]:[5,15,25]
   const rows={
-   2:[['Where is 10?','First or second?'],['10 starts here','10 ≤ time < 20'],['Midpoint','(10 + 20) ÷ 2','15 seconds']],
-   3:[['Total rounds','2 + 5 + 3 = 10'],['2 × 5 = 10','5 × 15 = 75','3 × 25 = 75'],['Total ≈ 160','160 ÷ 10','16 seconds']],
    4:[['Assume 115','for each score'],['Differences','−10 · 0 · +10'],['−20 + 0 + 30','10 ÷ 10 = 1','115 + 1 = 116']],
    5:[['Step size','10 points'],['−10 ÷ 10 = −1','0 ÷ 10 = 0','10 ÷ 10 = 1'],['−2 + 0 + 3 = 1','0.1 step = 1 point','115 + 1 = 116']],
    10:[['Mean = 16','How many?'],['Count = 7 + x','Total = 85 + 25x'],['27 = 9x','x = 3','160 ÷ 10 = 16']]
   }[p][s]
-  return text(170,44,p===2?'Seconds':p===10?'Missing count':'One dot per score',ice,23)+marks.map((m,i)=>{
+  return text(170,44,p===10?'Missing count':'One dot per score',ice,23)+marks.map((m,i)=>{
    const c=[violet,mint,gold][i],x=77+i*92,unknown=p===10&&s<2&&i===2
-   const label=p===2&&s<2?(m-5)+'–'+(m+5):p===4&&s?['−10','0','+10'][i]:p===5&&s?['−1','0','+1'][i]:String(m)
-   return box(x-44,64,88,193,'#172943',p===2&&s&&i===1?gold:'#344965')+
+   const label=p===4&&s?['−10','0','+10'][i]:p===5&&s?['−1','0','+1'][i]:String(m)
+   return box(x-44,64,88,193,'#172943','#344965')+
     (unknown?text(x,168,s?'x':'?',gold,34):many(freq[i],j=>layer(dot(x,232-j*35,c,13),i+j,'pop')))+
-    text(x,287,label,c,p===2?22:26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
+    text(x,287,label,c,26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
   }).join('')+notes(rows)
  }
  const counts=p===6&&s?[2,10,15,18]:[2,8,5,3],Y=n=>268-n*(counts[3]===18?11:23)
@@ -690,4 +690,143 @@ function stackedTins(key){
 export function joinScene(step,key,previous){
  if(step===3)return stackedTins(key)
  return observatory(step,step===1?key??'apart':'joined',previous)
+}
+
+// 13.2. A point at the shared boundary belongs to the group on its right.
+const timeColours=[violet,mint,gold]
+function clockBoundary(){
+ const bands=many(3,i=>{
+  const x=50+i*180
+  return box(x+4,188,172,76,['#3b365f','#12504e','#554326'][i],timeColours[i],12)+
+   text(x+90,237,i*10+'–'+(i+1)*10,timeColours[i],32)
+ })
+ const watch=oval(230,90,57,57,'#193453',gold,5)+path('M217 19H243M230 19V32M272 46L283 35',gold,6)+
+  many(12,i=>`<g transform="rotate(${i*30} 230 90)">${line(230,40,230,46,gold,2)}</g>`)+
+  text(230,101,'10 s',ice,32)
+ return bands+watch+trace('M230 148V183',gold,5)+
+  text(441,86,'Which group?',ice,31)+text(320,322,'Round times in seconds',ice,30)
+}
+function timedRound(seconds,previous){
+ const selected=Math.floor(seconds/10),mark=selected*10+5
+ const target=93+selected*78,from=previous==null?32:93+Math.floor(Number(previous)/10)*78
+ const heading=text(116,40,'Time (s)',ice,29)+text(328,40,'Rounds',ice,29)+text(545,40,'Count',ice,29)
+ let background=''
+ const counts=[2,4,3]
+ const rows=counts.map((others,i)=>{
+  const y=93+78*i,chosen=selected===i,c=chosen?mint:muted
+  const fixed=many(others,j=>`<circle data-round="" cx="${225+47*j}" cy="${y}" r="16" fill="${ice}"/>`)
+  // Only the new round moves, along the free lane beside the other nine.
+  const token=chosen?`<g class="timedDot" style="--travel-y:${from-target}px">
+    <circle data-round="" data-timed="" cx="435" cy="${y}" r="22" fill="${gold}"/>
+    ${text(435,y+9,seconds,ink,25)}</g>`:''
+  background+=box(23,y-33,594,66,chosen?'#18454a':'#172943',chosen?mint:'#344965',12)
+  return `<g data-bin="${i}">${
+   text(115,y+11,i*10+'–'+(i+1)*10,c,32)+fixed+
+   layer(text(545,y+12,others+Number(chosen),c,35),chosen?16:0,'angleFade')+token}</g>`
+ })
+ const graphic=background+heading+rows.join('')+layer(text(320,335,seconds+' s   →   Mark '+mark+' s',gold,33),18,'angleFade')
+ const detail=seconds===9?'Nine is still below 10. The first group now holds three rounds. Its midpoint is halfway from 0 to 10. That’s 5 seconds.':
+  'Twenty starts the third group. There are now four rounds in it. Its midpoint is halfway from 20 to 30. That’s 25 seconds.'
+ return {graphic,detail,feedback:seconds+' s · Mark '+mark+' s · '+(counts[selected]+1)+' rounds in this group'}
+}
+function middleMark(){
+ const axis=line(82,171,558,171,muted,5)+
+  trace('M82 171H320',mint,8,2)+trace('M558 171H320',mint,8,2)
+ const pins=dot(82,171,gold,12)+oval(558,171,12,12,ink,ice,5)+layer(dot(320,171,mint,12),20,'angleFade')
+ return text(320,47,'10 ≤ time < 20',ice,34)+axis+pins+
+  text(201,142,'5 s',mint,30)+text(439,142,'5 s',mint,30)+
+  text(82,223,'10',gold,33)+text(558,223,'20',ice,33)+
+  text(82,268,'Included',gold,26)+text(558,268,'Excluded',ice,26)+
+  layer(text(320,223,'15',mint,35)+text(320,268,'Midpoint',mint,28)+text(320,332,'Mark = 15 s',mint,31),21,'angleFade')
+}
+function deliveryMark(key){
+ const ok=key==='35',x=60+(Number(key)-20)*26
+ const axis=path('M60 162H320',violet,7)+path('M320 162H580',mint,7)+
+  many(5,i=>line(60+i*130,150,60+i*130,174,ice,3)+text(60+i*130,215,20+i*5,ice,29))
+ const marker=key?dot(x,162,ok?mint:rose,13)+text(x,270,key+' min',ok?mint:rose,30):''
+ const hints={25:'That’s the middle of the earlier group. It stops just before 30.',
+  35:'Yes! 30 belongs to the 30–40 group. Five minutes from either end gives its midpoint.',
+  30:'That’s the actual delivery time. Count halfway from 30 to 40 to get the class mark.'}
+ const graphic=text(320,46,'Delivery · 30 min',gold,32)+trace('M320 68V130L306 116M320 130L334 116',gold,6)+
+  text(172,114,'20–30',violet,29)+text(468,114,'30–40',mint,29)+axis+marker+
+  text(320,331,key?ok?'Midpoint':'Your choice':'Which midpoint?',ice,30)
+ return {graphic,ok,feedback:key?key+' min · '+hints[key]:''}
+}
+export function groupScene(step,key,previous){
+ if(step===0)return {graphic:clockBoundary()}
+ if(step===1)return timedRound(Number(key??10),previous)
+ if(step===2)return {graphic:middleMark()}
+ return deliveryMark(key)
+}
+
+// 13.3. Each tag stands for a single observation, in seconds.
+function timeTable(){
+ const rows=[2,5,3].map((count,i)=>{
+  const y=92+76*i,c=timeColours[i]
+  return box(34,y-34,572,68,'#172943','#364964',12)+
+   text(117,y+10,i*10+'–'+(i+1)*10,c,31)+text(300,y+11,count,ice,33)+
+   layer(text(492,y+10,(10*i+5)+' s',c,31),4+10*i,'angleFade')
+ })
+ return text(117,40,'Time (s)',ice,28)+text(300,40,'Rounds',ice,28)+text(492,40,'Midpoint',ice,28)+
+  rows.join('')+text(320,331,'10 rounds · Mean?',ice,32)
+}
+function tagTable(n,previous){
+ const groups=[2,5,n]
+ const count=groups.reduce((a,b)=>a+b,0),sum=groups.reduce((a,b,i)=>a+b*(10*i+5),0),mean=sum/count
+ const rows=groups.map((freq,i)=>{
+  const mark=i*10+5,y=91+76*i,c=timeColours[i]
+  const tags=many(freq,j=>{
+   const dx=59*j
+   const moving=previous==null||i===2&&j>=Number(previous)
+   const shift=previous==null?-dx:59*(Number(previous)-1)-dx
+   return `<g transform="translate(${177+dx} ${y})"><g class="${moving?'spreadTag':'placedTag'}" style="--shift:${shift}px;--delay:${previous==null?i*.8:0}s">
+    <rect data-vote="" x="-26" y="-27" width="52" height="54" rx="10" fill="${c}"/>
+    ${text(0,10,mark,ink,28)}</g></g>`
+  })
+  return `<g data-mark="${mark}">${text(74,y+11,freq,ice,34)+tags+layer(text(538,y+10,mark*freq+' s',c,31),previous==null?18+12*i:i===2&&n>Number(previous)?18:0,'angleFade')}</g>`
+ })
+ const graphic=text(74,40,'Count',ice,28)+text(295,40,'One tag each (s)',ice,27)+text(538,40,'Total',ice,28)+
+  rows.join('')+line(41,287,599,287,'#546b8b',2)+
+  layer(text(320,336,sum+' ÷ '+count+' = '+mean+' s',mint,34),previous==null?48:n>Number(previous)?24:5,'angleFade')
+ const detail=n===1?'Only one round gets a 25-second tag. The tags now add up to 110 seconds across eight rounds. Divide by eight, even though there are still three groups.':
+  'Five long rounds now get a 25-second tag each. The tags total 210 seconds across twelve rounds. More long rounds pull the mean up.'
+ return {graphic,detail,feedback:count+' rounds · Estimated mean '+mean+' s'}
+}
+function shareTime(){
+ // The bars move together. At each instant the time taken from taller bars
+ // equals the time given to shorter bars. The original heights stay outlined.
+ const values=[5,5,15,15,15,15,15,25,25,25],unit=7
+ const bars=values.map((mark,i)=>{
+  const h=unit*mark,x=34+58*i,c=timeColours[(mark-5)/10]
+  return `<g transform="translate(${x} 257)" data-time="${mark}">
+   <g class="sharedTime" style="--ratio:${16/mark}" transform="scale(1 ${16/mark})">
+    ${box(0,-h,46,h,c,'none',2)}</g>
+   <rect y="${-h}" width="46" height="${h}" stroke="${ice}" fill="none" stroke-width="2" stroke-dasharray="6 4"/>
+   ${text(23,37,mark,c,28)}</g>`
+ }).join('')
+ return text(320,43,'Original tags in seconds',ice,30)+bars+
+  line(26,145,614,145,ice,3,true)+text(320,342,'160 ÷ 10 = 16 s each',mint,33)
+}
+function rideBalance(key){
+ const n=Number(key??0),ok=n===4,total=100+n*50,count=6+n
+ const mean=total/count,x=116+(mean-10)*10.2
+ const stacks=[4,2,n].map((quantity,i)=>{
+  const cx=116+i*204,c=timeColours[i]
+  return text(cx,42,i===2&&!key?'? rides':quantity+' rides',ice,29)+
+   many(quantity,j=>box(cx-49,175-j*23,98,19,c,'none',6))+
+   text(cx,257,(10+20*i)+' min',c,28)
+ }).join('')
+ const answer=key?path(`M${x-12} 220l12 -20l12 20Z`,ice,2,ice)+
+  text(320,336,'Mean · '+(n===6?'33⅓':mean)+' min',ok?mint:rose,32):text(320,330,'Target · 30 min',ice,34)
+ const hints={2:'That gives 25 min. Two short rides still need a long ride each to balance them.',
+  4:'Exactly! Each long ride balances one short ride. The two middle rides are already at 30 min.',
+  6:'That gives 33⅓ min. The two middle rides already match the target. Only the four short rides need partners.'}
+ return {graphic:layer(stacks,0,'angleFade')+line(61,200,579,200,muted,4)+answer,
+  ok,feedback:key?key+' rides · '+hints[key]:''}
+}
+export function meanScene(step,key,previous){
+ if(step===0)return {graphic:timeTable()}
+ if(step===1)return tagTable(Number(key??3),previous)
+ if(step===2)return {graphic:shareTime()}
+ return rideBalance(key)
 }
