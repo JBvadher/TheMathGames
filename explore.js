@@ -1,10 +1,11 @@
+import {pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
 import {pairControls,bindPairs} from './pairs.js'
 import {savingControls,bindSavings} from './savings.js'
 import {contactControls,bindContacts} from './contacts.js'
-import {lookScene,pinScene,kiteScene,rimScene,fieldScene,climbScene,towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
+import {harbourScene,lookScene,pinScene,kiteScene,rimScene,fieldScene,climbScene,towerScene,muralScene,slopeScene,moonScene,sineScene,cosineScene,rampScene,shadowScene,logoScene,stickerScene,stickerEdges} from './geometryArt.js'
 import {posterBoard,prizeScene} from './algebraArt.js'
 // Optional investigations. Nothing here gates the worked solution.
 const signed=x=>String(x).replace('-','−')
@@ -326,6 +327,10 @@ function bindShadow(step){
 }
 
 const views={
+ '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],
+ '9/8/3':['harbour','guess','Gap between the marks',[['12','12 m'],['24','24 m'],['18','18 m']],harbourScene],
+ '11/3/1':['pizza','radius','Pizza radius',[['3','3 cm'],['6','6 cm'],['9','9 cm']],pizzaScene],
+ '11/3/3':['pizza','guess','Ribbon length',[['9','9π cm'],['18','18π cm'],['27','27π cm']],pizzaScene],
  '10/4/1':['road','side','Move the thread along the road',[['left','Left'],['touch','At T'],['right','Right']],roadScene],
  '10/4/3':['road','guess','Distance along the shelf',[['8','8 cm'],['12','12 cm'],['13','13 cm']],roadScene],
  '11/2/1':['roll','turn','How far should the wheel turn?',[['quarter','¼ turn'],['half','½ turn'],['full','1 turn']],rollScene],

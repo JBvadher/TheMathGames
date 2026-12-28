@@ -864,6 +864,52 @@ async function wheelMotion(p){
  }
 }
 
+async function sliceMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('11/3/2')
+ const frames=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,1120,1530,1945,2360,2770,3450,4650]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-slice]')].map(slice=>{
+    // The same sector must move intact from the circle into the strip.
+    const matrix=svg.getCTM().inverse().multiply(slice.getCTM())
+    const tip=slice.getPointAtLength(slice.getTotalLength()-122).matrixTransform(matrix)
+    return [tip.x,tip.y,Math.abs(matrix.a*matrix.d-matrix.b*matrix.c)]
+   }))
+  }
+  return frames
+ })
+ const w=122*Math.sin(Math.PI/16),h=122*Math.cos(Math.PI/16)
+ for(const [i,frame] of frames.entries()){
+  assert.equal(frame.length,16)
+  for(const [j,[x,y,scale]] of frame.entries()){
+   assert.ok(Math.abs(scale-1)<.001)
+   if(i===0)assert.ok(Math.hypot(x-320,y-174)<.15)
+   // Before the two rows interlock their tips must stay on their own sides.
+   if(i>0&&i<frames.length-1)assert.ok(j<8?y<174:y>174,JSON.stringify({i,j,x,y}))
+  }
+ }
+ const tips=frames.at(-1).sort(([x],[u])=>x-u)
+ tips.forEach(([x,y],i)=>{
+  assert.ok(Math.abs(x-(320+(i-7.5)*w))<.15)
+  assert.ok(Math.abs(y-(174+(i%2?-1:1)*h/2))<.15)
+ })
+ await scene('11/3/1')
+ for(const r of [6,9,3]){
+  await p.locator('#pizzaLab [data-radius="'+r+'"]').tap()
+  const [radius,edge,area]=await diagram.evaluate(async svg=>{
+   for(const a of svg.getAnimations({subtree:true})){a.pause();a.currentTime=625}
+   await new Promise(requestAnimationFrame)
+   const width=s=>svg.querySelector(s).getBoundingClientRect().width*640/svg.getBoundingClientRect().width
+   return [width('[data-pizza]')/90,width('.pizzaRim rect')/29,width('.pizzaTop rect')/29]
+  })
+  assert.ok(Math.abs(radius-edge)<.01&&Math.abs(radius**2-area)<.01,JSON.stringify({radius,edge,area}))
+ }
+}
+
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
@@ -912,6 +958,8 @@ async function geometryExamples(p){
    'guess',[['8','8 m'],['16','16 m'],['19','19 m']]],
   ['9/7','lookLab','down',[['30','15√3 m'],['45','15 m'],['60','5√3 m']],
    'guess',[['short','2√3 m'],['across','6√3 m'],['long','12 m']]],
+  ['9/8','harbourLab','layout',[['right','7.32 m'],['apart','27.32 m'],['left','7.32 m']],
+   'guess',[['12','12 m'],['24','24 m'],['18','18 m']]],
   ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
    'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]],
   ['10/3','pinLab','pin',[['2','0 tangents'],['4','1 tangent'],['8','2 tangents']],
@@ -919,7 +967,9 @@ async function geometryExamples(p){
   ['10/4','roadLab','side',[['left','5 cm'],['touch','4 cm'],['right','5 cm']],
    'guess',[['8','8 cm'],['12','12 cm'],['13','13 cm']]],
   ['11/2','rollLab','turn',[['quarter','17.5π cm'],['half','35π cm'],['full','70π cm']],
-   'guess',[['1.5','1½ turns'],['3','3 turns'],['6','6 turns']]]
+   'guess',[['1.5','1½ turns'],['3','3 turns'],['6','6 turns']]],
+  ['11/3','pizzaLab','radius',[['3','9π cm²'],['6','36π cm²'],['9','81π cm²']],
+   'guess',[['9','9π cm'],['18','18π cm'],['27','27π cm']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -975,6 +1025,18 @@ async function geometryExamples(p){
     const run={30:15*Math.sqrt(3),45:15,60:5*Math.sqrt(3)}[key]
     assert.ok(Math.abs(dy+210)<.1&&Math.abs(Math.abs(dx)/14-run)<.01,JSON.stringify({key,dx,dy}))
     assert.ok(Math.abs(Math.atan2(-dy,Math.abs(dx))*180/Math.PI-Number(key))<.1)
+   }else if(mode==='layout'){
+    const ray=name=>diagram.locator('line[data-'+name+']').evaluate(l=>
+     [l.x1.baseVal.value,l.y1.baseVal.value,l.x2.baseVal.value,l.y2.baseVal.value])
+    const [x,y,nearX,nearY]=await ray('near'),[u,v,farX,farY]=await ray('far')
+    assert.deepEqual([u,v,nearY,farY],[x,y,y+150,y+150])
+    // A reflection preserves the gap but must reverse both signed distances.
+    assert.ok(Math.abs(nearX-x-(key==='right'?150:-150))<.1)
+    assert.ok(Math.abs(farX-x-(key==='left'?-150:150)*Math.sqrt(3))<.1)
+    assert.equal((Math.abs(farX-nearX)/15).toFixed(2)+' m',label)
+    // The smaller gap is a substring of the larger one.
+    for(const text of [await feedback.innerText(),await diagram.textContent()])
+     assert.equal(text.includes('27.32 m'),key==='apart',text)
    }else if(mode==='offset'){
     const rim=await diagram.locator('circle[data-coaster]').evaluate(c=>
      [c.cx.baseVal.value,c.cy.baseVal.value,c.r.baseVal.value])
@@ -1003,6 +1065,10 @@ async function geometryExamples(p){
     assert.equal(radius,70)
     assert.equal(dy,0)
     assert.ok(Math.abs(dx-2*Math.PI*radius*fraction)<.1,JSON.stringify({key,dx,radius}))
+   }else if(mode==='radius'){
+    const r=await diagram.locator('circle[data-pizza]').evaluate(c=>c.r.baseVal.value)
+    assert.equal(r/15,Number(key))
+    assert.equal((r/15)**2+'π cm²',label)
    }else{
     // Measure the actual legs from the sloping arm, independent of its labels.
     const [dx,dy]=await legLengths('arm')
@@ -1020,15 +1086,15 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(['run','vertical','distance','lens','sun','camera','reel','down','offset','pin','side','turn'].includes(mode)){
+  if(['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
    assert.equal(state.last,part)
    assert.equal(state.at,1)
   }
-  // Cross the single-contact boundary again on the way back.
-  const revisit=['offset','pin','side'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  // Revisit the middle position on the way back.
+  const revisit=['offset','pin','side','layout','radius'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1068,6 +1134,15 @@ async function geometryExamples(p){
     // The practice angle is measured from the vertical wall.
     const fromWall=Math.atan2(Math.abs(dx),-dy)*180/Math.PI
     assert.equal(Math.abs(fromWall-60)<.1,key==='across')
+   }else if(mode==='layout'){
+    const [dx,dy]=await legLengths('gap')
+    assert.deepEqual([Math.abs(dx),dy],[21*Number(key),0])
+    const gap=[30,60].reduce((sum,angle)=>sum+6*Math.sqrt(3)/Math.tan(angle*Math.PI/180),0)
+    assert.equal(Math.abs(Math.abs(dx)/21-gap)<.01,key==='24')
+   }else if(mode==='radius'){
+    const r=await diagram.locator('circle[data-trim]').evaluate(c=>c.r.baseVal.value)
+    assert.equal(2*r/8,Number(key))
+    assert.equal((r/8)**2===81,key==='18')
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1233,6 +1308,7 @@ try{
    await run(rimMotion,'no-preference')
    await run(pinMotion,'no-preference')
    await run(wheelMotion,'no-preference')
+   await run(sliceMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

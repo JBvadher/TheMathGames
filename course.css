@@ -554,3 +554,27 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  }
 }
 @keyframes moveThread{from{--thread-x:var(--old)}to{--thread-x:var(--end)}}
+
+#harbourLab button[data-layout]{padding-inline:2px;line-height:1.2}
+@property --pizza-count{syntax:"<number>";initial-value:1;inherits:true}
+.sliceRow{transform:translate(var(--shift),var(--level))}
+.sliceHinge{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .pizzaScale{animation:resizePizza 1.25s ease-in-out both}
+ html:not(.still) .diagram .growPizza{transform-origin:155px 162px;transform:scale(calc(var(--pizza-count) / var(--to-size)))}
+ html:not(.still) .diagram .pizzaRim{transform-origin:330px 103px;transform:scaleX(calc(var(--pizza-count) / var(--to-size)))}
+ html:not(.still) .diagram .pizzaTop{transform-origin:330px 237px;transform:scaleX(calc(var(--pizza-count) * var(--pizza-count) / var(--to-size) / var(--to-size)))}
+ html:not(.still) .diagram .sliceHinge{animation:openSlices 1.65s ease-in-out 1.12s both}
+ html:not(.still) .diagram .sliceRow{animation:joinSlices 4.2s ease-in-out .45s both}
+ html:not(.still) .diagram .unrollTape{animation:unrollTape .82s ease-out var(--delay) both}
+ html:not(.still) .diagram .sharedRun{animation:angleFade .65s ease-out 1.28s both}
+}
+@keyframes resizePizza{from{--pizza-count:var(--from-size)}to{--pizza-count:var(--to-size)}}
+@keyframes openSlices{from{transform:rotate(var(--angle))}to{transform:rotate(0deg)}}
+@keyframes joinSlices{
+ 0%{transform:translate(0,-122px)}
+ 15%,57%{transform:translate(0,-158px)}
+ 70%{transform:translate(var(--shift),-158px)}
+ 100%{transform:translate(var(--shift),var(--level))}
+}
+@keyframes unrollTape{from{transform:scaleX(0)}to{transform:scaleX(1)}}

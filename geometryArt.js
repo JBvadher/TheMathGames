@@ -180,6 +180,7 @@ function applications(p,s){
  if(p===5)return climbScene(s).graphic
  if(p===6)return kiteScene(s).graphic
  if(p===7)return lookScene(s).graphic
+ if(p===8)return harbourScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -191,20 +192,6 @@ function applications(p,s){
  const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
- if(p===8){
-  const B=[112,H],T=[112,68],near=[316,H],far=[112+204*root,H]
-  function target(U){
-   const icon=path(`M${U[0]-30} 257h60l-12 15h-36Z`,rose,2,rose+'66')+line([U[0],254],[U[0],237],white,3)
-   return icon+line(T,U,gold,3,draw)+dot(U,white,4)
-  }
-  let out=sky+line(B,T,violet,9)+right(B,1)+line(T,[565,68],mint,3,dash)+dot(T,white,7)+
-   label(lerp(B,T),-43,5,'10 m',violet,23)+target(near)+arc(near,54,180,225,gold)+label(near,-84,-18,'45°',gold,21)
-  out+=target(far)+arc(far,58,180,210,rose)+label(far,-86,-12,'30°',rose,21)
-  out+=line([20,282],[620,282],'#388eaf',3)
-  if(s)out+=txt(214,309,'10 m',mint)
-  if(s===2)out+=line(near,far,rose,5,draw)+txt(390,309,'gap',rose)+txt(324,347,'10√3 − 10 m',gold)
-  return out
- }
  if(p===9){
   const T=[364,56],B=[364,H],A=[364-216,H],C=[364+216/root,H]
   return sky+line(B,T,violet,6)+label(lerp(B,T),-42,5,'18 m',violet,23)+right(B)+line(A,T,gold,3,draw)+line(C,T,gold,3,draw)+
@@ -1510,4 +1497,98 @@ export function pinScene(step,key,previous){
  if(step===1)return throughPin(Number(key??2),Number(previous??4))
  if(step===2)return {graphic:turningLines()}
  return patchMove(key)
+}
+
+// 9.8. Compare two distances measured from the same point on the waterline.
+function harbourLight(x,y,height){
+ const water=y+height
+ return `<g transform="translate(${x} ${y})">
+  ${path(`M-12 12H12L24 ${height}H-24Z`,white,2,'#e6edff')+
+   path(`M-16 ${.34*height}H16L19 ${.54*height}H-19Z`,rose,2,'#e36468')+
+   path(`M-22 ${.8*height}H22L24 ${height}H-24Z`,rose,2,'#e36468')+
+   path('M-16 -11H16V13H-16Z',mint,3,'#23576c')+path('M-23 -12L0 -28L23 -12Z',white,2,'#d66468')+
+   line([-23,15],[23,15],white,4)+dot([0,0],gold,8)}
+ </g>`+line([0,water],[640,water],mint,3)+dot([x,water],white,6)
+}
+function markerBoat(x,y,sign,c){
+ return `<g transform="translate(${x} ${y}) scale(${sign} 1)">
+  ${path('M0 -18H50L38 0H0Z',c,3,c+'77')+path('M15 -22V-53L42 -22Z',white,2,white)+
+   line([0,-18],[0,0],c,4)+dot([0,0],c,7)}
+ </g>`
+}
+function harbourQuestion(){
+ const top=[104,60],a=[294,250],b=[104+190*root3,250]
+ const sea=path('M0 250H640V360H0Z','none',0,'#133754')+
+  seq(21,i=>line([15+30*i,269+17*(i%4)],[27+30*i,269+17*(i%4)],'#265778',3))
+ return sea+harbourLight(104,60,190)+line(top,[594,60],mint,3,dash)+txt(476,41,'Horizontal',mint,28)+
+  txt(48,177,'10 m',white,28)+markerBoat(a[0],250,1,gold)+markerBoat(b[0],250,1,rose)+
+  line(top,b,rose,4,draw)+line(top,a,gold,4,draw)+
+  arc(top,64,0,45,gold)+arc(top,151,0,30,rose)+
+  txt(203,93,'45°',gold,26)+txt(304,112,'30°',rose,28)+
+  group(line([a[0],283],[b[0],283],mint,5)+dot([a[0],283],mint)+dot([b[0],283],mint)+
+   txt(361,333,'How far apart?',white,31),'angleFade',1.35)
+}
+function boatGap(key){
+ const base=320,water=190,nearSign=key==='right'?1:-1,farSign=key==='left'?-1:1
+ const near=base+nearSign*150,far=base+farSign*150*root3
+ const apart=key==='apart',gap=(Math.abs(near-far)/15).toFixed(2)+' m'
+ function sight(name,x,sign,angle,c){
+  return `<line data-${name}="" x1="320" y1="40" x2="${x}" y2="${water}" stroke="${c}" stroke-width="4"/>`+
+   ring([x,water],8,night,c,2)+arc([x,water],50,sign===1?180:360-angle,sign===1?180+angle:360,c)+
+   txt(x-sign*79,water-13,angle+'°',c,25)
+ }
+ function tape(x,y,c,value,delay){
+  const inner=`<g class="unrollTape" style="transform-origin:320px ${y}px;--delay:${delay}s">
+    ${line([base,y],[x,y],c,7)+dot([x,y],c,8)}
+   </g>`
+  return inner+group(txt(y===276?base+farSign*82:(base+x)/2,y-11,value,c,26),'angleFade',delay+.52)
+ }
+ const graphic=harbourLight(base,40,150)+txt(base-nearSign*65,132,'10 m',white,27)+
+  sight('far',far,farSign,30,rose)+sight('near',near,nearSign,45,gold)+
+  line([base,water],[base,282],muted,3,dash)+line([near,water],[near,298],muted,3,dash)+
+  line([far,water],[far,298],muted,3,dash)+
+  tape(near,230,gold,'10 m',.12)+tape(far,276,rose,'10√3 m',.48)+
+  group(line([near,302],[far,302],mint,6)+dot([near,302],mint,7)+dot([far,302],mint,7)+
+   txt(320,345,'Gap ≈ '+gap,mint,33),'angleFade',1.45)
+ const detail=apart?'The boats are on opposite sides. The tapes meet at the base without overlapping. Walk 10 m to the lighthouse and another 10√3 m to the farther marker. Add the distances.':
+  'Both boats are now on the left. The tapes still share the first 10 m. A mirror image changes which way you walk, but the gap stays the same.'
+ return {graphic,detail,feedback:(apart?'Add':'Subtract')+' · Gap ≈ '+gap}
+}
+function sharedTape(){
+ const start=79,near=start+260,far=start+260*root3
+ const tape=(end,y,c)=>line([start,y],[end,y],c,13,draw)+dot([start,y],c,8)+dot([end,y],c,8)
+ const shared=`<g class="sharedRun">
+  <rect x="${start}" y="68" width="260" height="162" rx="8" fill="#607ca466" stroke="${muted}" stroke-dasharray="6 6" stroke-width="2"/>
+  ${txt((start+near)/2,153,'Shared 10 m',white,30)}
+ </g>`
+ return txt(start,40,'Base',white,26)+txt(near,40,'45°',gold,30)+txt(far,40,'30°',rose,30)+
+  line([start,58],[start,242],muted,3,dash)+line([near,58],[near,272],muted,3,dash)+
+  line([far,58],[far,272],muted,3,dash)+tape(near,87,gold)+tape(far,210,rose)+
+  txt(435,185,'10√3 m',rose,29)+shared+
+  group(line([near,268],[far,268],mint,9)+dot([near,268],mint,8)+dot([far,268],mint,8)+
+   txt(320,330,'Gap = 10√3 − 10 ≈ 7.32 m',mint,32),'angleFade',2.18)
+}
+function mastMarks(key){
+ const left=64,foot=left+18*21,rightX=foot+6*21,ground=264
+ const top=[foot,ground-21*6*root3],a=[left,ground],b=[rightX,ground]
+ const c=key==='24'?mint:rose
+ const hints={12:'Subtracting would fit two marks on the same side. Here the line stops before the mast.',
+  24:'Yes! Go 18 m to the mast, then 6 m farther. Both stretches count.',
+  18:'You reached the mast. The right mark is still 6 m farther along.'}
+ const end=left+Number(key)*21
+ const trial=key?`<line data-gap="" x1="${left}" y1="302" x2="${end}" y2="302" stroke="${c}" stroke-width="7"/>`+
+  dot([left,302],c,7)+dot([end,302],c,7)+txt((left+end)/2,344,key+' m',c,32):
+  txt(320,330,'How far apart?',white,30)
+ const graphic=line([20,ground],[620,ground],muted,4)+line(top,[foot,ground],violet,6)+right([foot,ground])+
+  line([25,top[1]],[615,top[1]],mint,3,dash)+line(top,a,gold,5,draw)+line(top,b,rose,5,draw)+
+  arc(top,86,150,180,gold)+txt(317,84,'30°',gold,28)+arc(top,65,0,60,rose)+txt(547,91,'60°',rose,28)+
+  txt(364,212,'6√3 m',violet,30)+dot(top,white,9)+dot(a,gold,8)+dot(b,rose,8)+
+  [left,foot,rightX].map(x=>line([x,269],[x,304],muted,3,dash)).join('')+trial
+ return {graphic,ok:key==='24',feedback:key?key+' m · '+hints[key]:''}
+}
+export function harbourScene(step,key){
+ if(step===0)return {graphic:harbourQuestion()}
+ if(step===1)return boatGap(key??'right')
+ if(step===2)return {graphic:sharedTape()}
+ return mastMarks(key)
 }

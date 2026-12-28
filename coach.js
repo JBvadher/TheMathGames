@@ -27,7 +27,7 @@ export const coach={
 11:[
 "One radius gets you from the centre to the edge. A diameter takes the full trip across the centre, so you need two radii.",
 "Imagine a dab of paint where the tyre touches the ground. Roll straight without slipping. See the next print? One full turn! That gap is the circumference, the length around the tyre. Area would need square centimetres. The diameter is seventy centimetres, so the gap is seventy times pi, about two hundred and twenty centimetres.",
-"Slice a circle into narrow wedges. Alternate them to make almost a rectangle. Its height is the radius and its width is half the circumference.",
+"No snacking yet! Line up thin pizza slices with the tips pointing up, down, up, down. Almost a rectangle! Its height is about the radius. Its width is about half the crust length. Double the radius from three to six centimetres. The crust doubles. So do the width and height. That's four times the pizza!",
 "The central angle tells you what fraction of the whole pizza you have. Take that same fraction of the whole area.",
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
 "An ant walking around the entire slice has to walk back along both straight edges too. Add two radii to the arc length.",
@@ -128,7 +128,7 @@ export const coach={
 "Imagine a stripe across the climbing wall, level with the camera lens. Tangent is rise divided by distance across. At sixty degrees, that ratio is the square root of three. Lens on the ground? Divide twelve by the square root of three. Raise the lens? Count only the wall above the stripe.",
 "Your kite gets a head start. Your hand is already a metre and a half above the ground! The tight string slopes up at thirty degrees from the horizontal. Sine of thirty degrees is one half. Half of twenty metres gives ten metres above your hand. Add the head start. Eleven and a half metres above the ground.",
 "What if the chalk mark could look back? Tilt the camera down thirty degrees from the horizontal. Measuring from the wall would give you sixty! The horizontal through the camera and the ground are parallel. The line of sight cuts across both. So the chalk mark looks up thirty degrees too!",
-"Find each boat's distance from the same reference point. If they're lined up on the same side, subtract the nearer distance from the farther one.",
+"Imagine two giant tape measures at the base of the lighthouse. Stretch one along the water to each boat. Both boats on one side? The tapes overlap. Subtract the shorter length from the longer one. Lighthouse in the middle? The tapes meet end to end. Add their lengths to get the gap.",
 "Now the mast stands between the two cameras. The trip from one camera to the other covers both distances. Add them together.",
 "Draw the two lines of sight to the same top. The height stays fixed. The ground distance gets shorter by exactly the distance you walked."
 ],

@@ -23,13 +23,6 @@ const size=(x,y,x2,y2,label,c=gold)=>{
  return line(x,y,x2,y2,c,2)+[ [x,y],[x2,y2] ].map(([u,w])=>line(u-(v?6:0),w-(v?0:6),u+(v?6:0),w+(v?0:6),c,2)).join('')+
  text(v?x+10:(x+x2)/2,v?(y+y2)/2+8:y+28,label,c,23,v?'start':'middle')
 }
-function wedges(){
- const r=76,a=Math.PI/16,w=2*r*Math.sin(a),h=r*Math.cos(a),y=206
- return many(16,i=>{
-  const x=42+i*w/2,k=i%2?1:-1,b=k===1?y-h:y
-  return layer(path(`M${x} ${b}L${x+w/2} ${b+k*h}A${r} ${r} 0 0 ${k===1?1:0} ${x-w/2} ${b+k*h}Z`,ink,2,k===1?violet:mint),i,'pop')
- })+size(42-w/2,230,42+7.5*w,230,'≈ πr')+size(298,y-h,298,y,'r')
-}
 function circles(p,s){
  const x=172,y=178,r=125
  const ring=oval(x,y,r,r,'#16374b',muted,3)
@@ -37,15 +30,7 @@ function circles(p,s){
   oval(x,y,81,81,'#163048','#375779')+oval(x,y,45,45,'#10233d','#34516b')+trace('M172 178H297',gold)+text(231,163,'7 cm',gold)+
   (s?trace('M172 178H47',mint,5,2)+text(111,163,'7 cm',mint):'')+dot(x,y)+notes(s===0?['Centre → rim','7 cm']:s===1?['Two radii','7 cm + 7 cm']:['Diameter','2 × 7 cm','14 cm'])
  if(p===2)return rollScene(s).graphic
- if(p===3){
-  if(s===1)return wedges()+notes(['Thin wedges','Height ≈ r','Width ≈ πr'])
-  const disk=(cx,R,n)=>oval(cx,164,R,R,'#a55135',gold,9)+oval(cx,164,R-6,R-6,'#f0b751')+many(10,i=>{
-   const a=i*2*Math.PI/10
-   return dot(cx+R*.7*Math.cos(a),164+R*.7*Math.sin(a),'#b94839',R*.09)
-  })+line(cx,164,cx+R,164,ink,3)+dot(cx,164,ink,4)+text(cx,322,n,mint)
-  return disk(143,60,s?'9π cm²':'r = 3 cm')+layer(disk(441,120,s?'36π cm²':'r = 6 cm'),2,'pop')+
-   (s?text(248,172,'×4',gold,26):'')
- }
+ if(p===3)return pizzaScene(s).graphic
  if(p===10){
   return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
    [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
@@ -271,4 +256,81 @@ function probability(p,s){
   })+(s?text(305,51,'K',gold):'')+(s===2?trace('M290 60h29v54h-29Z',ice,3)+text(172,331,'One shared card',gold,22):'')
  }
  return art+notes(rows,484,276)
+}
+
+// 11.3. A common drawing scale for both the original and resized pizzas.
+function miniPizza(x,y,r){
+ const topping=many(8,i=>`<g transform="rotate(${i*45+19})">
+  ${dot(60,0,'#cb5137',12)+line(24,-12,30,-4,'#347146',6)+dot(42,-24,'#ffe897',6)}
+ </g>`)
+ return `<circle data-pizza="" cx="${x}" cy="${y}" r="${r}" fill="#ae542b" stroke="${gold}" stroke-width="3"/>
+  <g transform="translate(${x} ${y}) scale(${r/100})">
+   ${dot(0,0,'#da7836',93)+dot(0,0,'#fabf56',84)+topping}
+  </g>`+line(x,y,x+r,y,ink,5)+dot(x,y,ink,6)
+}
+function pizzaOrder(){
+ return miniPizza(140,163,59)+layer(miniPizza(443,163,118),4,'pop')+
+  text(140,266,'3 cm',gold,32)+layer(text(443,325,'6 cm',gold,32),5,'angleFade')+
+  trace('M225 163H296m-17 -14l17 14 -17 14',mint,5,2)+text(259,133,'×2',mint,33)
+}
+function pizzaSize(r,previous){
+ const factor=r/3,area=factor**2
+ const scale=`style="--from-size:${previous/3};--to-size:${factor};--pizza-count:${factor}"`
+ const comparison=(y,c,count,kind)=>box(330,y-8,261,16,'#2c405d','none',0)+
+  `<g class="${kind}">${box(330,y-8,29*count,16,c,'none',0)}</g>`+
+  many(8,i=>line(359+29*i,y-10,359+29*i,y+10,ink,3))
+ const graphic=`<g class="pizzaScale" ${scale}>
+   <g class="growPizza">${miniPizza(155,162,r*15)}</g>
+   ${comparison(103,gold,factor,'pizzaRim')+comparison(237,mint,area,'pizzaTop')}
+  </g>`+text(460,47,'Rim length',gold,29)+text(460,182,'Top area',mint,29)+
+  layer(text(155,340,'r = '+r+' cm',ice,30)+text(460,81,2*r+'π cm',ice,28)+
+    text(460,216,r*r+'π cm²',ice,28)+text(464,309,'Rim ×'+factor+' · Top ×'+area,ice,27),18,'angleFade')
+ const detail=r===6?'Twice the radius, twice the crust. But the cheese has to cover twice the width and twice the height. That’s four times the area. The menu owes us an update.':
+  'Triple the radius and the edge gets three times as long. The top grows in two directions. Three times the width and three times the height give nine times the area.'
+ return {graphic,detail,feedback:'Rim '+2*r+'π cm · Top '+r*r+'π cm²'}
+}
+function sliceStrip(){
+ // Four chains of sectors hinge at the ends of their chords. No slice scales or morphs.
+ const r=122,half=Math.PI/16,w=r*Math.sin(half),h=r*Math.cos(half)
+ function chain(i,c){
+  const edge=`M0 0A${r} ${r} 0 0 1 ${2*w} 0`
+  const piece=path(edge+`L${w} ${h}Z`,ink,2,c,'data-slice=""')+
+   path(edge,gold,6)+dot(w,26,'#b24630',7)+dot(w,58,'#fff1aa',4)
+  const next=i===3?'':`<g transform="translate(${2*w} 0)">${chain(i+1,c)}</g>`
+  return `<g class="sliceHinge" style="--angle:${i?22.5:11.25}deg">${piece+next}</g>`
+ }
+ const rows=[1,-1].map(sign=>`<g transform="translate(320 174) scale(1 ${sign})">
+  <g class="sliceRow" style="--shift:${-sign*w/2}px;--level:${-h/2}px">
+   ${[1,-1].map(side=>`<g transform="scale(${side} 1)">${chain(0,sign===1?'#ffd078':'#ec9055')}</g>`).join('')}
+  </g>
+ </g>`).join('')
+ const x=320-w/2
+ const guides=line(x-8*w,87,x+8*w,87,muted,3)+
+  line(x-8*w,79,x-8*w,95,muted,3)+line(x+8*w,79,x+8*w,95,muted,3)+
+  text(x,64,'Half the crust ≈ width',gold,29)+
+  line(543,174-h/2,543,174+h/2,muted,3)+line(534,174-h/2,552,174-h/2,muted,3)+
+  line(534,174+h/2,552,174+h/2,muted,3)+text(585,183,'≈ r',mint,29)+
+  text(320,313,'Area = πr × r = πr²',mint,33)
+ return rows+layer(guides,67,'angleFade')
+}
+function ribbonTrial(key){
+ const n=Number(key),ok=n===18,c=ok?mint:rose,x=161,y=173
+ const mat=dot(x,y,'#294a61',72)+many(12,i=>`<g transform="rotate(${i*30} ${x} ${y})">
+   ${path('M161 161q-19 -21 0 -48q19 27 0 48Z','#52afac',2,'#22726f')}
+  </g>`)+dot(x,y,gold,10)+oval(x,y,72,72,'none',gold,6)
+ const hints={9:'This loop is only half as wide as the mat. The radius is 9 cm. Use two radii to get the diameter.',
+  18:'A perfect fit. The radius is 9 cm, so the diameter is 18 cm. Multiply that by π.',
+  27:'This loop is too wide. Find the radius by taking the square root of 81. Then double it for the diameter.'}
+ const trial=key?`<circle data-trim="" cx="${x}" cy="${y}" r="${4*n}" stroke="${c}" fill="none" stroke-width="6"/>`+
+   text(462,249,n+'π cm',c,35)+text(161,328,ok?'Fits':n<18?'Too small':'Too big',c,29):
+   text(462,249,'?',mint,36)
+ const graphic=mat+text(462,72,'Mat area',gold,29)+text(462,121,'81π cm²',ice,35)+
+  text(462,203,'Ribbon loop',ice,29)+layer(trial,3,'angleFade')
+ return {graphic,ok,feedback:key?key+'π cm · '+hints[n]:''}
+}
+export function pizzaScene(step,key,previous){
+ if(step===0)return {graphic:pizzaOrder()}
+ if(step===1)return pizzaSize(Number(key??3),Number(previous??3))
+ if(step===2)return {graphic:sliceStrip()}
+ return ribbonTrial(key)
 }
