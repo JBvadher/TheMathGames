@@ -910,6 +910,60 @@ async function sliceMotion(p){
  }
 }
 
+async function picnicMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('1/4/1')
+ const passes=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,350,1120,2650,3150]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const bags=[...svg.querySelectorAll('[data-bag]')]
+   const visible=node=>Number(getComputedStyle(node).opacity)>.99
+   const count=(g,s)=>[...g.querySelectorAll(s+' .shareSnack')].filter(visible).length
+   frames.push([bags.map(g=>[count(g,'[data-juice]'),count(g,'[data-wrap]')]),
+    [...svg.querySelectorAll('.shareSnack')].filter(n=>!n.closest('[data-bag]')&&visible(n)).length])
+  }
+  return frames
+ })
+ // Complete a pass for every bag before showing the two spare wraps.
+ const expected=[[0,0],[1,0],[3,0],[3,4],[3,4]]
+ passes.forEach(([bags,extra],i)=>{
+  assert.deepEqual(bags,Array(4).fill(expected[i]))
+  assert.equal(extra,i===4?2:0)
+ })
+ await scene('1/5/1')
+ for(const delay of [0,2,1]){
+  await p.locator('#pulseLab [data-delay="'+delay+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   const sweep=svg.querySelector('.clockSweep')
+   const lights=[...svg.querySelectorAll('circle[data-blue],circle[data-gold]')]
+   for(const t of [200,1100,2000,2900,3800,4600]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const matrix=svg.getCTM().inverse().multiply(sweep.getCTM())
+    const cursor=sweep.getPointAtLength(0).matrixTransform(matrix).x
+    const opacity=el=>Number(getComputedStyle(el.parentNode).opacity)
+    frames.push({cursor,dots:lights.map(el=>[el.cx.baseVal.value,opacity(el)]),
+     matches:[...svg.querySelectorAll('[data-meet]')].filter(el=>opacity(el)===1).map(el=>Number(el.dataset.meet))})
+   }
+   return frames
+  })
+  frames.forEach(({cursor,dots,matches},i)=>{
+   if(i<5)assert.ok(Math.abs(cursor-89-518*i/4)<.2)
+   dots.forEach(([x,alpha],j)=>{
+    if(x>cursor+.2)assert.equal(alpha,0)
+    if(i)assert.ok(alpha>=frames[i-1].dots[j][1])
+    if(i===5)assert.equal(alpha,1)
+   })
+   if(i===5)assert.deepEqual(matches,delay===0?[12,24]:delay===2?[8,20]:[])
+  })
+ }
+}
+
 async function roundsAndTossMotion(p){
  const {scene,diagram}=countTools(p)
  // Sample in SVG coordinates so the checks survive scaling on a small phone.
@@ -1465,6 +1519,37 @@ async function geometryExamples(p){
   assert.deepEqual(payouts,expected)
   return [payouts.reduce((sum,n)=>sum+n,0),payouts.length]
  }
+ const checkBags=async (count,juices,wraps)=>{
+  const {bags,loose}=await diagram.evaluate(svg=>{
+   const items=['g[data-juice]','g[data-wrap]']
+   return {
+    bags:[...svg.querySelectorAll('g[data-bag]')].map(bag=>items.map(s=>bag.querySelectorAll(s).length)),
+    loose:items.map(s=>[...svg.querySelectorAll(s)].filter(item=>!item.closest('g[data-bag]')).length)
+   }
+  })
+  assert.equal(bags.length,count)
+  for(const bag of bags)assert.deepEqual(bag,[Math.floor(juices/count),Math.floor(wraps/count)])
+  assert.deepEqual(loose,[juices%count,wraps%count])
+  // A smaller common factor also leaves nothing over. Ask for the largest.
+  let largest=0
+  for(let n=1;n<=Math.min(juices,wraps);n++)if(juices%n===0&&wraps%n===0)largest=n
+  return largest
+ }
+ const checkPulses=async (blue,gold,delay,end)=>{
+  const row=async field=>{
+   const cells=await separateCells('circle[data-'+field+']',field)
+   return cells.map(([time,,x,y,w,h])=>[Number(time),x+w/2,y+h/2]).sort((a,b)=>a[0]-b[0])
+  }
+  const a=await row('blue'),b=await row('gold')
+  const times=Array.from({length:end+1},(_,i)=>i)
+  assert.deepEqual(a.map(([t])=>t),times.filter(t=>t%blue===0))
+  assert.deepEqual(b.map(([t])=>t),times.filter(t=>t>=delay&&(t-delay)%gold===0))
+  // Both rows must use the same clock, including the offset of the first gold pulse.
+  const origin=a[0][1],scale=(a.at(-1)[1]-origin)/end
+  assert.ok(scale>0&&Math.abs(a[0][2]-b[0][2])>1)
+  for(const [t,x] of [...a,...b])assert.ok(Math.abs(x-origin-scale*t)<.5,'Misaligned pulse at '+t+' s')
+  return times.find(t=>t>0&&t%blue===0&&t>=delay&&(t-delay)%gold===0)
+ }
  const checkOutcomes=async (selector,field,pattern,size,winning)=>{
   const cells=await separateCells(selector,field)
   assert.equal(cells.length,size)
@@ -1478,6 +1563,10 @@ async function geometryExamples(p){
   return wins+'/'+size
  }
  for(const [part,id,mode,examples,attr,options] of [
+  ['1/4','bagLab','bags',[['4','4 bags'],['3','3 bags'],['6','6 bags']],
+   'guess',[['4','4 bags'],['8','8 bags'],['12','12 bags']]],
+  ['1/5','pulseLab','delay',[['0','12 s'],['2','8 s'],['1','Never']],
+   'guess',[['8','8 s'],['18','18 s'],['24','24 s']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -1553,7 +1642,14 @@ async function geometryExamples(p){
    assert.equal(await selected.getAttribute('data-'+mode),key)
    assert.ok(!await lab.evaluate(el=>el.classList.contains('retry')))
    for(const text of [await feedback.innerText(),await diagram.textContent()])assert.ok(text.includes(label),text)
-   if(id==='beamLab'){
+   if(mode==='bags'){
+    assert.equal(await checkBags(Number(key),12,18),6)
+    assert.equal(label,key+' bags')
+   }else if(mode==='delay'){
+    const next=await checkPulses(4,6,Number(key),24)
+    if(next===undefined)assert.equal(Number(key)%2,1) // A gold pulse at an odd time cannot meet a blue one.
+    assert.equal(label,next===undefined?'Never':next+' s')
+   }else if(id==='beamLab'){
     await checkArc(Number(key),126)
     // A length such as 2π m must not match the end of the area 12π m².
     const arc=new RegExp('(?:^|[^0-9])'+(Number(key)/30)+'π m(?!²)')
@@ -1777,7 +1873,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1785,7 +1881,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1801,7 +1897,15 @@ async function geometryExamples(p){
     if(correctMessage!==undefined)assert.equal(msg,correctMessage)
     correctMessage=msg
    }
-   if(attr==='length'){
+   if(mode==='bags'){
+    const largest=await checkBags(Number(key),24,40)
+    assert.equal(Number(key)===largest,key===correct[0])
+    assert.equal(label,key+' bags')
+   }else if(mode==='delay'){
+    const next=await checkPulses(6,8,2,48)
+    assert.equal(Number(key)===next,key===correct[0])
+    assert.equal(label,key+' s')
+   }else if(attr==='length'){
     const edge=diagram.locator('[data-choice]')
     assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
    }else if(mode==='lens'){
@@ -2071,6 +2175,7 @@ try{
    await run(pilesAndPairsMotion,'no-preference')
    await run(peakAndTicketMotion,'no-preference')
    await run(roundsAndTossMotion,'no-preference')
+   await run(picnicMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

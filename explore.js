@@ -1,3 +1,4 @@
+import {bagScene,pulseScene} from './picnic.js'
 import {roundsScene,tossScene,peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
@@ -327,6 +328,10 @@ function bindShadow(step){
 }
 
 const views={
+ '1/4/1':['bag','bags','How many identical bags?',[['4','4'],['3','3'],['6','6']],bagScene],
+ '1/4/3':['bag','guess','Greatest number of bags',[['4','4'],['8','8'],['12','12']],bagScene],
+ '1/5/1':['pulse','delay','First gold flash',[['0','0 s'],['2','2 s'],['1','1 s']],pulseScene],
+ '1/5/3':['pulse','guess','First match',[['8','8 s'],['18','18 s'],['24','24 s']],pulseScene],
  '11/4/1':['beam','angle','Turn the light',[['60','60°'],['90','90°'],['120','120°']],beamScene],
  '11/4/3':['beam','guess','Sprinkler turn',[['45','45°'],['90','90°'],['180','180°']],beamScene],
  '11/6/1':['fence','rails','How much fence?',[['0','Arc only'],['1','+ 1 side'],['2','+ 2 sides']],fenceScene],

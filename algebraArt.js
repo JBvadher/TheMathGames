@@ -1,3 +1,4 @@
+import {bagScene,pulseScene} from './picnic.js'
 import {budgetScene} from './budget.js'
 import {pairScene} from './pairs.js'
 import {savingScene} from './savings.js'
@@ -53,28 +54,8 @@ function numbers(p,s){
   return title('Same number, two routes')+tree(169,6,10,[2,3],[2,5],s>=1)+tree(471,4,15,[2,2],[3,5],s>1)+
    note(['Keep splitting until every leaf is prime','6 × 10 = 2 × 3 × 2 × 5','60 = 2² × 3 × 5'][s],s===2?M:G)
  }
- if(p===4){
-  if(s===2)return title('Six identical bags')+rep(6,i=>{
-   const x=28+99*i
-   return group(path(`M${x+16} 128v-18a24 24 0 0 1 48 0v18`,D,6)+rect(x,125,81,112,B,9,F)+
-    rect(x+13,143,24,29,G,4)+rect(x+44,143,24,29,G,4)+rep(3,j=>rect(x+10+j*22,182,17,37,M,8)),i*.09)
-  })+note('Each bag · 2 juices + 3 wraps')
-  if(!s)return title('Use every item')+text(134,106,'12 juices',G)+text(134,222,'18 wraps',M)+
-   rep(12,i=>group(rect(245+i%6*53,63+42*Math.floor(i/6),34,34,G,5),.04*i))+
-   rep(18,i=>group(rect(240+i%9*36,175+43*Math.floor(i/9),22,37,M,11),.04*i))+
-   note('How many identical bags?',G)
-  return title('Find the factors in common')+text(90,117,'12',G,33)+text(90,224,'18',V,33)+
-   list(160,108,[1,2,3,4,6,12],[M,M,M,G,M,G],54)+list(160,215,[1,2,3,6,9,18],[M,M,M,M,V,V],54)+note('Shared factors · 1, 2, 3, 6')
- }
- if(p===5){
-  return title('Seconds after the first flash')+([4,6].map((n,i)=>{
-   const y=111+105*i
-   return text(60,y+8,n+' s',i?V:G)+line(110,y,580,y,F)+rep(s?1+12/n:2,j=>{
-    const x=110+39*j*n,col=j*n===12&&s===2?M:i?V:G
-    return group(dot(x,y,25,col+'22')+dot(x,y,13,col)+text(x,y+47,n*j,col,23),.09*j,'pop')
-   })
-  }).join(''))+(s===2?group(rect(544,73,68,203,'none',19,M),.4):'')+note(['When do both flash again?','Where do the times line up?','First shared positive time · 12 s'][s])
- }
+ if(p===4)return bagScene(s).graphic
+ if(p===5)return pulseScene(s).graphic
  if(p===6){
   const table=s===2?[[2,2],[2,2,2,3]]:[[2,2,2],[2,2,3]]
   return title(['Break both numbers into primes','Use the fewest shared copies','Keep every prime copy'][s])+

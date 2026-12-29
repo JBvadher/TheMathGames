@@ -711,3 +711,18 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  45%{transform:translateY(-15px) scaleY(.25);opacity:1}
  to{transform:translateY(0) scaleY(1);opacity:1}
 }
+
+/* Shared factors and repeated times. The dots appear once and stay on. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .shareSnack{animation:shareSnack .34s ease-out var(--delay) both}
+ html:not(.still) .diagram .clockSweep{animation:clockSweep 3.6s linear .2s both}
+}
+@keyframes shareSnack{
+ from{transform:translateY(-9px) scale(.72);opacity:0}
+ to{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes clockSweep{
+ 0%{transform:translateX(0);opacity:.7}
+ 96%{opacity:.7}
+ 100%{transform:translateX(518px);opacity:0}
+}

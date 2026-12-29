@@ -4,7 +4,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 
 | Chapter | Starting picture or idea | Later reasoning | Next check |
 | --- | --- | --- | --- |
-| 1 Real Numbers | Rows of photos | Prime factors and irrationality | Adapt the proof to √3 |
+| 1 Real Numbers | Rows of photos | Prime factors and irrationality | Find a largest square tile and distinguish side length from tile count. Then contrast shared and combined prime factors |
 | 2 Polynomials | An input and its output | Recover zeroes and determine scale | Compare a repeated zero with two crossings |
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Test transfer with a fixed fee |
 | 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Restrict the domain to half the fountain arch |
