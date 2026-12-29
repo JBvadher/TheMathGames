@@ -663,3 +663,12 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 }
 @keyframes fillMedian{from{transform:scaleX(var(--from))}to{transform:scaleX(var(--to))}}
 @keyframes pointMedian{from{transform:translateX(calc(var(--from) * 1px))}to{transform:translateX(calc(var(--to) * 1px))}}
+
+/* A receipt lands on the pile below it before the next one settles. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .stackReceipt{animation:fileReceipt .26s ease-out var(--delay) both}
+}
+@keyframes fileReceipt{
+ from{opacity:0;transform:translateY(-24px)}
+ to{opacity:1;transform:translateY(0)}
+}

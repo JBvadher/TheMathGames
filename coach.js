@@ -152,7 +152,7 @@ export const coach={
 "When the groups are equally wide, count jumps instead of individual units. Multiply by the width at the end to get back to the original scale.",
 "Sort the eighteen fans by waiting time. No queue jumping! Two waited under ten minutes. Eight more waited from ten to just under twenty. That's ten fans so far. The middle pair, numbers nine and ten, both land in that second group.",
 "Our halfway target is nine fans. We've counted two, so we need seven of the next eight. Imagine eight equal steps from ten minutes to twenty. Take seven steps. You land at eighteen point seven five minutes. That's an estimate. We don't know each fan's exact wait.",
-"For equal class widths, look for the tallest bar first. Keep both neighbours in sight. They'll help locate the peak inside the group.",
+"Imagine sorting sixteen café receipts by waiting time. Six orders took under five minutes. That's the biggest pile, so it's the modal class. Now find the middle pair. Receipts eight and nine are in the next pile, from five to just under ten minutes.",
 "Compare how far the peak rises above each neighbour. The bigger the rise from the left, the farther into the group your estimate moves.",
 "A missing frequency changes both the total count and the weighted sum. Put the unknown into both places, then use the mean to solve."
 ],
@@ -162,7 +162,7 @@ export const coach={
 "An impossible event has no winning outcomes. A certain event includes every possible outcome. Probabilities stay between zero and one.",
 "Sometimes counting what you don't want is much quicker. Find that probability, then subtract it from one.",
 "Heads then tails is different from tails then heads. Keep both in the list. That gives two ways to get exactly one head.",
-"Two dice can make seven in several ways. Twelve needs two sixes. Count the ordered pairs, because the sums themselves aren't equally likely.",
+"Snap a photo of the dice. Gold shows one, purple shows six. Now swap the numbers. Gold shows six, purple shows one. Same total, different photo! Seven has six possible photos. Twelve has just one, a pair of sixes.",
 "The king of hearts belongs to both groups. Adding the counts would give that card two votes. Subtract the overlap once.",
 "Write the chance as the winning count divided by the total. Use the part you know to recover the missing number.",
 "At least one means the only way to fail is to get none. Find the combined chance of all the ways to get none, then subtract it from one.",

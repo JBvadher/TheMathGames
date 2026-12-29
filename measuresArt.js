@@ -130,6 +130,7 @@ function statistics(p,s){
  if(p===3)return meanScene(s).graphic
  if(p===6)return queueScene(s).graphic
  if(p===7)return medianScene(s).graphic
+ if(p===8)return modeScene(s).graphic
  if(p===1){
   const scores=s?[4,4,5,7,30]:[4,7,5,4,30]
   return scores.map((v,i)=>{
@@ -154,11 +155,8 @@ function statistics(p,s){
   }).join('')+notes(rows)
  }
  const counts=[2,8,5,3],Y=n=>268-n*23
- const rows={
-  8:[['Which band','has most waits?'],['8 people','10–20 min'],['Left 2 · Right 5','Peak leans right']],
-  9:[['Peak = 8','10–20 min'],['Left rise = 6','Right drop = 3'],['6/(6 + 3) = 2/3','10 + 10 × 2/3','≈ 16.67 min']]
- }[p][s]
- const peak=p===9&&s===2
+ const rows=[['Peak = 8','10–20 min'],['Left rise = 6','Right drop = 3'],['6/(6 + 3) = 2/3','10 + 10 × 2/3','≈ 16.67 min']][s]
+ const peak=s===2
  return counts.map((n,i)=>{
   const x=36+i*72,c=i===1&&s?mint:violet
   return layer(box(x,Y(n),72,268-Y(n),i===1&&s?'#225e5d':'#343561',c,1)+text(x+36,Y(n)-12,String(n),c),i)
@@ -168,13 +166,14 @@ function statistics(p,s){
   notes(rows,486,273)
 }
 function probability(p,s){
+ if(p===6)return diceScene(s).graphic
  const rows=[
   [['One fair die','Win above 4'],['6 equal chances','1, 2, 3, 4, 5, 6'],['2 winning faces','2 ÷ 6 = 1/3']],
   [['Two colours','Same chance?'],['Four equal parts','90° each'],['Green 3/4','Gold 1/4']],
   [['Any purple?','Six tokens'],['Purple 0/6','Green or gold 6/6'],['Impossible = 0','Certain = 1']],
   [['12 tracks','3 adverts'],['Adverts 3/12','Music 9/12'],['1 − 3/12','Music 3/4']],
   [['Two coins','One head?'],['First · Second','4 equal chances'],['HT and TH','2 ÷ 4 = 1/2']],
-  [['Sum 7 or 12?','Two fair dice'],['36 pairs','Six add to 7'],['7 gets 6/36','12 gets 1/36']],
+  null, // Dice use their own interactive grid.
   [['Hearts or kings','52 cards'],['13 hearts','4 kings','1 overlap'],['13 + 4 − 1 = 16','16/52 = 4/13']],
   [['Green 6','Chance 2/5'],['2 shares = 6','1 share = 3'],['5 shares = 15','15 − 6 = 9 gold']],
   [['Three fair coins','At least one H?'],['2 × 2 × 2','8 outcomes'],['Only TTT loses','1 − 1/8 = 7/8']],
@@ -218,17 +217,17 @@ function probability(p,s){
    const win=p===5?(i===1||i===2):i!==7,c=s===2?(win?mint:rose):violet
    return layer(box(x,y,127,n===4?77:59,s===2&&win?'#155657':'#182945',c,13)+text(x+63,y+(n===4?49:39),s?label:'?',c,28),i,'pop')
   })
- }else if(p===6||p===10){
-  const n=p===6?6:4,unit=258/n
-  const label=i=>p===6?String(i+1):'ABCD'[i]
+ }else if(p===10){
+  const n=4,unit=258/n
+  const label=i=>'ABCD'[i]
   art=many(n,i=>text(64+(i+.5)*unit,50,label(i),gold,21)+text(42,65+(i+.5)*unit+7,label(i),violet,21))+
    many(n*n,k=>{
     const i=k%n,j=Math.floor(k/n),x=64+i*unit,y=65+j*unit
-    const out=p===10&&i===j
-    const hot=p===6?i+j===5:i+j===1
-    const c=s===0?'#26395d':out?'#4b2b44':hot&&(s===2||p===6)?mint:p===6&&i+j===10&&s===2?gold:'#294264'
-    const content=p===6?i+j+2:out?'×':label(j)+label(i)
-    return layer(box(x,y,unit-3,unit-3,c,'none',5)+text(x+(unit-3)/2,y+unit/2+6,s?content:'·',c===mint||c===gold?ink:out?rose:ice,n===4?24:20),i+j,'pop')
+    const out=i===j
+    const hot=i+j===1
+    const c=s===0?'#26395d':out?'#4b2b44':hot&&s===2?mint:'#294264'
+    const content=out?'×':label(j)+label(i)
+    return layer(box(x,y,unit-3,unit-3,c,'none',5)+text(x+(unit-3)/2,y+unit/2+6,s?content:'·',c===mint?ink:out?rose:ice,24),i+j,'pop')
    })
  }else if(p===7){
   art=many(4,i=>{
@@ -941,4 +940,150 @@ export function medianScene(step,key,previous){
   layer(eighths(10,10,0,0,mint),4,'angleFade')+text(320,339,'How far from 10 min?',mint,31)}
  if(step===3)return raceEstimate(key)
  return concertEstimate(Number(key??2),previous,step===2)
+}
+
+// 13.8. One ticket per wait. Height measures frequency. Ticket numbers
+// locate the middle pair independently of the busiest interval.
+const cafeDays={mon:[6,4,3,3],tue:[3,7,3,3],wed:[3,3,4,6]}
+const waitRange=(i,width)=>i*width+'–'+(i+1)*width
+function receiptPiles(day,question){
+ const counts=cafeDays[day],peak=counts.indexOf(Math.max(...counts))
+ let rank=0,middle
+ const piles=counts.map((n,i)=>{
+  const x=92+i*152
+  const colour=question?ice:i===peak?mint:muted
+  const stack=many(n,j=>{
+   rank++
+   const mid=rank===8||rank===9
+   if(mid)middle=i
+   const y=247-30*j
+   const face=`<rect data-order="${rank}" ${mid?'data-middle="" ':''}x="-56" y="-27" width="112" height="27" rx="5" fill="${colour}"/>`
+   const number=question?line(-20,-14,20,-14,'#8399ae',4):
+    text(0,-5,'#'+rank,ink,24)
+   const notch=dot(-56,-13,ink,5)+dot(56,-13,ink,5)
+   const highlight=mid&&!question?layer(box(-47,-27,94,27,gold,'none',5),27,'angleFade'):''
+   return `<g transform="translate(${x} ${y})"><g class="stackReceipt" style="--delay:${(rank-1)*.095}s">${face+notch+highlight+number}</g></g>`
+  })
+  return `<g data-shift="${i}">${stack+text(x,284,waitRange(i,5),colour,29)+
+   layer(text(x,241-n*30,n+' orders',colour,26),Math.ceil(rank*.095/.07)+3,'angleFade')}</g>`
+ }).join('')
+ const busy=waitRange(peak,5)+' min',centre=waitRange(middle,5)+' min'
+ const caption=question?text(320,336,'16 orders · Wait in minutes',ice,30):
+  layer(text(320,336,'Most orders · '+busy,mint,32),26,'angleFade')
+ const detail=day==='tue'?'Seven orders took 5 to under 10 minutes. This time the biggest pile also holds orders 8 and 9. The two groups can match!':
+  'Six orders took 15 to under 20 minutes. That’s the busiest group. The middle pair is one pile earlier. Same number of orders, different shape.'
+ return {graphic:piles+caption,detail,feedback:'Most in '+busy+'. Middle pair in '+centre+'.'}
+}
+function receiptRanks(){
+ let rank=0
+ const rows=cafeDays.mon.map((n,i)=>{
+  const y=80+i*60
+  const row=many(n,j=>{
+   const x=197+j*64,r=++rank,c=r===8||r===9?gold:i===0?mint:ice
+   return layer(box(x-28,y-23,56,46,c,'none',8)+text(x,y+10,r,ink,28),r*2,'angleFade')
+  })
+  return text(85,y+10,waitRange(i,5),ice,29)+row
+ })
+ return text(86,35,'Wait (min)',ice,27)+text(366,35,'Shortest to longest',ice,29)+
+  rows+layer(text(157,338,'Most · 0–5 min',mint,28)+text(458,338,'Middle · 5–10 min',gold,27),36,'angleFade')
+}
+function pizzaReport(key){
+ const totals=[3,10,16,21],ok=key==='10',chosen=Number(key)/10
+ const rows=totals.map((total,i)=>{
+  const y=74+60*i,prev=totals[i-1]??0,selected=chosen===i
+  const c=selected?(ok?mint:rose):ice
+  return box(22,y-25,596,51,selected?'#223b58':'#182b45',selected?c:'#354e70',10)+
+   text(107,y+10,waitRange(i,10),c,30)+text(302,y+10,total,ice,30)+
+   layer(text(489,y+10,key?(i?total+' − '+prev+' = ':'')+(total-prev):'?',c,28),i*4,'angleFade')
+ }).join('')
+ const range=key?waitRange(chosen,10)+' min':''
+ const hint={30:'21 counts everyone. The last group adds 21 − 16 = 5 orders. Look for the largest increase.',
+  10:'Yes! The count jumps from 3 to 10. Seven new orders beat every other group.',
+  20:'This group includes order 11, the middle order. It adds six orders. Can you find a bigger jump?',
+  0:'Three orders were ready in under 10 minutes. Check how many more were ready by the next cutoff.'}
+ const graphic=text(107,34,'Wait (min)',ice,26)+text(302,34,'So far',ice,27)+text(489,34,'This group',ice,27)+rows+
+  text(320,331,key?'Your pick · '+range:'Which group added most?',key&&!ok?rose:mint,29)
+ return {graphic,ok,feedback:key?range+' · '+hint[key]:''}
+}
+export function modeScene(step,key){
+ if(step===2)return {graphic:receiptRanks()}
+ if(step===3)return pizzaReport(key)
+ return receiptPiles(key??'mon',step===0)
+}
+
+// 14.6. Gold selects a column, purple a row. The same two physical dice
+// supply all 36 pairs, including both orders of unlike faces.
+const pipMap=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]
+function dieFace(x,y,face,c,size){
+ const half=size/2
+ const pips=pipMap[face-1].map(i=>dot(x+(i%3-1)*size*.27,y+(Math.floor(i/3)-1)*size*.27,ink,size*.084)).join('')
+ return box(x-half,y-half+size*.07,size,size,c===gold?'#af6d32':'#6d57ae','none',size*.2)+
+  box(x-half,y-half,size,size,c,'none',size*.2)+pips
+}
+function rollQuestion(){
+ const roll=(y,first,delay)=>layer(dieFace(156,y,first,gold,102)+text(252,y+13,'+',ice,39)+
+  dieFace(348,y,6,violet,102)+text(491,y+14,'= '+(first+6),ice,45),delay,'angleFade')
+ return roll(77,1,0)+roll(222,6,12)+text(320,335,'Which total is more likely?',mint,31)
+}
+function pairGrid(sum,challenge){
+ const unit=49,x=54,y=54
+ const axes=many(6,i=>text(x+unit*i+23,38,i+1,gold,29)+text(28,y+unit*i+32,i+1,violet,29))
+ const pairs=[]
+ const grid=many(36,i=>{
+  const a=i%6+1,b=Math.floor(i/6)+1,t=a+b
+  const hit=challenge?t>=10:t===sum
+  const left=x+unit*(a-1),top=y+unit*(b-1)
+  const cell=`<rect data-gold="${a}" data-purple="${b}" ${hit?'data-hit="" ':''}x="${left}" y="${top}" width="45" height="45" rx="7" fill="#243b5b"/>`
+  const number=c=>text(left+22.5,top+32,t,c,26)
+  if(!hit)return cell+number(muted)
+  const delay=pairs.length*6
+  pairs.push([a,b])
+  return cell+number(muted)+`<g data-reveal="${pairs.length}" ${motion('angleFade',delay)}>${box(left,top,45,45,mint,'none',7)+number(ink)}</g>`
+ })
+ return {grid:axes+grid,pairs}
+}
+function targetSum(sum){
+ const {grid,pairs}=pairGrid(sum,false)
+ const valuesY=pairs.length===1?239:186
+ const list=pairs.map(([a,b],i)=>{
+  const y=valuesY+(i-(pairs.length-1)/2)*39
+  return `<g data-match="${i+1}" ${motion('angleFade',i*6)}>${text(436,y,a,gold,30)+text(490,y,'+',ice,28)+text(544,y,b,violet,30)}</g>`
+ }).join('')
+ const fraction=pairs.length+'/36'
+ const photo=pairs.length===1?layer(dieFace(446,138,6,gold,70)+dieFace(534,138,6,violet,70),1,'angleFade'):''
+ const graphic=grid+text(490,41,'Sum · '+sum,ice,32)+photo+list+
+  layer(text(490,338,fraction,mint,38),pairs.length*6,'angleFade')
+ const detail=sum===12?'Only the bottom right square works. Each die must show 6. Swapping the numbers gives the very same roll.':
+  'Start with gold 4 and purple 1. Move one square left and one down. Gold loses one, purple gains one. The sum stays 5. Stop before either die would need a zero.'
+ return {graphic,detail,feedback:pairs.length+(pairs.length===1?' pair':' pairs')+' · Chance '+fraction}
+}
+function dicePhotos(){
+ const rolls=many(6,i=>{
+  const x=54+(i%3)*130,y=108+Math.floor(i/3)*103
+  return layer(box(x-33,y-33,120,70,'#233a56','#455b77',14)+dieFace(x,y,i+1,gold,49)+dieFace(x+54,y,6-i,violet,49),i*5,'angleFade')
+ })
+ return text(211,44,'Sum of 7',ice,32)+text(521,44,'Sum of 12',ice,32)+
+  line(410,20,410,335,'#3d5572',3)+rolls+
+  layer(box(451,120,140,78,'#233a56','#455b77',14)+dieFace(488,157,6,gold,56)+dieFace(554,157,6,violet,56),30,'angleFade')+
+  layer(text(211,308,'6/36 = 1/6',mint,34)+text(521,308,'1/36',mint,34),36,'angleFade')
+}
+function highRoll(key){
+ const {grid,pairs}=pairGrid(0,Boolean(key))
+ const ok=key==='pairs',choice={names:'3/11',pairs:'6/36',one:'3/36'}[key]
+ const hints={names:'Some totals have more ways to happen than others. Count the 36 equally likely squares, then count the green ones.',
+  pairs:'Yes! Three ways to make 10, two to make 11 and one to make 12. Six squares win.',
+  one:'Count every square for 10, 11 and 12. The sum of 10 alone already fills three squares.'}
+ const counts=[10,11,12].map((t,i)=>{
+  const n=pairs.filter(([a,b])=>a+b===t).length
+  return layer(text(492,127+i*53,t+' → '+(key?n:'?')+(n===1?' pair':' pairs'),key?mint:ice,28),i*5,'angleFade')
+ }).join('')
+ const graphic=grid+text(492,51,key?'Winning rolls':'At least 10',ice,30)+counts+
+  text(492,307,key?'Pick · '+choice:'How many?',key&&!ok?rose:mint,30)
+ return {graphic,ok,feedback:key?choice+' · '+hints[key]:''}
+}
+export function diceScene(step,key){
+ if(step===0)return {graphic:rollQuestion()}
+ if(step===1)return targetSum(Number(key??7))
+ if(step===2)return {graphic:dicePhotos()}
+ return highRoll(key)
 }

@@ -910,6 +910,70 @@ async function sliceMotion(p){
  }
 }
 
+async function pilesAndPairsMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('13/8/1')
+ await p.locator('#modeLab [data-day="tue"]').tap()
+ const frames=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,420,900,1380,2400]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-order]')].map(ticket=>{
+    const m=svg.getCTM().inverse().multiply(ticket.getCTM())
+    return [m.e,m.f,Number(getComputedStyle(ticket.parentNode).opacity)]
+   }))
+  }
+  return frames
+ })
+ frames.forEach((frame,i)=>{
+  assert.equal(frame.length,16)
+  frame.forEach(([x,y,opacity],j)=>{
+   if(i)assert.ok(y>=frames[i-1][j][1]-.1&&opacity>=frames[i-1][j][2])
+   if(j){
+    const [prevX,prevY,prevOpacity]=frame[j-1]
+    assert.ok(prevOpacity>=opacity)
+    if(Math.abs(x-prevX)<1)assert.ok(prevY-y>=29.9)
+   }
+   if(i===0||i===frames.length-1)assert.equal(opacity,i===0?0:1)
+  })
+ })
+ await scene('14/6/1')
+ // Every highlighted square must appear with its own matching equation.
+ for(const sum of [7,12,5]){
+  await p.locator('#diceLab [data-sum="'+sum+'"]').tap()
+  const checks=await diagram.evaluate(async svg=>{
+   const pairs=[...svg.querySelectorAll('[data-hit]')]
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   for(const t of [0,240,930,1630,2700]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    frames.push(pairs.map((pair,i)=>{
+     const cell=svg.querySelector('[data-reveal="'+(i+1)+'"]')
+     const equation=svg.querySelector('[data-match="'+(i+1)+'"]')
+     const [gold,plus,purple]=[...equation.querySelectorAll('text')].map(n=>n.textContent)
+     const rect=cell.querySelector('rect')
+     return [rect.x.baseVal.value===pair.x.baseVal.value&&rect.y.baseVal.value===pair.y.baseVal.value,
+      gold===pair.dataset.gold&&purple===pair.dataset.purple&&plus==='+',
+      Number(cell.textContent),Number(getComputedStyle(cell).opacity),Number(getComputedStyle(equation).opacity)]
+    }))
+   }
+   return frames
+  })
+  for(const [i,frame] of checks.entries()){
+   assert.equal(frame.length,6-Math.abs(7-sum))
+   frame.forEach(([placed,match,value,a,b],j)=>{
+    assert.ok(placed&&match&&value===sum)
+    assert.ok(Math.abs(a-b)<.01)
+    if(j)assert.ok(a<=frame[j-1][3])
+    if(i===0||i===checks.length-1)assert.equal(a,i===0?0:1)
+   })
+  }
+ }
+}
+
 async function medianMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('13/6/1')
@@ -1207,6 +1271,26 @@ async function geometryExamples(p){
   })
   if(lines.length===2)assert.deepEqual(slopes.sort(),[-1,1]) // Detect a duplicate in either direction.
  }
+ const checkDice=async matches=>{
+  const cells=await diagram.locator('rect[data-gold][data-purple]').evaluateAll(nodes=>nodes.map(cell=>{
+   const {x,y,width,height}=cell.getBoundingClientRect()
+   return [Number(cell.dataset.gold),Number(cell.dataset.purple),cell.hasAttribute('data-hit'),x,y,width,height]
+  }))
+  assert.equal(cells.length,36)
+  const pairs=new Set(),positions=new Set()
+  let hits=0
+  for(const [gold,purple,hit,x,y,w,h] of cells){
+   assert.ok([gold,purple].every(v=>Number.isInteger(v)&&v>=1&&v<=6))
+   assert.ok(w>0&&h>0)
+   pairs.add(gold+','+purple)
+   positions.add(x+','+y)
+   assert.equal(hit,matches(gold+purple),JSON.stringify({gold,purple}))
+   if(hit)hits++
+  }
+  assert.equal(pairs.size,36)
+  assert.equal(positions.size,36)
+  return hits+'/36'
+ }
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
@@ -1263,7 +1347,11 @@ async function geometryExamples(p){
   ['13/6','queueLab','cutoff',[['10','2 fans'],['20','10 fans'],['30','15 fans'],['40','18 fans']],
    'guess',[['0','0–5 min'],['5','5–10 min'],['10','10–15 min'],['15','15–20 min']]],
   ['13/7','medianLab','before',[['2','18.75 min'],['5','15 min'],['7','12.5 min']],
-   'guess',[['17.5','17.5 min'],['16.25','16.25 min'],['18.75','18.75 min']]]
+   'guess',[['17.5','17.5 min'],['16.25','16.25 min'],['18.75','18.75 min']]],
+  ['13/8','modeLab','day',[['mon','0–5 min'],['tue','5–10 min'],['wed','15–20 min']],
+   'guess',[['30','30–40 min'],['10','10–20 min'],['20','20–30 min'],['0','0–10 min']]],
+  ['14/6','diceLab','sum',[['7','6/36'],['12','1/36'],['5','4/36']],
+   'guess',[['names','3/11'],['pairs','6/36'],['one','3/36']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -1335,6 +1423,18 @@ async function geometryExamples(p){
     const used=await diagram.locator('rect[data-part][data-used]').count()
     assert.equal(used,18/2-Number(key))
     assert.equal(10+used/widths.length*10+' min',label)
+   }else if(mode==='day'){
+    const groups=await diagram.locator('g[data-shift]').evaluateAll(nodes=>nodes.map(group=>[
+     group.querySelectorAll('rect[data-order]').length,
+     group.querySelectorAll('rect[data-order][data-middle]').length
+    ]))
+    const counts={mon:[6,4,3,3],tue:[3,7,3,3],wed:[3,3,4,6]}[key]
+    const middle=counts.flatMap((n,i)=>Array(n).fill(i)).slice(7,9)
+    assert.deepEqual(groups,counts.map((n,i)=>[n,middle.filter(j=>j===i).length]))
+    const start=5*counts.indexOf(Math.max(...counts))
+    assert.equal(label,start+'–'+(start+5)+' min')
+   }else if(mode==='sum'){
+    assert.equal(await checkDice(sum=>sum===Number(key)),label)
    }else if(mode==='ends'){
     const [w,h]=await diagram.locator('rect[data-wrap]').evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value])
     const diameters=await diagram.locator('circle[data-end]').evaluateAll(nodes=>nodes.map(c=>2*c.r.baseVal.value))
@@ -1455,7 +1555,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1463,7 +1563,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1547,6 +1647,16 @@ async function geometryExamples(p){
     const estimate=15+(20/2-8)/8*5
     assert.equal(Number(key)===estimate,key===correct[0])
     assert.equal(label,key+' min')
+   }else if(mode==='day'){
+    const running=[3,10,16,21]
+    const counts=running.map((n,i)=>n-(i?running[i-1]:0))
+    assert.equal(Number(key)===10*counts.indexOf(Math.max(...counts)),key===correct[0])
+    assert.equal(label,key+'–'+(Number(key)+10)+' min')
+   }else if(mode==='sum'){
+    // Feedback must highlight all six winning pairs even after an incorrect guess.
+    const probability=await checkDice(sum=>sum>=10)
+    assert.equal(probability,'6/36')
+    assert.equal(label===probability,key===correct[0])
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1718,6 +1828,7 @@ try{
    await run(stickerAndRoofMotion,'no-preference')
    await run(groupedTimeMotion,'no-preference')
    await run(medianMotion,'no-preference')
+   await run(pilesAndPairsMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
