@@ -1,3 +1,4 @@
+import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
@@ -65,7 +66,7 @@ function numbers(p,s){
    text(320,55+223,'1 cm',V,22)+text(175,168,'1 cm',V,22)+line(227,65,413,251,M,5,.18)+
    group(text(367,136,s?'√2':'?',M,33),.4)+note(['How long is the cut?','1² + 1² = 2','1.414² = 1.999396 ≠ 2'][s])
  if(p===8)return wallScene(s).graphic
- if(p===9)return eqs('Suppose the fraction is in lowest terms',s,['√2 = a / b','a² = 2b²    →    a = 2k','4k² = 2b²    →    b² = 2k²'],['a and b share no prime','a must be even','Both even · a contradiction'])
+ if(p===9)return proofScene(s).graphic
  return eqs('Can adding 2 hide √5?',s,['2 + √5 = a fraction?','a² = 5b²    →    5 divides a','b² = 5k²    →    5 divides b'],['Could √5 itself be a fraction?','Assume √5 = a / b in lowest terms','Subtract 2 to expose √5 again'])
 }
 export function algebraArt(ch,part,step){
@@ -113,11 +114,7 @@ function polynomials(p,s){
   group(pill(535,169,s===2?'0':'?',s===2?M:D),.3,'pop')+
   note(['Input −2 · what comes out?','Square the entire input','p(−2) = 0'][s])
  if(p===4)return bowlScene(s).graphic
- if(p===5){
-  const h=s-1
-  return graph(['y = x² − 1','y = x²','y = x² + 1'][s],['Two crossings','One touch · repeated zero','No real zeroes'][s],
-   {box:[-3,3,-2,5],curves:[[x=>x*x+h,-2,2,V]],points:!s?[[-1,0,'−1',M,0,29],[1,0,'1',M,0,29]]:s===1?[[0,0,'0',M,35,28]]:[[0,1,'(0, 1)',G,88,9]]})
- }
+ if(p===5)return wireScene(s).graphic
  if(p===6)return title('Which factor turns zero?')+
   text(320,94,'(x − 4)(x + 1) = 0',W,33)+[0,1].map(i=>{
    const x=174+i*293

@@ -1,3 +1,4 @@
+import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
@@ -330,6 +331,10 @@ function bindShadow(step){
 }
 
 const views={
+ '1/9/1':['proof','ratio','Try a diagonal length in cm',[['7/5','7/5'],['10/7','10/7'],['17/12','17/12']],proofScene],
+ '1/9/3':['proof','guess','What does b² equal?',[['nine','9k²'],['three','3k²'],['one','k²']],proofScene],
+ '2/5/1':['wire','lift','Height of the lowest point',[['-1','−1'],['0','0'],['1','1']],wireScene],
+ '2/5/3':['wire','guess','Lift from y = −4',[['2','2 units'],['4','4 units'],['5','5 units']],wireScene],
  '1/8/1':['wall','pack','Photos in a pack',[['3','3'],['4','4'],['9','9']],wallScene],
  '1/8/3':['wall','guess','Which number must divide n?',[['25','25'],['5','5'],['10','10']],wallScene],
  '2/4/1':['bowl','position','Horizontal position x',[['0','0'],['-2','−2'],['2','2']],bowlScene],

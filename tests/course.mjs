@@ -944,6 +944,56 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function wireMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('1/9/1')
+ for(const ratio of ['7/5','10/7','17/12']){
+  await p.locator('#proofLab [data-ratio="'+ratio+'"]').tap()
+  const [a,b]=ratio.split('/').map(Number)
+  const grids=await diagram.locator('[data-area]').evaluateAll(rs=>rs.map(r=>[Number(r.dataset.area),r.width.baseVal.value,r.height.baseVal.value]))
+  assert.deepEqual(grids.map(g=>g[0]),[a,b,b])
+  for(const [side,w,h] of grids){
+   assert.equal(w,h)
+   assert.ok(Math.abs(w/side-128/b)<.001)
+  }
+ }
+ // Measure the moving path itself. Two dots merge at tangency and
+ // disappear above the water, even when we skip the middle button.
+ for(const practise of [false,true]){
+  await scene(practise?'2/5/3':'2/5/1')
+  const transitions=practise?[[-4,-2],[-4,0],[-4,1]]:[[-1,0],[0,1],[1,-1],[-1,1],[1,0],[0,-1]]
+  for(const [from,to] of transitions){
+   await p.locator('#wireLab [data-'+(practise?'guess':'lift')+'="'+(practise?to+4:to)+'"]').tap()
+   const frames=await diagram.evaluate(async svg=>{
+    const animations=svg.getAnimations({subtree:true}),frames=[]
+    for(const a of animations)a.pause()
+    for(const t of [400,900,1400,1900,2400]){
+     for(const a of animations)a.currentTime=t
+     await new Promise(requestAnimationFrame)
+     const m=el=>svg.getCTM().inverse().multiply(el.getCTM())
+     const arc=svg.querySelector('[data-wire]')
+     const low=arc.getPointAtLength(arc.getTotalLength()/2).matrixTransform(m(arc))
+     const dots=[...svg.querySelectorAll('.waterDot')].filter(c=>Number(getComputedStyle(c).opacity)>.5).map(c=>{
+      const pos=new DOMPoint(c.cx.baseVal.value,c.cy.baseVal.value).matrixTransform(m(c))
+      return [pos.x,pos.y]
+     })
+     frames.push([(177-low.y)/30,dots])
+    }
+    return frames
+   })
+   for(const [i,[height,dots]] of frames.entries()){
+    const h=i%2?height:from+(to-from)*i/4
+    assert.ok(Math.abs(height-h)<.002,JSON.stringify({from,to,i,height,h}))
+    assert.equal(dots.length,h<0?2:h===0?1:0,JSON.stringify({from,to,i,height,dots}))
+    for(const [j,[x,y]] of dots.entries()){
+     assert.ok(Math.abs(x-(254+(j?67:-67)*Math.sqrt(-h)))<.2)
+     assert.ok(Math.abs(y-177)<.1)
+    }
+   }
+  }
+ }
+}
+
 async function wallAndRampMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('1/8/1')
@@ -1609,6 +1659,36 @@ async function stageAndTankMotion(p){
 
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
+ const checkWire=async (centre,height)=>{
+  // Measure the transformed wire independently of its contact markers.
+  const {curve,contacts}=await diagram.evaluate(svg=>{
+   const path=svg.querySelector('path[data-wire]')
+   const matrix=el=>svg.getCTM().inverse().multiply(el.getCTM())
+   const m=matrix(path)
+   const curve=Array.from({length:25},(_,i)=>{
+    const pt=path.getPointAtLength(path.getTotalLength()*i/24).matrixTransform(m)
+    return [pt.x,pt.y]
+   })
+   const contacts=[...svg.querySelectorAll('circle[data-contact]')].map(c=>{
+    const pt=new DOMPoint(c.cx.baseVal.value,c.cy.baseVal.value).matrixTransform(matrix(c))
+    return [pt.x,pt.y]
+   }).sort((a,b)=>a[0]-b[0])
+   return {curve,contacts}
+  })
+  const xs=curve.map(([x])=>x)
+  const offset=Math.sqrt(Math.max(0,-height))
+  const roots=height>0?[]:height===0?[centre]:[centre-offset,centre+offset]
+  assert.ok(Math.min(...xs)<254-67*offset&&Math.max(...xs)>254+67*offset)
+  for(const [x,y] of curve){
+   const t=(x-254)/67
+   assert.ok(Math.abs(y-(177-30*(t*t+height)))<.6,JSON.stringify({height,x,y}))
+  }
+  assert.equal(contacts.length,roots.length)
+  contacts.forEach(([x,y],i)=>{
+   assert.ok(Math.abs(x-254-67*(roots[i]-centre))<.3&&Math.abs(y-177)<.3)
+  })
+  return roots.length
+ }
  const legLengths=name=>diagram.locator('line[data-'+name+']').evaluate(l=>[
   l.x2.baseVal.value-l.x1.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value
  ])
@@ -1823,10 +1903,14 @@ async function geometryExamples(p){
    'guess',[['6','6'],['72','72'],['432','432']]],
   ['1/8','wallLab','pack',[['3','12 packs'],['4','9 packs'],['9','4 packs']],
    'guess',[['25','Pick · 25'],['5','Pick · 5'],['10','Pick · 10']]],
+  ['1/9','proofLab','ratio',[['7/5','7/5'],['10/7','10/7'],['17/12','17/12']],
+   'guess',[['nine','9k²'],['three','3k²'],['one','k²']]],
   ['1/11','sheetLab','side',[['10','10 cm'],['5','5 cm'],['15','15 cm']],
    'guess',[['18','18 stickers'],['6','6 stickers'],['5','5 stickers']]],
   ['2/4','bowlLab','position',[['0','(0, −4)'],['-2','(−2, 0)'],['2','(2, 0)']],
    'guess',[['only','3 only'],['both','0 and 3'],['minus','0 and −3']]],
+  ['2/5','wireLab','lift',[['-1','2 zeroes'],['0','1 zero'],['1','0 zeroes']],
+   'guess',[['2','2 units'],['4','4 units'],['5','5 units']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -1918,6 +2002,15 @@ async function geometryExamples(p){
    }else if(id==='wallLab'){
     await checkWall(6,Number(key))
     assert.equal(label,(36/Number(key))+' packs')
+   }else if(id==='proofLab'){
+    const [a,b]=key.split('/').map(Number)
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [await feedback.innerText(),labels]){
+     for(const n of [a*a,2*b*b])assert.match(text,new RegExp('\\b'+n+'\\b'))
+    }
+   }else if(id==='wireLab'){
+    const count=await checkWire(0,Number(key))
+    assert.equal(label,count+(count===1?' zero':' zeroes'))
    }else if(id==='bowlLab'){
     const x=Number(key)
     await checkBowl('circle[data-point]',[[x,x*x-4]])
@@ -2155,7 +2248,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -2163,7 +2256,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -2202,6 +2295,16 @@ async function geometryExamples(p){
     assert.equal(5%Number(key)===0,key===correct[0])
     const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
     for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · \d+/g),[label])
+   }else if(id==='proofLab'){
+    // k² by itself is also a substring of both larger choices.
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · \d*k²/g),['Pick · '+label])
+    const coefficient={nine:9,three:3,one:1}[key]
+    assert.equal(3*coefficient===3**2,key===correct[0])
+   }else if(id==='wireLab'){
+    const count=await checkWire(3,Number(key)-4)
+    assert.equal(count===1,key===correct[0])
+    assert.equal(label,key+' units')
    }else if(id==='bowlLab'){
     // Zero is a root at the origin, even on a retry that omitted it.
     const xs={only:[3],both:[0,3],minus:[0,-3]}[key]
@@ -2481,6 +2584,7 @@ try{
    await run(longerChapter,'reduce')
    await run(tileMotion,'no-preference')
    await run(wallAndRampMotion,'no-preference')
+   await run(wireMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

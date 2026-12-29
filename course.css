@@ -764,3 +764,25 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  100%{transform:translate(0,0)}
 }
 @keyframes followRamp{from{--bowl-x:var(--from)}to{--bowl-x:var(--to)}}
+
+/* For y = (x − centre)² + h the contacts are √(−h) from the centre.
+   Keep the level and both dots on the same animation clock. */
+@property --wire-height{syntax:"<number>";inherits:true;initial-value:0}
+@media(prefers-reduced-motion:no-preference){
+ @supports (width:calc(1px * sqrt(1) * sign(1))){
+  html:not(.still) .diagram .liftWire{
+   animation:liftHeight 2s ease-in-out .4s both;
+   --spread:calc(67px * sqrt(max(0, -1 * var(--wire-height))))
+  }
+  html:not(.still) .diagram .liftWire [data-wire]{transform:translateY(calc((var(--end) - var(--wire-height)) * 30px))}
+  html:not(.still) .diagram .liftWire .leftDot{
+   transform:translateX(calc(var(--radius) - var(--spread)));
+   opacity:clamp(0,1 - sign(var(--wire-height) - .000001),1)
+  }
+  html:not(.still) .diagram .liftWire .rightDot{
+   transform:translateX(calc(var(--spread) - var(--radius)));
+   opacity:clamp(0,-1 * sign(var(--wire-height) + .000001),1)
+  }
+ }
+}
+@keyframes liftHeight{from{--wire-height:var(--old)}to{--wire-height:var(--end)}}
