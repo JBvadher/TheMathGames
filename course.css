@@ -691,3 +691,23 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 }
 @keyframes changeOrders{from{--orders-left:var(--old)}to{--orders-left:var(--new)}}
 @keyframes pickTicket{from{transform:translateY(0)}to{transform:translateY(-65px)}}
+
+/* One bar per arcade round. On the next step only the spare tickets move. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .payoutBar{animation:raisePayout .5s ease-out var(--delay) both;transform-origin:0 221px}
+ html:not(.still) .diagram .ticketSpare{animation:shareNine .9s ease-in-out var(--delay) both}
+}
+@keyframes raisePayout{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shareNine{
+ from{transform:translate(var(--dx),143px)}
+ 35%{transform:translate(var(--dx),75px)}
+ to{transform:translate(0,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .coinFace{animation:turnFace .68s ease-out var(--delay) both}
+}
+@keyframes turnFace{
+ from{transform:translateY(34px) scaleY(.08);opacity:0}
+ 45%{transform:translateY(-15px) scaleY(.25);opacity:1}
+ to{transform:translateY(0) scaleY(1);opacity:1}
+}

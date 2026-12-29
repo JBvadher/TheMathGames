@@ -1,4 +1,4 @@
-import {peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {roundsScene,tossScene,peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -349,6 +349,10 @@ const views={
  '13/8/3':['mode','guess','Modal class in minutes',[['30','30–40'],['10','10–20'],['20','20–30'],['0','0–10']],modeScene],
  '14/6/1':['dice','sum','Pick a total',[['7','7'],['12','12'],['5','5']],diceScene],
  '14/6/3':['dice','guess','Chance of at least 10',[['names','3/11'],['pairs','6/36'],['one','3/36']],diceScene],
+ '13/10/1':['rounds','rounds','Rounds paying 25 tickets',[['1','1'],['3','3'],['5','5']],roundsScene],
+ '13/10/3':['rounds','guess','Rounds paying 10 tickets',[['3','3'],['2','2'],['5','5']],roundsScene],
+ '14/9/1':['toss','event','How many heads win?',[['least','At least 1'],['one','Exactly 1'],['none','None']],tossScene],
+ '14/9/3':['toss','guess','Chance of at least one six',[['once','10/36'],['union','11/36'],['twice','12/36']],tossScene],
  '13/9/1':['peak','leftcount','Orders under 10 minutes',[['2','2'],['5','5'],['7','7']],peakScene],
  '13/9/3':['peak','guess','Estimated mode in minutes',[['33','33'],['32','32'],['34','34']],peakScene],
  '14/10/1':['ticket','rule','After the first draw',[['keep','Keep it out'],['return','Put it back']],ticketScene],

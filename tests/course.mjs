@@ -910,6 +910,69 @@ async function sliceMotion(p){
  }
 }
 
+async function roundsAndTossMotion(p){
+ const {scene,diagram}=countTools(p)
+ // Sample in SVG coordinates so the checks survive scaling on a small phone.
+ const sample=(selector,times)=>diagram.evaluate(async (svg,{selector,times})=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of times){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll(selector)].map(el=>{
+    const m=svg.getCTM().inverse().multiply(el.getCTM())
+    const box=el.getBBox(),top=box.y*m.d+m.f
+    return {x:box.x*m.a+m.e,top,bottom:top+box.height*m.d,opacity:Number(getComputedStyle(el).opacity)}
+   }))
+  }
+  return frames
+ },{selector,times})
+ await scene('13/10/1')
+ await p.locator('#roundsLab [data-rounds="5"]').tap()
+ const bars=await sample('[data-payout]',[0,300,700,1400,2000])
+ bars.forEach((frame,i)=>{
+  assert.equal(frame.length,12)
+  frame.forEach(({bottom,top},j)=>{
+   assert.ok(Math.abs(bottom-221)<.2)
+   const h=bottom-top
+   if(j<7)assert.ok(Math.abs(h-(j<2?30:90))<.2)
+   else{
+    if(i)assert.ok(top<=bars[i-1][j].top+.2)
+    if(j>7)assert.ok(top>=frame[j-1].top-.2)
+    if(!i||i===4)assert.ok(Math.abs(h-(i?150:0))<.2)
+   }
+  })
+ })
+ await scene('13/10/2')
+ const transfers=await sample('.ticketSpare rect',[0,1300,1800,2250,2750,3200,3700])
+ transfers.forEach((frame,i)=>{
+  assert.equal(frame.length,3)
+  frame.forEach(({x,top},j)=>{
+   const stage=(2-j)*2
+   if(i<=stage)assert.ok(Math.abs(top-211)<.2&&Math.abs(x-146-192*j)<.2)
+   else if(i===stage+1)assert.ok(top>68&&top<211)
+   else assert.ok(Math.abs(top-68)<.2&&Math.abs(x-465-45*j)<.2)
+  })
+ })
+ await scene('14/9/1')
+ let positions
+ for(const event of ['least','one','none']){
+  await p.locator('#tossLab [data-event="'+event+'"]').tap()
+  const cards=await sample('[data-toss] .angleFade',[0,500,1500])
+  assert.equal(cards[0].length,8)
+  assert.ok(cards[0].every(c=>c.opacity===0))
+  assert.ok(cards[1][0].opacity===1&&cards[1][7].opacity===0)
+  assert.ok(cards[2].every(c=>c.opacity===1))
+  const now=await diagram.locator('[data-toss]').evaluateAll(nodes=>nodes.map(g=>[g.dataset.toss,g.getAttribute('transform')]))
+  if(positions)assert.deepEqual(now,positions)
+  positions=now
+ }
+ await scene('14/9/2')
+ const misses=await sample('[data-toss] .angleFade',[500,2200])
+ assert.deepEqual(misses[0].map(c=>c.opacity),[0,0,0,0,0,0,0,1])
+ assert.ok(misses[1].every(c=>c.opacity===1))
+}
+
 async function peakAndTicketMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('13/9/1')
@@ -1383,6 +1446,37 @@ async function geometryExamples(p){
   assert.equal(positions.size,letters.length**2)
   return wins+'/'+possible
  }
+ const separateCells=async (selector,field)=>{
+  const cells=await diagram.locator(selector).evaluateAll((nodes,field)=>nodes.map(cell=>{
+   const {x,y,width,height}=cell.getBoundingClientRect()
+   return [cell.dataset[field],cell.hasAttribute('data-win'),x,y,width,height]
+  }),field)
+  const positions=new Set()
+  for(const [,,x,y,width,height] of cells){
+   assert.ok(width>0&&height>0,selector)
+   positions.add(x+','+y)
+  }
+  assert.equal(positions.size,cells.length,selector)
+  return cells
+ }
+ const checkRounds=async expected=>{
+  const cells=await separateCells('rect[data-payout]','payout')
+  const payouts=cells.map(([value])=>Number(value)).sort((a,b)=>a-b)
+  assert.deepEqual(payouts,expected)
+  return [payouts.reduce((sum,n)=>sum+n,0),payouts.length]
+ }
+ const checkOutcomes=async (selector,field,pattern,size,winning)=>{
+  const cells=await separateCells(selector,field)
+  assert.equal(cells.length,size)
+  assert.equal(new Set(cells.map(([value])=>value)).size,size)
+  let wins=0
+  for(const [value,hit] of cells){
+   assert.match(value,pattern)
+   assert.equal(hit,winning(value),value)
+   if(hit)wins++
+  }
+  return wins+'/'+size
+ }
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
@@ -1444,8 +1538,12 @@ async function geometryExamples(p){
    'guess',[['30','30–40 min'],['10','10–20 min'],['20','20–30 min'],['0','0–10 min']]],
   ['13/9','peakLab','leftcount',[['2','16.67 min'],['5','15 min'],['7','12.5 min']],
    'guess',[['33','33 min'],['32','32 min'],['34','34 min']]],
+  ['13/10','roundsLab','rounds',[['1','110 ÷ 8'],['3','160 ÷ 10'],['5','210 ÷ 12']],
+   'guess',[['3','3 rounds'],['2','2 rounds'],['5','5 rounds']]],
   ['14/6','diceLab','sum',[['7','6/36'],['12','1/36'],['5','4/36']],
    'guess',[['names','3/11'],['pairs','6/36'],['one','3/36']]],
+  ['14/9','tossLab','event',[['least','7/8'],['one','3/8'],['none','1/8']],
+   'guess',[['once','10/36'],['union','11/36'],['twice','12/36']]],
   ['14/10','ticketLab','rule',[['keep','2/12'],['return','4/16']],
    'guess',[['half','6/20'],['either','12/20'],['back','12/25']]]
  ]){
@@ -1531,6 +1629,16 @@ async function geometryExamples(p){
     assert.equal(label,start+'–'+(start+5)+' min')
    }else if(mode==='sum'){
     assert.equal(await checkDice(sum=>sum===Number(key)),label)
+   }else if(mode==='rounds'){
+    const [total,count]=await checkRounds([5,5,15,15,15,15,15,...Array(Number(key)).fill(25)])
+    assert.equal(total+' ÷ '+count,label)
+    assert.equal(total/count===16,key==='3')
+   }else if(mode==='event'){
+    const winning=toss=>{
+     const heads=[...toss].filter(face=>face==='H').length
+     return {least:heads>=1,one:heads===1,none:heads===0}[key]
+    }
+    assert.equal(await checkOutcomes('g[data-toss]','toss',/^[HT]{3}$/,8,winning),label)
    }else if(mode==='rule'){
     assert.equal(await checkTickets('ABCD',key==='return',(a,b)=>'AB'.includes(a)&&'AB'.includes(b)),label)
    }else if(mode==='leftcount'){
@@ -1669,7 +1777,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1677,7 +1785,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1775,6 +1883,15 @@ async function geometryExamples(p){
     const estimate=30+(9-6)/(2*9-6-3)*6
     assert.equal(Number(key)===estimate,key===correct[0])
     assert.equal(label,key+' min')
+   }else if(mode==='rounds'){
+    const [total,count]=await checkRounds([...Array(Number(key)).fill(10),20,20,20])
+    assert.equal(total/count===16,key===correct[0])
+    assert.equal(label,key+' rounds')
+   }else if(mode==='event'){
+    // The double six is a win, and must appear exactly once on every attempt.
+    const probability=await checkOutcomes('rect[data-roll]','roll',/^[1-6]{2}$/,36,pair=>pair.includes('6'))
+    assert.equal(probability,'11/36')
+    assert.equal(label===probability,key===correct[0])
    }else if(mode==='rule'){
     // Keep both orders of a mixed pair, even when the chosen fraction is wrong.
     const probability=await checkTickets('ABCDE',false,(a,b)=>'ABC'.includes(a)!=='ABC'.includes(b))
@@ -1953,6 +2070,7 @@ try{
    await run(medianMotion,'no-preference')
    await run(pilesAndPairsMotion,'no-preference')
    await run(peakAndTicketMotion,'no-preference')
+   await run(roundsAndTossMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

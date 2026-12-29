@@ -139,25 +139,26 @@ function statistics(p,s){
   }).join('')+text(320,41,['Lunch waits · min','Sorted waits · min','Shared equally · min'][s],ice)+
    line(62,253,548,253,muted,2)+text(320,308,['Five orders','Mode 4  ·  Median 5','50 ÷ 5 = 10'][s],gold)
  }
- if(p<=5||p===10){
-  const freq=[2,5,3],marks=p===4||p===5?[105,115,125]:[5,15,25]
+ if(p===10)return roundsScene(s).graphic
+ if(p<=5){
+  const freq=[2,5,3],marks=[105,115,125]
   const rows={
    4:[['Assume 115','for each score'],['Differences','−10 · 0 · +10'],['−20 + 0 + 30','10 ÷ 10 = 1','115 + 1 = 116']],
-   5:[['Step size','10 points'],['−10 ÷ 10 = −1','0 ÷ 10 = 0','10 ÷ 10 = 1'],['−2 + 0 + 3 = 1','0.1 step = 1 point','115 + 1 = 116']],
-   10:[['Mean = 16','How many?'],['Count = 7 + x','Total = 85 + 25x'],['27 = 9x','x = 3','160 ÷ 10 = 16']]
+   5:[['Step size','10 points'],['−10 ÷ 10 = −1','0 ÷ 10 = 0','10 ÷ 10 = 1'],['−2 + 0 + 3 = 1','0.1 step = 1 point','115 + 1 = 116']]
   }[p][s]
-  return text(170,44,p===10?'Missing count':'One dot per score',ice,23)+marks.map((m,i)=>{
-   const c=[violet,mint,gold][i],x=77+i*92,unknown=p===10&&s<2&&i===2
+  return text(170,44,'One dot per score',ice,23)+marks.map((m,i)=>{
+   const c=[violet,mint,gold][i],x=77+i*92
    const label=p===4&&s?['−10','0','+10'][i]:p===5&&s?['−1','0','+1'][i]:String(m)
    return box(x-44,64,88,193,'#172943','#344965')+
-    (unknown?text(x,168,s?'x':'?',gold,34):many(freq[i],j=>layer(dot(x,232-j*35,c,13),i+j,'pop')))+
-    text(x,287,label,c,26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
+    many(freq[i],j=>layer(dot(x,232-j*35,c,13),i+j,'pop'))+
+    text(x,287,label,c,26)+text(x,329,'× '+freq[i],ice,23)
   }).join('')+notes(rows)
  }
  return peakScene(s).graphic
 }
 function probability(p,s){
  if(p===6)return diceScene(s).graphic
+ if(p===9)return tossScene(s).graphic
  if(p===10)return ticketScene(s).graphic
  const rows=[
   [['One fair die','Win above 4'],['6 equal chances','1, 2, 3, 4, 5, 6'],['2 winning faces','2 ÷ 6 = 1/3']],
@@ -167,8 +168,7 @@ function probability(p,s){
   [['Two coins','One head?'],['First · Second','4 equal chances'],['HT and TH','2 ÷ 4 = 1/2']],
   null, // Dice use their own interactive grid.
   [['Hearts or kings','52 cards'],['13 hearts','4 kings','1 overlap'],['13 + 4 − 1 = 16','16/52 = 4/13']],
-  [['Green 6','Chance 2/5'],['2 shares = 6','1 share = 3'],['5 shares = 15','15 − 6 = 9 gold']],
-  [['Three fair coins','At least one H?'],['2 × 2 × 2','8 outcomes'],['Only TTT loses','1 − 1/8 = 7/8']]
+  [['Green 6','Chance 2/5'],['2 shares = 6','1 share = 3'],['5 shares = 15','15 − 6 = 9 gold']]
  ][p-1][s]
  let art=''
  if(p===1){
@@ -200,13 +200,12 @@ function probability(p,s){
     (ad&&s===2?path(`M${x+15} ${y+15}l27 27m0 -27l-27 27`,rose,4):
     text(x+28,y+38,ad?'Ad':s?'✓':'♫',ink,25)),i,'pop')
   })
- }else if(p===5||p===9){
-  const n=p===5?4:8
-  art=many(n,i=>{
-   const x=33+146*(i%2),y=n===4?96+91*Math.floor(i/2):44+70*Math.floor(i/2)
-   const label=i.toString(2).padStart(n===4?2:3,'0').replaceAll('0','H').replaceAll('1','T')
-   const win=p===5?(i===1||i===2):i!==7,c=s===2?(win?mint:rose):violet
-   return layer(box(x,y,127,n===4?77:59,s===2&&win?'#155657':'#182945',c,13)+text(x+63,y+(n===4?49:39),s?label:'?',c,28),i,'pop')
+ }else if(p===5){
+  art=many(4,i=>{
+   const x=33+146*(i%2),y=96+91*Math.floor(i/2)
+   const label=i.toString(2).padStart(2,'0').replaceAll('0','H').replaceAll('1','T')
+   const win=i===1||i===2,c=s===2?(win?mint:rose):violet
+   return layer(box(x,y,127,77,s===2&&win?'#155657':'#182945',c,13)+text(x+63,y+49,s?label:'?',c,28),i,'pop')
   })
  }else if(p===7){
   art=many(4,i=>{
@@ -1203,4 +1202,124 @@ export function ticketScene(step,key){
  if(step===0)return {graphic:fourTickets()}
  if(step===3)return onePrize(key)
  return ticketRules(key??'keep',step===2)
+}
+
+// 13.10. One column is one round. Height is its payout, in tickets.
+function roundChart(known,value,count){
+ const payouts=[...known,...Array(count).fill(value)]
+ const total=payouts.reduce((a,b)=>a+b,0)
+ const unit=known.length===7?47:68,y=221
+ const equation=total+' ÷ '+payouts.length+' = '+total/payouts.length
+ const bars=payouts.map((n,i)=>{
+  const x=64+i*unit,h=n*6,extra=i>=known.length
+  const c=extra?gold:n===5?violet:mint
+  const bar=`<rect data-payout="${n}" x="${x}" y="${y-h}" width="${unit-6}" height="${h}" rx="4" fill="${c}"/>`
+  return (extra?layer(bar,5*(i-known.length),'payoutBar'):bar)+
+   layer(text(x+unit/2-3,y-6,n,ink,26),extra?5*(i-known.length)+6:0,'angleFade')
+ }).join('')
+ const title=text(32,37,value===10&&count?count+' rounds at 10':'Tickets per round',ice,30,'start')+text(608,37,'Target · 16',rose,30,'end')
+ const target=text(30,y-16*6+9,'16',rose,27)+line(54,y-16*6,626,y-16*6,ink,6)+line(54,y-16*6,626,y-16*6,rose,4,true)
+ const label=count?layer(text(320,274,total+' tickets ÷ '+payouts.length+' rounds',ice,30)+
+   text(320,333,equation,total===16*payouts.length?mint:gold,39),count*5+2,'angleFade'):
+  text(320,275,total+' tickets in '+known.length+' known rounds',ice,30)+
+  layer(text(320,332,'How many paid '+value+'?',gold,35),5,'angleFade')
+ return {graphic:title+bars+target+line(54,y+2,626,y+2,muted,3)+label,equation,mean:total/payouts.length}
+}
+function fillShortfall(){
+ // Five horizontal units per ticket throughout. The spare nines slide
+ // into the 27-ticket gap. The new rounds keep their share of 16.
+ const track=text(320,37,'7 × 16 = 112 tickets needed',ice,32)+
+  box(40,68,425,55,mint,'none',4)+text(252,106,'85 tickets · 27 short',ink,30)+
+  box(465,68,135,55,'#47334b',rose,3)
+ const rounds=many(3,i=>{
+  const x=66+192*i
+  return box(x,211,80,55,violet,'none',4)+text(x+40,248,'16',ink,31)+
+   box(x+80,211,45,55,'none',muted,4)+
+   text(x+62,306,'16 + 9',ice,29)+text(x+62,342,'= 25',gold,29)
+ })
+ const spares=many(3,i=>{
+  const x=465+i*45,from=66+192*i+80
+  return `<g class="ticketSpare" style="--dx:${from-x}px;--delay:${.85+(2-i)*.95}s">
+   ${box(x,68,45,55,gold,ink,4)+text(x+22.5,106,'9',ink,31)}</g>`
+ })
+ return track+rounds+spares+layer(text(320,177,'3 × 9 fills the gap of 27',gold,30),54,'angleFade')
+}
+export function roundsScene(step,key){
+ if(step===2)return {graphic:fillShortfall()}
+ const practice=step===3,n=Number(key??(step===1?1:0))
+ const chart=practice?roundChart([20,20,20],10,n):roundChart([5,5,15,15,15,15,15],25,n)
+ if(practice){
+  const why={3:'Equal numbers of high and low rounds give a mean of 15. Try fewer low rounds.',
+   2:'Yes! The three high rounds have 12 tickets to spare. Two low rounds need 6 each.',
+   5:'Five low rounds make eight rounds in all. We need five in total. Three already paid 20. How many are left?'}
+  return {graphic:chart.graphic,ok:chart.mean===16,feedback:n?n+' rounds · '+why[n]:''}
+ }
+ const detail=n===3?'The three gold bars add 75 tickets and three rounds. Now 160 tickets shared across ten rounds give exactly 16 each.':
+  'Five gold bars add 125 tickets and five rounds. The mean climbs past 16. Each new round pays more than the target, so try fewer.'
+ return {graphic:chart.graphic,feedback:chart.equation+' · '+(chart.mean===16?'On target':chart.mean<16?'Below 16':'Above 16'),detail}
+}
+
+// 14.9. Keep all tosses in the same places as the winning rule changes.
+function coinQuestion(){
+ const faces=many(3,i=>{
+  const x=138+182*i,c=i===2?violet:gold
+  return `<g transform="translate(${x} 154)"><g class="coinFace" style="--delay:${i*.65}s">
+   ${dot(0,6,c,74)+dot(0,0,c,74)+oval(0,0,61,61,'none',ink,4)+text(0,21,'HHT'[i],ink,65)}
+   </g></g>`
+ })
+ return text(320,39,'Win with at least one head',ice,33)+faces+
+  layer(text(320,280,'Heads · Heads · Tails',ice,31)+text(320,336,'Does this win?',mint,36),30,'angleFade')
+}
+function tossGrid(rule,reason){
+ let hits=0
+ const cards=many(8,i=>{
+  const word=i.toString(2).padStart(3,'0').replaceAll('0','H').replaceAll('1','T')
+  const heads=word.split('H').length-1
+  const win=rule==='one'?heads===1:rule==='none'?heads===0:heads>=1
+  if(win)hits++
+  const x=16+(i%2)*195,y=16+Math.floor(i/2)*72
+  const stamp=win?path('M145 31l9 9 17 -20',mint,6):path('M148 22l18 18m0 -18l-18 18',rose,5)
+  const faces=many(3,k=>text(27+k*42,42,word[k],word[k]==='H'?gold:ice,32))
+  return `<g data-toss="${word}" ${win?'data-win=""':''} transform="translate(${x} ${y})">
+    ${box(0,0,181,60,'#1b304c','none',10)+faces+
+      layer(box(0,0,181,60,'none',win?mint:rose,10)+stamp,reason?(win?9+i*2:0):i*2,'angleFade')}
+    </g>`
+ })
+ const chance=hits+'/8'
+ const heading={least:'At least 1',one:'Exactly 1',none:'No heads'}[rule]
+ const side=reason?text(515,56,'Only loss',rose,31)+text(515,107,'TTT',rose,39)+
+  text(515,171,'1 − 1/8',ice,37)+layer(text(515,248,'= '+chance,mint,43),25,'angleFade'):
+  text(515,58,heading,ice,32)+text(515,123,hits+(hits===1?' win':' wins'),mint,33)+
+  layer(text(515,190,chance,mint,48),17,'angleFade')+text(515,265,rule==='least'?'HHT wins':'HHT loses',rule==='least'?mint:rose,30)
+ const detail=rule==='one'?'HHT has one head too many now. Only HTT, THT and TTH have exactly one head. The chance drops to three out of eight.':
+  'No heads means three tails in a row. Only TTT works. It’s the one result that loses under the original rule.'
+ return {graphic:cards+side+text(320,340,'H = heads   ·   T = tails',ice,30),feedback:heading+' · '+chance,detail}
+}
+function atLeastSix(key){
+ // A bottom row and a right column meet at a single ordered pair.
+ const unit=46,x0=58,y0=55
+ const axes=many(6,i=>text(x0+unit*i+21,36,i+1,violet,28)+text(29,y0+unit*i+30,i+1,gold,28))
+ const cells=many(36,i=>{
+  const a=1+Math.floor(i/6),b=1+i%6,hit=a===6||b===6
+  const x=x0+(b-1)*unit,y=y0+(a-1)*unit
+  const c=a===b?mint:a===6?gold:violet
+  const tile=`<rect data-roll="${a}${b}" ${hit?'data-win="" ':''}x="${x}" y="${y}" width="42" height="42" rx="6" fill="#253d5e"/>`
+  const mark=a===b?'★':'✓'
+  return tile+(hit&&key?layer(box(x,y,42,42,c,'none',6)+text(x+21,y+30,mark,ink,26),i===35?23:a===6?b*2:10+a*2,'angleFade'):'')
+ })
+ const picks={once:'10/36',union:'11/36',twice:'12/36'},ok=key==='union'
+ const hints={once:'Ten pairs have exactly one six. The starred pair has two sixes. Does that still meet the rule?',
+  union:'Yes! All but the 25 pairs in the top left win. The two winning strips share the starred corner.',
+  twice:'Both strips include the starred pair. That’s one roll of the two dice. Count it only once.'}
+ const side=key?text(484,60,'Gold six',gold,31)+text(484,113,'Purple six',violet,31)+
+  layer(text(484,183,'★  Two sixes',mint,30)+text(484,228,'Count once',ice,29),23,'angleFade')+
+  text(484,308,'Pick · '+picks[key],ok?mint:rose,32):
+  text(484,64,'Rows · gold',gold,29)+text(484,118,'Columns · purple',violet,28)+
+  layer(text(484,211,'At least',ice,34)+text(484,257,'one six?',ice,34),4,'angleFade')
+ return {graphic:axes+cells+side,ok,feedback:key?picks[key]+' · '+hints[key]:''}
+}
+export function tossScene(step,key){
+ if(step===0)return {graphic:coinQuestion()}
+ if(step===3)return atLeastSix(key)
+ return tossGrid(key??'least',step===2)
 }
