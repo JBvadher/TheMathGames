@@ -944,6 +944,86 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function wallAndRampMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('1/8/1')
+ // A pack outline must surround just the photos of that group.
+ for(const size of [3,4,9]){
+  await p.locator('#wallLab [data-pack="'+size+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   const packs=[...svg.querySelectorAll('[data-frame]')]
+   const photos=[...svg.querySelectorAll('[data-photo]')]
+   for(const t of [0,650,1800,3100]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    frames.push(packs.map(frame=>{
+     const box=frame.getBoundingClientRect()
+     const inside=photos.filter(p=>{
+      const r=p.getBoundingClientRect()
+      return r.left>=box.left&&r.top>=box.top&&r.right<=box.right&&r.bottom<=box.bottom
+     })
+     return [Number(getComputedStyle(frame.parentNode).opacity),inside.length,inside.every(p=>p.dataset.pack===frame.dataset.frame)]
+    }))
+   }
+   return frames
+  })
+  frames.forEach((frame,i)=>{
+   assert.equal(frame.length,36/size)
+   frame.forEach(([opacity,count,aligned],j)=>{
+    assert.ok(aligned&&count===size)
+    if(i)assert.ok(opacity>=frames[i-1][j][0])
+    if(j)assert.ok(opacity<=frame[j-1][0])
+    if(i===0||i===3)assert.equal(opacity,i===0?0:1)
+   })
+  })
+ }
+ await scene('1/8/2')
+ const factors=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [1200,1965,2275,2585,3200]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-factor]')].map(g=>{
+    const {x,y,width,height}=g.querySelector('rect').getBoundingClientRect()
+    return [Number(g.dataset.factor),x,y,width,height]
+   }))
+  }
+  return frames
+ })
+ for(const [i,frame] of factors.entries()){
+  assert.equal(frame.length,4)
+  for(const [j,[,x,y,w,h]] of frame.entries()){
+   for(const [,a,b] of frame.slice(j+1))assert.ok(Math.abs(x-a)>=w-.1||Math.abs(y-b)>=h-.1)
+  }
+  if(i===0||i===4)assert.deepEqual(frame.slice().sort((a,b)=>a[1]-b[1]).map(f=>f[0]),i===0?[2,3,2,3]:[2,2,3,3])
+ }
+ await scene('2/4/1')
+ for(const [start,end] of [[-2,0],[0,-2],[-2,2],[2,0]]){
+  if(start!==-2||end!==0)await p.locator('#bowlLab [data-position="'+end+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   const dot=svg.querySelector('[data-point]')
+   for(const t of [120,570,1020,1470,1920]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const m=svg.getCTM().inverse().multiply(dot.getCTM())
+    const pt=new DOMPoint(dot.cx.baseVal.value,dot.cy.baseVal.value).matrixTransform(m)
+    frames.push([(pt.x-244)/54,(145-pt.y)/32])
+   }
+   return frames
+  })
+  frames.forEach(([x,y],i)=>{
+   assert.ok(Math.abs(y-(x*x-4))<.01,JSON.stringify(frames))
+   if(i%2===0)assert.ok(Math.abs(x-(start+(end-start)*i/4))<.01,JSON.stringify(frames))
+   if(i)assert.ok((x-frames[i-1][0])*(end-start)>0)
+  })
+ }
+}
+
 async function tileMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('1/6/1')
@@ -1666,6 +1746,31 @@ async function geometryExamples(p){
   assert.equal(cells.size,cols*rows)
   return cells.size
  }
+ const checkWall=async (n,pack)=>{
+  const cells=await separateCells('rect[data-photo]','pack')
+  assert.equal(cells.length,n*n)
+  // Read the grid in visual order. Each pack must form a single rectangle.
+  cells.sort((a,b)=>a[3]-b[3]||a[2]-b[2])
+  const w=pack===4?2:3,h=pack/w
+  for(const [i,[index,,x,y]] of cells.entries()){
+   const r=Math.floor(i/n),c=i%n
+   assert.ok(Math.abs(x-cells[c][2])<.5&&Math.abs(y-cells[r*n][3])<.5)
+   if(pack)assert.equal(Number(index),Math.floor(r/h)*(n/w)+Math.floor(c/w))
+  }
+  if(pack)assert.equal(new Set(cells.map(c=>c[0])).size,n*n/pack)
+ }
+ const checkBowl=async (selector,points)=>{
+  const actual=await diagram.locator(selector).evaluateAll(nodes=>nodes.map(c=>{
+   const m=c.ownerSVGElement.getCTM().inverse().multiply(c.getCTM())
+   const p=new DOMPoint(c.cx.baseVal.value,c.cy.baseVal.value).matrixTransform(m)
+   return [p.x,p.y]
+  }))
+  assert.equal(actual.length,points.length)
+  actual.sort((a,b)=>a[0]-b[0]).forEach(([x,y],i)=>{
+   const [input,output]=points[i]
+   assert.ok(Math.abs(x-244-54*input)<.2&&Math.abs(y-145+32*output)<.2)
+  })
+ }
  const checkBags=async (count,juices,wraps)=>{
   const {bags,loose}=await diagram.evaluate(svg=>{
    const items=['g[data-juice]','g[data-wrap]']
@@ -1716,8 +1821,12 @@ async function geometryExamples(p){
    'guess',[['8','8 s'],['18','18 s'],['24','24 s']]],
   ['1/6','primeLab','first',[['8','4 × 24'],['6','6 × 12'],['5','1 × 60']],
    'guess',[['6','6'],['72','72'],['432','432']]],
+  ['1/8','wallLab','pack',[['3','12 packs'],['4','9 packs'],['9','4 packs']],
+   'guess',[['25','Pick · 25'],['5','Pick · 5'],['10','Pick · 10']]],
   ['1/11','sheetLab','side',[['10','10 cm'],['5','5 cm'],['15','15 cm']],
    'guess',[['18','18 stickers'],['6','6 stickers'],['5','5 stickers']]],
+  ['2/4','bowlLab','position',[['0','(0, −4)'],['-2','(−2, 0)'],['2','(2, 0)']],
+   'guess',[['only','3 only'],['both','0 and 3'],['minus','0 and −3']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -1806,6 +1915,22 @@ async function geometryExamples(p){
    }else if(id==='sheetLab'){
     assert.equal(await checkSheet(60,45,Number(key)),{10:24,5:108,15:12}[key])
     assert.equal(label,key+' cm')
+   }else if(id==='wallLab'){
+    await checkWall(6,Number(key))
+    assert.equal(label,(36/Number(key))+' packs')
+   }else if(id==='bowlLab'){
+    const x=Number(key)
+    await checkBowl('circle[data-point]',[[x,x*x-4]])
+    // A moving marker on a wrongly shaped track is still a wrong example.
+    const arc=await diagram.locator('path[data-track]').evaluate(path=>{
+     const m=path.ownerSVGElement.getCTM().inverse().multiply(path.getCTM())
+     return Array.from({length:17},(_,i)=>{
+      const p=path.getPointAtLength(path.getTotalLength()*i/16).matrixTransform(m)
+      return [(p.x-244)/54,p.y]
+     })
+    })
+    for(const [t,y] of arc)assert.ok(Math.abs(y-(145-32*(t*t-4)))<.6)
+    assert.ok(Math.min(...arc.map(p=>p[0]))<=-1.99&&Math.max(...arc.map(p=>p[0]))>=1.99)
    }else if(id==='beamLab'){
     await checkArc(Number(key),126)
     // A length such as 2π m must not match the end of the area 12π m².
@@ -2030,7 +2155,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -2038,7 +2163,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -2072,6 +2197,16 @@ async function geometryExamples(p){
     const count=await checkSheet(54,36,18)
     assert.equal(Number(key)===count,key===correct[0])
     assert.equal(label,key+' stickers')
+   }else if(id==='wallLab'){
+    await checkWall(5,0)
+    assert.equal(5%Number(key)===0,key===correct[0])
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · \d+/g),[label])
+   }else if(id==='bowlLab'){
+    // Zero is a root at the origin, even on a retry that omitted it.
+    const xs={only:[3],both:[0,3],minus:[0,-3]}[key]
+    assert.equal(xs.length===2&&xs.every(x=>x*(x-3)===0),key===correct[0])
+    await checkBowl('circle[data-root]',[[0,0],[3,0]])
    }else if(attr==='length'){
     const edge=diagram.locator('[data-choice]')
     assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
@@ -2174,7 +2309,7 @@ async function geometryExamples(p){
   }
   await expand()
   await p.locator('#answer summary').tap()
-  assert.ok((await p.innerText('#answer p')).includes(correct[1]))
+  assert.ok((await p.innerText('#answer p')).includes(id==='wallLab'?correct[0]:correct[1]))
   await scene(part+'/1')
   await check(examples[0])
   await scene(part+'/3')
@@ -2345,6 +2480,7 @@ try{
    await run(picnicMotion,'no-preference')
    await run(longerChapter,'reduce')
    await run(tileMotion,'no-preference')
+   await run(wallAndRampMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

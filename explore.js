@@ -1,3 +1,4 @@
+import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
 import {roundsScene,tossScene,peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
@@ -329,6 +330,10 @@ function bindShadow(step){
 }
 
 const views={
+ '1/8/1':['wall','pack','Photos in a pack',[['3','3'],['4','4'],['9','9']],wallScene],
+ '1/8/3':['wall','guess','Which number must divide n?',[['25','25'],['5','5'],['10','10']],wallScene],
+ '2/4/1':['bowl','position','Horizontal position x',[['0','0'],['-2','−2'],['2','2']],bowlScene],
+ '2/4/3':['bowl','guess','Which are the zeroes?',[['only','3 only'],['both','0 and 3'],['minus','0 and −3']],bowlScene],
  '1/6/1':['prime','first','Rows of 12 lights',[['8','8'],['6','6'],['5','5']],primeScene],
  '1/6/3':['prime','guess','Lights in each new row',[['6','6'],['72','72'],['432','432']],primeScene],
  '1/11/1':['sheet','side','Side of one square',[['10','10 cm'],['5','5 cm'],['15','15 cm']],sheetScene],

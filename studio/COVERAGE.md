@@ -4,8 +4,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 
 | Chapter | Starting picture or idea | Later reasoning | Next check |
 | --- | --- | --- | --- |
-| 1 Real Numbers | Rows of photos | Prime factors and irrationality | Show how a prime dividing a square must divide its root. Contrast a composite divisor, then adapt the irrationality proof to √3 |
-| 2 Polynomials | An input and its output | Recover zeroes and determine scale | Compare a repeated zero with two crossings |
+| 1 Real Numbers | Rows of photos | Prime factors and irrationality | Track the common prime in numerator and denominator when adapting the irrationality proof to √3 |
+| 2 Polynomials | An input and its output | Recover zeroes and determine scale | Predict how lifting a parabola changes two crossings into one touch and then no real zeroes. Try a shifted vertex |
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Test transfer with a fixed fee |
 | 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Restrict the domain to half the fountain arch |
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Recover the number of rows from the total |

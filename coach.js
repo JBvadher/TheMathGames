@@ -8,7 +8,7 @@ export const coach={
 "Sharing snacks? Look for a common factor. Timing stage lights? Jump forward. When both start together, one flashes at four, eight, twelve seconds. The other at six, twelve. Snap! Twelve is their smallest positive common multiple.",
 "Build eight and twelve from prime tiles. Match the twos across the rows. Each pair gives one tile to the highest common factor. The least common multiple gets all the rest. Same tiles, same product!",
 "A square with sides of one has a diagonal longer than one and shorter than two. Squaring that diagonal gives exactly two.",
-"A square repeats the same set of prime factors twice. If a prime turns up in the square, it had to be there before you squared the number.",
+"Six rows of six photos make thirty-six. Pack them in fours and they fit. Try just one row. Oops, two left! Four is two times two. Each six supplies one factor of two. A prime like three can't split that way.",
 "Start with a fraction you cannot simplify. If the calculation forces both numbers to be even, the fraction could be simplified. That's the contradiction.",
 "If adding two really turned an irrational number into a fraction, you could subtract two and still have a fraction. That's the impossible part.",
 "Your sticker sheet is sixty centimetres across and forty-five down. Try squares ten centimetres wide. Six fit across, but you get a five-centimetre strip at the bottom. Oops! What's the biggest side length that divides both measurements exactly?"
@@ -41,7 +41,7 @@ export const coach={
 "Think of a polynomial as a recipe. You can have a constant, a length, or a square. The powers of the variable must be whole numbers starting at zero.",
 "Read each number with the term it belongs to. The number multiplying the square comes first. The term without a variable is the constant.",
 "A zero is the input that makes the output zero. Like a mute button, the input doesn't have to be zero to make everything go quiet.",
-"Where the curve meets the horizontal axis, the height is zero. Read across for the input. The zero is a number, the point has two coordinates.",
+"On this skate ramp, the rim is at height zero. At the centre, x is zero, but you're four units below the rim. Hello, basement! Move two units left or right. Now the height is zero. So the zeroes are minus two and two.",
 "A curve can touch the axis and turn back. That still counts. Count different places where the height is zero.",
 "For a product to be zero, at least one factor has to be zero. Try switching off one bracket, then try the other.",
 "Multiply the two brackets slowly. Each middle term picks up a minus sign. That's why the sum of the roots appears with the opposite sign.",

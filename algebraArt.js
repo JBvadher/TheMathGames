@@ -1,3 +1,4 @@
+import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
 import {budgetScene} from './budget.js'
@@ -63,10 +64,7 @@ function numbers(p,s){
    (s?path('M227 65H413V251Z','none',0,0,'#29475a',false)+path('M396 65v17h17',W,2):'')+
    text(320,55+223,'1 cm',V,22)+text(175,168,'1 cm',V,22)+line(227,65,413,251,M,5,.18)+
    group(text(367,136,s?'√2':'?',M,33),.4)+note(['How long is the cut?','1² + 1² = 2','1.414² = 1.999396 ≠ 2'][s])
- if(p===8)return title('Which primes appear in a square?')+text(320,94,'6² = 6 × 6',W,35)+
-   (s===0?list(276,181,[6,6],V,80):list(200,181,s===1?[2,3,2,3]:[2,2,3,3],s===1?[V,G,V,G]:[V,V,G,G],71))+
-   (s===2?group(rect(163,144,154,74,'none',14,V)+rect(323,144,154,74,'none',14,G),.4):'')+
-   note(['Can a new prime appear?','Each 6 contributes a 2 and a 3','36 = 2² × 3²'][s])
+ if(p===8)return wallScene(s).graphic
  if(p===9)return eqs('Suppose the fraction is in lowest terms',s,['√2 = a / b','a² = 2b²    →    a = 2k','4k² = 2b²    →    b² = 2k²'],['a and b share no prime','a must be even','Both even · a contradiction'])
  return eqs('Can adding 2 hide √5?',s,['2 + √5 = a fraction?','a² = 5b²    →    5 divides a','b² = 5k²    →    5 divides b'],['Could √5 itself be a fraction?','Assume √5 = a / b in lowest terms','Subtract 2 to expose √5 again'])
 }
@@ -114,8 +112,7 @@ function polynomials(p,s){
   text(318,152,s?'(−2)²':'x²',G,35)+text(318,207,s===2?'4 − 4':'− 4',W,31)+
   group(pill(535,169,s===2?'0':'?',s===2?M:D),.3,'pop')+
   note(['Input −2 · what comes out?','Square the entire input','p(−2) = 0'][s])
- if(p===4)return graph('y = x² − 4',['Which axis tells us the zeroes?','x = 0 gives the y-intercept','y = 0 gives the zeroes'][s],
-  {curves:[[x=>x*x-4,-3,3,V]],points:!s?[]:s===1?[[0,-4,'(0, −4)',G,82,0]]:[[-2,0,'−2',M,-30,30],[2,0,'2',M,30,30]]})
+ if(p===4)return bowlScene(s).graphic
  if(p===5){
   const h=s-1
   return graph(['y = x² − 1','y = x²','y = x² + 1'][s],['Two crossings','One touch · repeated zero','No real zeroes'][s],

@@ -740,3 +740,27 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 }
 @keyframes moveFactor{from{transform:translateY(-113px)}to{transform:translateY(0)}}
 @keyframes beforeSort{from{opacity:1}to{opacity:0}}
+
+/* Move the two middle factors around each other, preserving all four. */
+@property --bowl-x{syntax:"<number>";inherits:false;initial-value:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .twoAcross{animation:pairTwos 1.55s ease-in-out 1.5s both}
+ html:not(.still) .diagram .threeAcross{animation:pairThrees 1.55s ease-in-out 1.5s both}
+ html:not(.still) .diagram .bowlMotion{
+  animation:followRamp 1.8s ease-in-out .12s both;
+  transform:translate(calc((var(--bowl-x) - var(--to)) * 54px),calc((var(--to) * var(--to) - var(--bowl-x) * var(--bowl-x)) * 32px))
+ }
+}
+@keyframes pairTwos{
+ 0%{transform:translate(148px,0)}
+ 30%{transform:translate(133px,-60px)}
+ 70%{transform:translate(15px,-60px)}
+ 100%{transform:translate(0,0)}
+}
+@keyframes pairThrees{
+ 0%{transform:translate(-148px,0)}
+ 30%{transform:translate(-133px,60px)}
+ 70%{transform:translate(-15px,60px)}
+ 100%{transform:translate(0,0)}
+}
+@keyframes followRamp{from{--bowl-x:var(--from)}to{--bowl-x:var(--to)}}
