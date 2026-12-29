@@ -150,8 +150,8 @@ export const coach={
 "Give each round a name tag with its group's midpoint. Five rounds in the middle group? That's five tags, each saying fifteen seconds. Add up the times on all ten tags and divide by ten. That's our estimate. The tags can't tell us the exact times.",
 "Pick a convenient starting value. Count how far each group lies above or below it. Add the weighted average correction back to your starting value.",
 "When the groups are equally wide, count jumps instead of individual units. Multiply by the width at the end to get back to the original scale.",
-"Imagine a queue ordered from smallest to largest. Keep a running total. Find the group where the halfway position falls.",
-"Count how many places you still need after the earlier groups. Use that fraction of the median group to estimate how far to move across the interval.",
+"Sort the eighteen fans by waiting time. No queue jumping! Two waited under ten minutes. Eight more waited from ten to just under twenty. That's ten fans so far. The middle pair, numbers nine and ten, both land in that second group.",
+"Our halfway target is nine fans. We've counted two, so we need seven of the next eight. Imagine eight equal steps from ten minutes to twenty. Take seven steps. You land at eighteen point seven five minutes. That's an estimate. We don't know each fan's exact wait.",
 "For equal class widths, look for the tallest bar first. Keep both neighbours in sight. They'll help locate the peak inside the group.",
 "Compare how far the peak rises above each neighbour. The bigger the rise from the left, the farther into the group your estimate moves.",
 "A missing frequency changes both the total count and the weighted sum. Put the unknown into both places, then use the mean to solve."

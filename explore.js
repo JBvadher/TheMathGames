@@ -1,4 +1,4 @@
-import {groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -341,6 +341,10 @@ const views={
  '13/2/3':['group','guess','Class mark in minutes',[['25','25'],['35','35'],['30','30']],groupScene],
  '13/3/1':['mean','slow','Rounds in the 20–30 s group',[['3','3 rounds'],['1','1 round'],['5','5 rounds']],meanScene],
  '13/3/3':['mean','guess','Long rides needed',[['2','2'],['4','4'],['6','6']],meanScene],
+ '13/6/1':['queue','cutoff','Waited less than (minutes)',[['10','10'],['20','20'],['30','30'],['40','40']],queueScene],
+ '13/6/3':['queue','guess','Median class in minutes',[['0','0–5'],['5','5–10'],['10','10–15'],['15','15–20']],queueScene],
+ '13/7/1':['median','before','Fans waiting under 10 min',[['2','2 fans'],['5','5 fans'],['7','7 fans']],medianScene],
+ '13/7/3':['median','guess','Estimated median in minutes',[['17.5','17.5'],['16.25','16.25'],['18.75','18.75']],medianScene],
  '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
  '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],

@@ -16,7 +16,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 10 Circles | Radius and contact | Tangent proofs and lengths | Test a tilted line through the rim against a perpendicular construction |
 | 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Compare a 60° cut with a right triangle and locate its perpendicular height |
 | 12 Surface Areas and Volumes | Water layers and five glass panels | Composite and hollow solids | Compare full and partial contact when a smaller cylinder sits on a larger one |
-| 13 Statistics | Typical values | Grouped estimates and missing frequencies | Distinguish a running count from the number in one class when locating the median |
+| 13 Statistics | Typical values | Grouped estimates and missing frequencies | Compare the busiest interval with the median class and explain the influence of neighbouring counts |
 | 14 Probability | Equally likely outcomes | Ordered pairs and changing totals | Contrast replacement with removal |
 
 For scope, consult the [2026–27 CBSE Class X syllabus](https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf). The earlier curriculum field guide contains useful textbook links alongside historical campaign notes. Use this map and MASTER_PROMPT.md for current design decisions.

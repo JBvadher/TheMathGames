@@ -128,6 +128,8 @@ function solids(p,s){
 function statistics(p,s){
  if(p===2)return groupScene(s).graphic
  if(p===3)return meanScene(s).graphic
+ if(p===6)return queueScene(s).graphic
+ if(p===7)return medianScene(s).graphic
  if(p===1){
   const scores=s?[4,4,5,7,30]:[4,7,5,4,30]
   return scores.map((v,i)=>{
@@ -151,22 +153,18 @@ function statistics(p,s){
     text(x,287,label,c,26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
   }).join('')+notes(rows)
  }
- const counts=p===6&&s?[2,10,15,18]:[2,8,5,3],Y=n=>268-n*(counts[3]===18?11:23)
+ const counts=[2,8,5,3],Y=n=>268-n*23
  const rows={
-  6:[['18 concert fans','Find the middle'],['Running total','2 → 10 → 15 → 18'],['Halfway = 9','2 < 9 < 10','10–20 min']],
-  7:[['Target = 9','Start at 10 min'],['2 before','Need 7 of 8','7/8 of the band'],['10 + 7/8 × 10','18.75 min']],
   8:[['Which band','has most waits?'],['8 people','10–20 min'],['Left 2 · Right 5','Peak leans right']],
   9:[['Peak = 8','10–20 min'],['Left rise = 6','Right drop = 3'],['6/(6 + 3) = 2/3','10 + 10 × 2/3','≈ 16.67 min']]
  }[p][s]
- const peak=p===9&&s===2,med=p===7&&s===2
+ const peak=p===9&&s===2
  return counts.map((n,i)=>{
   const x=36+i*72,c=i===1&&s?mint:violet
   return layer(box(x,Y(n),72,268-Y(n),i===1&&s?'#225e5d':'#343561',c,1)+text(x+36,Y(n)-12,String(n),c),i)
  }).join('')+many(5,i=>text(36+72*i,295,10*i,ice,21))+text(177,333,'Wait in minutes',muted,22)+
-  (p===6&&s===2?trace(`M30 ${Y(9)}H328`,gold,3)+text(71,Y(9)-12,'9',gold):'')+
-  (p===7&&s?many(7,i=>line(108+9*(i+1),Y(8),108+9*(i+1),268,'#95f0d6',1)):'')+
   (peak?trace(`M108 ${Y(8)}L180 ${Y(5)}`,gold,3)+trace(`M108 ${Y(2)}L180 ${Y(8)}`,gold,3,1):'')+
-  (peak||med?trace(peak?`M156 ${Y(6)}V268`:`M171 ${Y(8)}V268`,rose,5,3)+layer(dot(peak?156:171,peak?Y(6):Y(8),rose,7),5,'pop'):'')+
+  (peak?trace(`M156 ${Y(6)}V268`,rose,5,3)+layer(dot(156,Y(6),rose,7),5,'pop'):'')+
   notes(rows,486,273)
 }
 function probability(p,s){
@@ -829,4 +827,118 @@ export function meanScene(step,key,previous){
  if(step===1)return tagTable(Number(key??3),previous)
  if(step===2)return {graphic:shareTime()}
  return rideBalance(key)
+}
+
+// 13.6. Each row is one interval. Reading the dots down the rows gives
+// the order of the observations without inventing individual waiting times.
+const concertCounts=[2,8,5,3]
+function waitList(counts,width,mode,limit,previous){
+ const ranked=mode==='rank',cumulative=mode==='count',orders=mode==='orders'
+ const total=counts.reduce((a,b)=>a+b,0)
+ const heading=text(91,38,'Wait (min)',ice,27)+text(336,38,orders?'Orders':ranked?'Position':'Fans',ice,29)+
+  text(562,38,cumulative?'So far':'Count',ice,27)
+ const previousCount=counts.reduce((sum,n,i)=>sum+((i+1)*width<=previous?n:0),0)
+ let count=0
+ const rows=counts.map((freq,i)=>{
+  const y=81+60*i,lo=i*width,hi=lo+width
+  const chosen=orders&&limit===lo,active=cumulative&&hi<=limit
+  const hot=ranked&&count<total/2&&count+freq>total/2
+  const edge=chosen?(i===1?mint:rose):hot?gold:active?mint:'#354d6d'
+  const outline=box(18,y-26,604,52,hot?'#413927':active?'#154341':'#172943',edge,11)
+  const dots=many(freq,j=>{
+   const x=180+44*j,rank=count+j+1
+   const middle=rank===total/2||rank===total/2+1
+   const circle=`<circle data-fan="" ${active?'data-counted="" ':''}cx="${x}" cy="${y}" r="19" fill="${cumulative?'#243752':ranked&&middle?gold:chosen?edge:ice}" stroke="${cumulative?muted:'none'}" stroke-width="2"/>`
+   if(active){
+    const old=hi<=previous
+    const fill=dot(x,y,mint,19)
+    return circle+(old?fill:layer(fill,2*(rank-1-previousCount),'angleFade'))
+   }
+   if(cumulative)return circle
+   if(ranked)return circle+layer(text(x,y+9,rank,ink,25),rank,'angleFade')
+   return layer(circle,2*i+j,'angleFade')
+  })
+  count+=freq
+  const number=cumulative?(active?count:'–'):freq
+  const delay=active&&hi>previous?2*(count-previousCount):0
+  return `<g data-band="${lo}">${outline+text(90,y+10,lo+'–'+hi,ice,28)+dots+
+    layer(text(562,y+11,number,active?mint:ice,31),delay,'angleFade')}</g>`
+ })
+ return heading+rows.join('')
+}
+function concertQueue(limit,previous){
+ const included=concertCounts.slice(0,limit/10)
+ const value=included.reduce((a,b)=>a+b,0)
+ const added=previous<limit?included.slice(previous/10).reduce((a,b)=>a+b,0):0
+ const detail=limit===20?'Eight more fans waited from 10 to just under 20 minutes. Add them to the first two. That makes ten fans under 20 minutes in total.':
+  limit===30?'Five fans waited from 20 to just under 30 minutes. Add five to the ten already counted. Now 15 fans have waited less than 30 minutes.':
+  'The last two rows add five fans, then three. Now every dot is lit. The running total ends at 18, the number of fans we started with.'
+ const graphic=waitList(concertCounts,10,'count',limit,previous)+
+  layer(text(320,335,'Under '+limit+' min · '+value+' fans',mint,31),added*2,'angleFade')
+ return {graphic,detail,feedback:(included.length>1?included.join(' + ')+' = ':'')+value+' fans'}
+}
+function cafeOrders(key){
+ const ok=key==='5',range=key?key+'–'+(Number(key)+5)+' min':''
+ const hints={0:'That’s the busiest group. It ends at order 6. Find orders 8 and 9 instead.',
+  5:'Yes! Six orders came before this group. The next four take positions 7, 8, 9 and 10.',
+  10:'The first two groups already cover ten orders. Your group starts at position 11. Look one row earlier.',
+  15:'That’s the last three orders. The middle pair comes much earlier. Count six orders, then two more.'}
+ const graphic=waitList([6,4,3,3],5,'orders',Number(key))+
+  text(320,334,key?'Your choice · '+range:'16 orders · Find 8 and 9',key&&!ok?rose:mint,30)
+ return {graphic,ok,feedback:key?range+' · '+hints[key]:''}
+}
+export function queueScene(step,key,previous){
+ if(step===1)return concertQueue(Number(key??10),Number(previous??0))
+ if(step===3)return cafeOrders(key)
+ return {graphic:waitList(concertCounts,10,step===2?'rank':'question')+
+  (step===2?layer(text(320,334,'9th and 10th · 10–20 min',gold,31),21,'angleFade'):
+    text(320,334,'18 fans · Which group?',mint,31))}
+}
+
+// 13.7. The half-count is a position in the distribution. Only the portion
+// beyond the preceding cumulative frequency is measured inside this band.
+function crowd(before,inside,after){
+ return [before,inside,after].map((count,i)=>{
+  const cx=112+208*i,c=[violet,mint,muted][i]
+  return box(cx-94,11,188,90,'#172943','#374c69',14)+
+   text(cx,46,['Before','Inside','After'][i],c,27)+text(cx,85,count,ice,34)
+ }).join('')
+}
+function eighths(start,width,steps,from,colour){
+ const unit=64,travel=unit*steps,origin=unit*from
+ const fill=`<g class="bandTravel" transform="scale(${travel} 1)">${box(0,0,1,50,colour,'none',0)}</g>`
+ const track=many(8,i=>`<rect data-part="" ${i<steps?'data-used="" ':''}x="${unit*i}" width="${unit}" height="50" fill="none" stroke="#9fb5ce" stroke-width="3"/>`)
+ const marker=`<g class="bandPointer" transform="translate(${travel} 0)">
+  ${line(0,-10,0,61,gold,6)+dot(0,-10,gold,8)}</g>`
+ return `<g transform="translate(64 191)" style="--from:${origin};--to:${travel}">
+   ${box(0,0,512,50,'#243955','none',0)+fill+track+marker}</g>`+
+  text(64,285,start+' min',ice,28)+text(576,285,(start+width)+' min',ice,28)
+}
+function concertEstimate(before,previous,reason){
+ const need=9-before,estimate=10+need/8*10
+ const from=previous==null?0:9-Number(previous)
+ const math=reason?'10 + 8.75 = '+estimate+' min':'Estimate · '+estimate+' min'
+ const top=reason?text(320,48,'7 of 8 steps',ice,32)+text(320,101,'7/8 × 10 = 8.75 min',mint,34):
+  crowd(before,8,10-before)
+ const graphic=top+text(320,153,reason?'Start at 10 min':'9 − '+before+' = '+need+' of 8 steps',ice,30)+
+  eighths(10,10,need,from,mint)+layer(text(320,340,math,gold,31),28,'angleFade')
+ const detail=before===5?'Five fans counted already. To reach nine we need four more. Four of eight steps take us exactly halfway from 10 to 20 minutes.':
+  'Seven fans are already counted. We only need two more. With the same 18 fans in total, the halfway point now comes earlier in the group.'
+ return {graphic,detail,feedback:need+' of 8 steps · '+estimate+' min'}
+}
+function raceEstimate(key){
+ const ok=key==='16.25',steps=key?(Number(key)-15)*8/5:0
+ const hints={'17.5':'That’s the middle of the time group. We have 8 runners already. How many more take us to 10?',
+  '16.25':'Yes! Two more runners take us to 10. Two eighths of 5 minutes is 1.25 minutes. Add that to 15.',
+  '18.75':'That’s six steps from 15. Eight plus six would be 14 runners. We only need to reach 10.'}
+ const graphic=crowd(8,8,4)+text(320,153,key?steps+' of 8 steps':'Half of 20 = 10 runners',ice,30)+
+  eighths(15,5,steps,0,ok?mint:rose)+
+  text(320,339,key?'Your estimate · '+key+' min':'How far from 15 min?',key&&!ok?rose:mint,31)
+ return {graphic,ok,feedback:key?key+' min · '+hints[key]:''}
+}
+export function medianScene(step,key,previous){
+ if(step===0)return {graphic:crowd(2,8,8)+text(320,153,'Half of 18 = 9 fans',ice,31)+
+  layer(eighths(10,10,0,0,mint),4,'angleFade')+text(320,339,'How far from 10 min?',mint,31)}
+ if(step===3)return raceEstimate(key)
+ return concertEstimate(Number(key??2),previous,step===2)
 }

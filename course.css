@@ -655,3 +655,11 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
 @keyframes placeTime{from{transform:translateY(var(--travel-y))}to{transform:translateY(0)}}
 @keyframes spreadTag{from{transform:translateX(var(--shift))}to{transform:translateX(0)}}
 @keyframes shareTime{from{transform:scaleY(1)}to{transform:scaleY(var(--ratio))}}
+
+/* The fill and pointer measure the same fraction of the median interval. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .bandTravel{animation:fillMedian 1.8s ease-in-out .12s both}
+ html:not(.still) .diagram .bandPointer{animation:pointMedian 1.8s ease-in-out .12s both}
+}
+@keyframes fillMedian{from{transform:scaleX(var(--from))}to{transform:scaleX(var(--to))}}
+@keyframes pointMedian{from{transform:translateX(calc(var(--from) * 1px))}to{transform:translateX(calc(var(--to) * 1px))}}

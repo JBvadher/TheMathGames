@@ -910,6 +910,56 @@ async function sliceMotion(p){
  }
 }
 
+async function medianMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('13/6/1')
+ await p.locator('#queueLab [data-cutoff="40"]').tap()
+ const counts=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),frames=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,560,1190,2100,2600]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-band]')].map(row=>
+    [...row.querySelectorAll('ellipse')].filter(fill=>Number(getComputedStyle(fill.parentNode).opacity)>.1).length))
+  }
+  return frames
+ })
+ assert.deepEqual(counts[0],[2,0,0,0])
+ assert.deepEqual(counts.at(-1),[2,8,5,3])
+ for(const [i,frame] of counts.entries()){
+  const sizes=[2,8,5,3]
+  frame.forEach((value,j)=>{
+   if(i)assert.ok(value>=counts[i-1][j])
+   if(j&&value)assert.equal(frame[j-1],sizes[j-1])
+  })
+ }
+ await scene('13/7/1')
+ const check=async(from,to)=>{
+  const frames=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),samples=[]
+   for(const a of animations)a.pause()
+   for(const t of [120,1020,1920]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const at=sel=>svg.getCTM().inverse().multiply(svg.querySelector(sel).getCTM())
+    const fill=at('.bandTravel'),pointer=at('.bandPointer')
+    samples.push([fill.a,pointer.e-at('[data-part]').e])
+   }
+   return samples
+  })
+  for(const [i,values] of frames.entries()){
+   const expected=64*(from+i*(to-from)/2)
+   assert.ok(values.every(v=>Math.abs(v-expected)<.1),JSON.stringify({from,to,frames}))
+  }
+ }
+ await check(0,7)
+ for(const [before,from,to] of [[7,7,2],[5,2,4],[2,4,7]]){
+  await p.locator('#medianLab [data-before="'+before+'"]').tap()
+  await check(from,to)
+ }
+}
+
 async function groupedTimeMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('13/2/1')
@@ -1209,7 +1259,11 @@ async function geometryExamples(p){
   ['13/2','groupLab','seconds',[['10','Mark 15 s'],['9','Mark 5 s'],['20','Mark 25 s']],
    'guess',[['25','25 min'],['35','35 min'],['30','30 min']]],
   ['13/3','meanLab','slow',[['3','16 s'],['1','13.75 s'],['5','17.5 s']],
-   'guess',[['2','2 rides'],['4','4 rides'],['6','6 rides']]]
+   'guess',[['2','2 rides'],['4','4 rides'],['6','6 rides']]],
+  ['13/6','queueLab','cutoff',[['10','2 fans'],['20','10 fans'],['30','15 fans'],['40','18 fans']],
+   'guess',[['0','0–5 min'],['5','5–10 min'],['10','10–15 min'],['15','15–20 min']]],
+  ['13/7','medianLab','before',[['2','18.75 min'],['5','15 min'],['7','12.5 min']],
+   'guess',[['17.5','17.5 min'],['16.25','16.25 min'],['18.75','18.75 min']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -1264,6 +1318,23 @@ async function geometryExamples(p){
     const total=votes.reduce((sum,[mark,count])=>sum+mark*count,0)
     const rounds=votes.reduce((sum,[,count])=>sum+count,0)
     assert.equal(total/rounds+' s',label)
+   }else if(mode==='cutoff'){
+    const bands=await diagram.locator('g[data-band]').evaluateAll(nodes=>nodes.map(row=>[
+     row.querySelectorAll('circle[data-fan]').length,
+     row.querySelectorAll('circle[data-fan][data-counted]').length
+    ]))
+    const counts=[2,8,5,3],stop=Number(key)/10
+    assert.deepEqual(bands,counts.map((n,i)=>[n,i<stop?n:0]))
+    const total=counts.slice(0,stop).reduce((sum,n)=>sum+n,0)
+    assert.equal(await diagram.locator('circle[data-counted]').count(),total)
+    assert.equal(total+' fans',label)
+   }else if(mode==='before'){
+    const widths=await diagram.locator('rect[data-part]').evaluateAll(nodes=>nodes.map(r=>r.width.baseVal.value))
+    assert.equal(widths.length,8)
+    assert.ok(widths.every(w=>w>0&&Math.abs(w-widths[0])<.01),JSON.stringify(widths))
+    const used=await diagram.locator('rect[data-part][data-used]').count()
+    assert.equal(used,18/2-Number(key))
+    assert.equal(10+used/widths.length*10+' min',label)
    }else if(mode==='ends'){
     const [w,h]=await diagram.locator('rect[data-wrap]').evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value])
     const diameters=await diagram.locator('circle[data-end]').evaluateAll(nodes=>nodes.map(c=>2*c.r.baseVal.value))
@@ -1384,7 +1455,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1392,7 +1463,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow'].includes(mode)?[examples[2],examples[1],examples[0]]:[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1401,7 +1472,7 @@ async function geometryExamples(p){
   assert.equal(await selected.count(),0)
   const initial=await feedback.innerText(),[first,correct,other]=options
   let previous=initial,correctMessage
-  for(const [key,label] of [first,correct,other,correct]){
+  for(const [key,label] of [first,correct,other,...options.slice(3),correct]){
    const msg=await choose(id,attr,key,key!==correct[0])
    assert.notEqual(msg,previous)
    if(key===correct[0]){
@@ -1466,6 +1537,16 @@ async function geometryExamples(p){
    }else if(mode==='slow'){
     const x=Number(key),mean=(4*10+2*30+x*50)/(4+2+x)
     assert.equal(mean===30,key===correct[0])
+   }else if(mode==='cutoff'){
+    // The busiest band is first, but both middle orders are in the second.
+    const orders=[6,4,3,3].flatMap((n,i)=>Array(n).fill(5*i))
+    const middle=orders.slice(orders.length/2-1,orders.length/2+1)
+    assert.equal(middle.every(start=>start===Number(key)),key===correct[0])
+    assert.equal(label,key+'–'+(Number(key)+5)+' min')
+   }else if(mode==='before'){
+    const estimate=15+(20/2-8)/8*5
+    assert.equal(Number(key)===estimate,key===correct[0])
+    assert.equal(label,key+' min')
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
    previous=msg
@@ -1636,6 +1717,7 @@ try{
    await run(fenceAndLabelMotion,'no-preference')
    await run(stickerAndRoofMotion,'no-preference')
    await run(groupedTimeMotion,'no-preference')
+   await run(medianMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
