@@ -672,3 +672,22 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  from{opacity:0;transform:translateY(-24px)}
  to{opacity:1;transform:translateY(0)}
 }
+
+/* Derive the bar, diagonal and crossing from one animated frequency.
+   Static SVG coordinates give the same result with motion off. */
+@property --orders-left{syntax:"<number>";inherits:true;initial-value:2}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .firstPick{animation:pickTicket 1.4s ease-in-out .2s both}
+ html:not(.still) .diagram .movingPeak{
+  animation:changeOrders 1.45s ease-in-out both;
+  --share:calc((8 - var(--orders-left)) / (11 - var(--orders-left)));
+  --offset:calc(var(--share) - var(--fraction))
+ }
+ html:not(.still) .diagram .movingPeak .leftBar{transform-origin:0 253px;transform:scaleY(calc(var(--orders-left) / var(--new)))}
+ html:not(.still) .diagram .movingPeak .peakRise{transform-origin:0 77px;transform:scaleY(calc((8 - var(--orders-left)) / var(--rise)))}
+ html:not(.still) .diagram .movingPeak .peakPoint{transform:translateX(calc(var(--offset) * 140px))}
+ html:not(.still) .diagram .movingPeak .peakGuide{transform-origin:0 253px;transform:scaleY(calc((8 - 3 * var(--share)) / (8 - 3 * var(--fraction))))}
+ html:not(.still) .diagram .movingPeak [data-cross]{transform:translateY(calc(var(--offset) * 66px))}
+}
+@keyframes changeOrders{from{--orders-left:var(--old)}to{--orders-left:var(--new)}}
+@keyframes pickTicket{from{transform:translateY(0)}to{transform:translateY(-65px)}}

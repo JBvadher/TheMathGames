@@ -153,7 +153,7 @@ export const coach={
 "Sort the eighteen fans by waiting time. No queue jumping! Two waited under ten minutes. Eight more waited from ten to just under twenty. That's ten fans so far. The middle pair, numbers nine and ten, both land in that second group.",
 "Our halfway target is nine fans. We've counted two, so we need seven of the next eight. Imagine eight equal steps from ten minutes to twenty. Take seven steps. You land at eighteen point seven five minutes. That's an estimate. We don't know each fan's exact wait.",
 "Imagine sorting sixteen café receipts by waiting time. Six orders took under five minutes. That's the biggest pile, so it's the modal class. Now find the middle pair. Receipts eight and nine are in the next pile, from five to just under ten minutes.",
-"Compare how far the peak rises above each neighbour. The bigger the rise from the left, the farther into the group your estimate moves.",
+"Eight orders took ten to just under twenty minutes. That's our tallest bar. Now peek next door. Two orders on the left, five on the right. The taller neighbour pulls our estimate a little past fifteen minutes. Even the peak wants company!",
 "A missing frequency changes both the total count and the weighted sum. Put the unknown into both places, then use the mean to solve."
 ],
 14:[
@@ -166,6 +166,6 @@ export const coach={
 "The king of hearts belongs to both groups. Adding the counts would give that card two votes. Subtract the overlap once.",
 "Write the chance as the winning count divided by the total. Use the part you know to recover the missing number.",
 "At least one means the only way to fail is to get none. Find the combined chance of all the ways to get none, then subtract it from one.",
-"Keep the first ticket out of the bag. Now there's one fewer ticket in total. If you drew a winner, there's also one fewer winner."
+"You draw ticket A. Keep it out, and only three tickets remain. That ticket can't sneak back in! To win twice, you need B next. Drawing B first, then A, works too. Put the first ticket back and mix, and now you could draw the same ticket twice."
 ],
 }

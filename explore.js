@@ -1,4 +1,4 @@
-import {modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
+import {peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
 import {bridgeScene,mapControls,bindMap,flightControls,bindFlight} from './maps.js'
 import {budgetControls,bindBudget} from './budget.js'
@@ -349,6 +349,10 @@ const views={
  '13/8/3':['mode','guess','Modal class in minutes',[['30','30–40'],['10','10–20'],['20','20–30'],['0','0–10']],modeScene],
  '14/6/1':['dice','sum','Pick a total',[['7','7'],['12','12'],['5','5']],diceScene],
  '14/6/3':['dice','guess','Chance of at least 10',[['names','3/11'],['pairs','6/36'],['one','3/36']],diceScene],
+ '13/9/1':['peak','leftcount','Orders under 10 minutes',[['2','2'],['5','5'],['7','7']],peakScene],
+ '13/9/3':['peak','guess','Estimated mode in minutes',[['33','33'],['32','32'],['34','34']],peakScene],
+ '14/10/1':['ticket','rule','After the first draw',[['keep','Keep it out'],['return','Put it back']],ticketScene],
+ '14/10/3':['ticket','guess','Chance of exactly one winner',[['half','6/20'],['either','12/20'],['back','12/25']],ticketScene],
  '12/1/1':['tank','depth','Water depth',[['1','1 dm'],['2','2 dm'],['3','3 dm']],tankScene],
  '12/1/3':['tank','guess','Glass area in dm²',[['30','30'],['47','47'],['62','62']],tankScene],
  '9/8/1':['harbour','layout','Where are the boats?',[['right','Both right'],['apart','One each'],['left','Both left']],harbourScene],

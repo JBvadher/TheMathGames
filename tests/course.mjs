@@ -910,6 +910,76 @@ async function sliceMotion(p){
  }
 }
 
+async function peakAndTicketMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('13/9/1')
+ // Read the actual bar height at each frame. The marker should stay at
+ // the crossing even though its position is nonlinear in that height.
+ for(const [from,to] of [[2,7],[7,5],[5,2]]){
+  await p.locator('#peakLab [data-leftcount="'+to+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   const bar=svg.querySelector('.leftBar'),dot=svg.querySelector('[data-cross]')
+   const rise=svg.querySelector('.peakRise'),guide=svg.querySelector('.peakGuide path')
+   const matrix=el=>svg.getCTM().inverse().multiply(el.getCTM())
+   for(const t of [0,360,725,1090,1450]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const height=bar.height.baseVal.value*matrix(bar).d/22
+    const {x,y}=new DOMPoint(dot.cx.baseVal.value,dot.cy.baseVal.value).matrixTransform(matrix(dot))
+    const start=guide.getPointAtLength(0).matrixTransform(matrix(guide))
+    const corner=new DOMPoint(163,rise.y1.baseVal.value).matrixTransform(matrix(rise))
+    frames.push([height,x,y,start.x,start.y,corner.y])
+   }
+   return frames
+  })
+  frames.forEach(([h,x,y,gx,gy,top],i)=>{
+   const fraction=(8-h)/(11-h)
+   if(i%2===0)assert.ok(Math.abs(h-(from+(to-from)*i/4))<.02,JSON.stringify(frames))
+   assert.ok(Math.abs(x-163-140*fraction)<.2&&Math.abs(y-77-66*fraction)<.2)
+   assert.ok(Math.abs(gx-x)<.2&&Math.abs(gy-y)<.2&&Math.abs(top-253+22*h)<.2)
+  })
+ }
+ await scene('13/9/3')
+ for(const guess of [33,32,34]){
+  await p.locator('#peakLab [data-guess="'+guess+'"]').tap()
+  // A previous guess is a delivery time, never a bar height.
+  assert.equal(await diagram.locator('.movingPeak').count(),0)
+  const [x,y]=await diagram.locator('[data-cross]').evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value])
+  assert.ok(Math.abs(x-163-140/3)<.01&&y===99)
+ }
+ await scene('14/10/0')
+ const offsets=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),values=[]
+  for(const a of animations)a.pause()
+  for(const t of [200,900,1600]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   values.push(svg.getCTM().inverse().multiply(svg.querySelector('.firstPick').getCTM()).f)
+  }
+  return values
+ })
+ offsets.forEach((y,i)=>assert.ok(Math.abs(y+32.5*i)<.2,JSON.stringify(offsets)))
+ await scene('14/10/1')
+ for(const rule of ['return','keep']){
+  await p.locator('#ticketLab [data-rule="'+rule+'"]').tap()
+  const highlights=await diagram.evaluate(async svg=>{
+   const animations=svg.getAnimations({subtree:true}),frames=[]
+   for(const a of animations)a.pause()
+   for(const t of [0,1450,3000]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    frames.push([...svg.querySelectorAll('[data-cover]')].filter(g=>Number(getComputedStyle(g).opacity)>0).map(g=>g.dataset.cover))
+   }
+   return frames
+  })
+  assert.deepEqual(highlights[0],[])
+  if(rule==='keep')assert.deepEqual(highlights[1],['AA','BB','CC','DD'])
+  assert.deepEqual(highlights[2],rule==='keep'?['AA','AB','BA','BB','CC','DD']:['AA','AB','BA','BB'])
+ }
+}
+
 async function pilesAndPairsMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('13/8/1')
@@ -1291,6 +1361,28 @@ async function geometryExamples(p){
   assert.equal(positions.size,36)
   return hits+'/36'
  }
+ const checkTickets=async (letters,replace,winning)=>{
+  const cells=await diagram.locator('rect[data-pair]').evaluateAll(nodes=>nodes.map(cell=>{
+   const {x,y,width,height}=cell.getBoundingClientRect()
+   return [cell.dataset.pair,cell.hasAttribute('data-blocked'),cell.hasAttribute('data-win'),x,y,width,height]
+  }))
+  const remaining=new Set([...letters].flatMap(a=>[...letters].map(b=>a+b)))
+  const positions=new Set()
+  let possible=0,wins=0
+  for(const [pair,blocked,win,x,y,w,h] of cells){
+   assert.ok(remaining.delete(pair),'Unexpected or duplicate pair '+pair)
+   assert.ok(w>0&&h>0)
+   positions.add(x+','+y)
+   const [a,b]=pair,forbidden=!replace&&a===b
+   assert.equal(blocked,forbidden,pair)
+   assert.equal(win,!forbidden&&winning(a,b),pair)
+   if(!blocked)possible++
+   if(win)wins++
+  }
+  assert.equal(remaining.size,0)
+  assert.equal(positions.size,letters.length**2)
+  return wins+'/'+possible
+ }
  for(const [part,id,mode,examples,attr,options] of [
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
@@ -1350,8 +1442,12 @@ async function geometryExamples(p){
    'guess',[['17.5','17.5 min'],['16.25','16.25 min'],['18.75','18.75 min']]],
   ['13/8','modeLab','day',[['mon','0–5 min'],['tue','5–10 min'],['wed','15–20 min']],
    'guess',[['30','30–40 min'],['10','10–20 min'],['20','20–30 min'],['0','0–10 min']]],
+  ['13/9','peakLab','leftcount',[['2','16.67 min'],['5','15 min'],['7','12.5 min']],
+   'guess',[['33','33 min'],['32','32 min'],['34','34 min']]],
   ['14/6','diceLab','sum',[['7','6/36'],['12','1/36'],['5','4/36']],
-   'guess',[['names','3/11'],['pairs','6/36'],['one','3/36']]]
+   'guess',[['names','3/11'],['pairs','6/36'],['one','3/36']]],
+  ['14/10','ticketLab','rule',[['keep','2/12'],['return','4/16']],
+   'guess',[['half','6/20'],['either','12/20'],['back','12/25']]]
  ]){
   const lab=p.locator('#'+id),selected=lab.locator('[aria-pressed=true]')
   const feedback=lab.locator('output[aria-live=polite]')
@@ -1435,6 +1531,24 @@ async function geometryExamples(p){
     assert.equal(label,start+'–'+(start+5)+' min')
    }else if(mode==='sum'){
     assert.equal(await checkDice(sum=>sum===Number(key)),label)
+   }else if(mode==='rule'){
+    assert.equal(await checkTickets('ABCD',key==='return',(a,b)=>'AB'.includes(a)&&'AB'.includes(b)),label)
+   }else if(mode==='leftcount'){
+    const bars=await diagram.locator('rect[data-frequency]').evaluateAll(nodes=>nodes.map(bar=>{
+     const {x,width,height}=bar.getBoundingClientRect()
+     return {x,width,height}
+    }))
+    const cross=await diagram.locator('circle[data-cross]').evaluate(dot=>{
+     const {x,width}=dot.getBoundingClientRect()
+     return x+width/2
+    })
+    assert.equal(bars.length,3)
+    const counts=[Number(key),8,5],peak=bars[1]
+    assert.ok(peak.height>0&&peak.width>0)
+    bars.forEach((bar,i)=>assert.ok(Math.abs(bar.height/peak.height-counts[i]/8)<.01))
+    const fraction=(8-counts[0])/(2*8-counts[0]-5)
+    assert.ok(Math.abs((cross-peak.x)/peak.width-fraction)<.01,JSON.stringify({cross,bars}))
+    assert.equal(Math.round((10+10*fraction)*100)/100+' min',label)
    }else if(mode==='ends'){
     const [w,h]=await diagram.locator('rect[data-wrap]').evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value])
     const diameters=await diagram.locator('circle[data-end]').evaluateAll(nodes=>nodes.map(c=>2*c.r.baseVal.value))
@@ -1555,7 +1669,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1563,7 +1677,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1656,6 +1770,15 @@ async function geometryExamples(p){
     // Feedback must highlight all six winning pairs even after an incorrect guess.
     const probability=await checkDice(sum=>sum>=10)
     assert.equal(probability,'6/36')
+    assert.equal(label===probability,key===correct[0])
+   }else if(mode==='leftcount'){
+    const estimate=30+(9-6)/(2*9-6-3)*6
+    assert.equal(Number(key)===estimate,key===correct[0])
+    assert.equal(label,key+' min')
+   }else if(mode==='rule'){
+    // Keep both orders of a mixed pair, even when the chosen fraction is wrong.
+    const probability=await checkTickets('ABCDE',false,(a,b)=>'ABC'.includes(a)!=='ABC'.includes(b))
+    assert.equal(probability,'12/20')
     assert.equal(label===probability,key===correct[0])
    }
    for(const text of [msg,await diagram.textContent()])assert.ok(text.includes(label),text)
@@ -1829,6 +1952,7 @@ try{
    await run(groupedTimeMotion,'no-preference')
    await run(medianMotion,'no-preference')
    await run(pilesAndPairsMotion,'no-preference')
+   await run(peakAndTicketMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

@@ -154,19 +154,11 @@ function statistics(p,s){
     text(x,287,label,c,26)+text(x,329,unknown?'× x':'× '+freq[i],ice,23)
   }).join('')+notes(rows)
  }
- const counts=[2,8,5,3],Y=n=>268-n*23
- const rows=[['Peak = 8','10–20 min'],['Left rise = 6','Right drop = 3'],['6/(6 + 3) = 2/3','10 + 10 × 2/3','≈ 16.67 min']][s]
- const peak=s===2
- return counts.map((n,i)=>{
-  const x=36+i*72,c=i===1&&s?mint:violet
-  return layer(box(x,Y(n),72,268-Y(n),i===1&&s?'#225e5d':'#343561',c,1)+text(x+36,Y(n)-12,String(n),c),i)
- }).join('')+many(5,i=>text(36+72*i,295,10*i,ice,21))+text(177,333,'Wait in minutes',muted,22)+
-  (peak?trace(`M108 ${Y(8)}L180 ${Y(5)}`,gold,3)+trace(`M108 ${Y(2)}L180 ${Y(8)}`,gold,3,1):'')+
-  (peak?trace(`M156 ${Y(6)}V268`,rose,5,3)+layer(dot(156,Y(6),rose,7),5,'pop'):'')+
-  notes(rows,486,273)
+ return peakScene(s).graphic
 }
 function probability(p,s){
  if(p===6)return diceScene(s).graphic
+ if(p===10)return ticketScene(s).graphic
  const rows=[
   [['One fair die','Win above 4'],['6 equal chances','1, 2, 3, 4, 5, 6'],['2 winning faces','2 ÷ 6 = 1/3']],
   [['Two colours','Same chance?'],['Four equal parts','90° each'],['Green 3/4','Gold 1/4']],
@@ -176,8 +168,7 @@ function probability(p,s){
   null, // Dice use their own interactive grid.
   [['Hearts or kings','52 cards'],['13 hearts','4 kings','1 overlap'],['13 + 4 − 1 = 16','16/52 = 4/13']],
   [['Green 6','Chance 2/5'],['2 shares = 6','1 share = 3'],['5 shares = 15','15 − 6 = 9 gold']],
-  [['Three fair coins','At least one H?'],['2 × 2 × 2','8 outcomes'],['Only TTT loses','1 − 1/8 = 7/8']],
-  [['Four tickets','A and B win'],['No repeat','16 − 4 = 12'],['AB or BA','2/12 = 1/6']]
+  [['Three fair coins','At least one H?'],['2 × 2 × 2','8 outcomes'],['Only TTT loses','1 − 1/8 = 7/8']]
  ][p-1][s]
  let art=''
  if(p===1){
@@ -217,18 +208,6 @@ function probability(p,s){
    const win=p===5?(i===1||i===2):i!==7,c=s===2?(win?mint:rose):violet
    return layer(box(x,y,127,n===4?77:59,s===2&&win?'#155657':'#182945',c,13)+text(x+63,y+(n===4?49:39),s?label:'?',c,28),i,'pop')
   })
- }else if(p===10){
-  const n=4,unit=258/n
-  const label=i=>'ABCD'[i]
-  art=many(n,i=>text(64+(i+.5)*unit,50,label(i),gold,21)+text(42,65+(i+.5)*unit+7,label(i),violet,21))+
-   many(n*n,k=>{
-    const i=k%n,j=Math.floor(k/n),x=64+i*unit,y=65+j*unit
-    const out=i===j
-    const hot=i+j===1
-    const c=s===0?'#26395d':out?'#4b2b44':hot&&s===2?mint:'#294264'
-    const content=out?'×':label(j)+label(i)
-    return layer(box(x,y,unit-3,unit-3,c,'none',5)+text(x+(unit-3)/2,y+unit/2+6,s?content:'·',c===mint?ink:out?rose:ice,24),i+j,'pop')
-   })
  }else if(p===7){
   art=many(4,i=>{
    const y=65+60*i,c=i===0?rose:ice
@@ -1086,4 +1065,142 @@ export function diceScene(step,key){
  if(step===1)return targetSum(Number(key??7))
  if(step===2)return {graphic:dicePhotos()}
  return highRoll(key)
+}
+
+// 13.9. The two diagonals span the same class width. Their intersection
+// lies leftGap / (leftGap + rightGap) of the way across the modal class.
+function cafeHistogram(left,previous,step,key){
+ const practice=step===3,question=step===0,show=!question&&(!practice||key)
+ const high=practice?9:8,right=practice?3:5
+ const start=practice?30:10,width=practice?6:10
+ const rise=high-left,drop=high-right,f=rise/(rise+drop)
+ const estimate=Math.round((start+f*width)*100)/100
+ const x=163,w=140,bottom=253,unit=22,top=bottom-high*unit
+ const moving=step===1&&previous!=null&&Number(previous)!==left
+ const numbers=[left,high,right]
+ const bars=numbers.map((n,i)=>{
+  const a=x+(i-1)*w,h=unit*n,c=[violet,mint,gold][i]
+  const bar=`<rect data-frequency="${n}" x="${a}" y="${bottom-h}" width="${w}" height="${h}"
+   fill="${['#493c77','#115957','#664d26'][i]}" stroke="${c}" stroke-width="3" ${i===0?'class="leftBar"':''}/>`
+  return bar+layer(text(a+w/2,bottom-h-12,n,c,32),i===0&&moving?21:0,'angleFade')
+ }).join('')
+ const scale=many(4,i=>text(x+(i-1)*w,291,start+(i-1)*width,ice,28))
+ const crossX=x+w*f,crossY=top+drop*unit*f
+ const rising=`M${x} ${top+unit*rise}L${x+w} ${top}`
+ const falling=`M${x} ${top}L${x+w} ${top+unit*drop}`
+ const risingLine=`<line class="peakRise" x1="163" y1="${top+unit*rise}" x2="303" y2="${top}" stroke="${ice}" stroke-width="3" vector-effect="non-scaling-stroke"/>`
+ const marker=`<g class="peakPoint">
+   <g class="peakGuide">${line(crossX,crossY,crossX,bottom,rose,4,true)}</g>
+   <circle data-cross="" cx="${crossX}" cy="${crossY}" r="9" fill="${rose}" stroke="${ink}" stroke-width="3"/>
+   ${path(`M${crossX-9} ${bottom-10}l9 10l9 -10`,rose,5)}</g>`
+ const lines=show?(moving?risingLine+path(falling,ice,4)+marker:
+  trace(rising,ice,4,3)+trace(falling,ice,4,16)+layer(marker,36,'angleFade')):''
+ const changing=moving?`class="movingPeak" style="--old:${previous};--new:${left};--fraction:${f};--rise:${rise}"`:''
+ const graph=`<g ${changing}>${bars+scale+lines}</g>`
+ const gaps=question?text(537,83,'Orders',ice,30)+text(537,148,'Peak',mint,31)+text(537,193,'10–20',mint,32)+text(537,230,'minutes',mint,28):
+  text(537,65,'Left gap',violet,29)+layer(text(537,111,high+' − '+left+' = '+rise,violet,30),moving?21:0,'angleFade')+
+  text(537,195,'Right gap',gold,29)+text(537,241,high+' − '+right+' = '+drop,gold,30)
+ const caption=question?text(320,340,'Wait in minutes · Where inside?',ice,29):
+  practice?text(320,340,key?'Your pick · '+key+' min':'Delivery time in minutes',key&&Number(key)!==estimate?rose:mint,32):
+  layer(text(320,340,'Estimated mode · '+estimate+' min',ice,32),moving?22:38,'angleFade')
+ return {graphic:graph+gaps+caption,estimate}
+}
+function peakRatio(){
+ // Zoom in on the two similar triangles. The sides of length 6 and 3
+ // correspond to horizontal runs in the same 2:1 ratio.
+ const triangles=path('M112 54L390 104L112 204Z','none',0,'#51447b')+
+  path('M529 54L390 104L529 129Z','none',0,'#765227')
+ const lines=line(112,54,112,204,violet,6)+line(529,54,529,129,gold,6)+
+  trace('M112 204L529 54',ice,4)+trace('M112 54L529 129',ice,4,12)
+ return triangles+lines+text(55,136,'6',violet,38)+text(583,103,'3',gold,38)+
+  layer(dot(390,104,rose,9)+line(390,104,390,248,rose,4,true)+
+    line(112,248,390,248,violet,7)+line(390,248,529,248,gold,7)+
+    text(112,289,'10',ice,28)+text(390,289,'16.67',rose,31)+text(529,289,'20',ice,28)+
+    text(320,340,'6 to 3 · Twice as far on the left',ice,28),31,'angleFade')
+}
+export function peakScene(step,key,previous){
+ if(step===2)return {graphic:peakRatio()}
+ const practice=step===3,left=practice?6:Number(key??2)
+ const {graphic,estimate}=cafeHistogram(left,previous,step,key)
+ if(practice){
+  const hint={33:'That’s halfway. The left bar is taller than the right, so the crossing is left of centre.',
+   32:'Yes! The left gap is 3 and the gaps add to 9. A third of 6 minutes takes us 2 minutes past 30.',
+   34:'You travelled two thirds of the width. Start with the left gap, 3. What fraction of 3 + 6 is that?'}
+  return {graphic,ok:Number(key)===estimate,feedback:key?key+' min · '+hint[key]:''}
+ }
+ const detail=left===5?'Both neighbours have five orders. Equal gaps put the crossing exactly halfway along the tallest bar. Halfway from 10 to 20 is 15 minutes.':
+  'Seven orders on the left bring that bar close to the peak of eight. The crossing shifts left. The busiest group is still 10 to under 20 minutes.'
+ return {graphic,detail,feedback:'Left gap '+(8-left)+' · Right gap 3 · '+estimate+' min'}
+}
+
+// 14.10. Keep the row and column identities fixed as diagonal pairs
+// disappear and reappear. Every allowed ordered pair gets one square.
+function fourTickets(){
+ const cards=many(4,i=>{
+  const x=107+i*142,c=i<2?mint:muted
+  return `<g transform="translate(${x} 0)"><g ${i?'':'class="firstPick" transform="translate(0 -65)"'}>
+    ${box(-56,127,112,134,c,'none',14)+
+     line(-51,210,51,210,ink,3,true)+dot(-56,210,ink,8)+dot(56,210,ink,8)+
+     text(0,188,'ABCD'[i],ink,49)+text(0,245,i<2?'Win':'Blank',ink,27)}
+    </g></g>`
+ })
+ return cards+layer(text(108,43,'First',mint,28)+text(382,95,'What’s left?',ice,35)+
+  text(320,331,'Two draws · Two wins?',ice,32),23,'angleFade')
+}
+function pairTable(rule,practice,reveal){
+ const letters=practice?'ABCDE':'ABCD',size=letters.length,unit=practice?56:69,edge=unit-4
+ const win=practice?'ABC':'AB',back=rule==='return'
+ let possible=0,hits=0
+ const axes=many(size,i=>{
+  const c=win.includes(letters[i])?mint:ice
+  return text(54+unit*i+edge/2,39,letters[i],c,29)+text(27,56+unit*i+edge/2+10,letters[i],c,29)
+ })
+ const cells=many(size*size,k=>{
+  const i=Math.floor(k/size),j=k%size,a=letters[i],b=letters[j],pair=a+b
+  const blocked=!back&&i===j
+  const hit=!blocked&&(practice?win.includes(a)!==win.includes(b):win.includes(a)&&win.includes(b))
+  const x=54+j*unit,y=56+i*unit
+  if(!blocked)possible++
+  if(hit)hits++
+  const base=`<rect data-pair="${pair}" ${blocked?'data-blocked="" ':''}${hit?'data-win="" ':''}x="${x}" y="${y}" width="${edge}" height="${edge}" fill="#253d5e" rx="8"/>`
+  const label=(t,c)=>text(x+edge/2,y+edge/2+9,t,c,practice?25:28)
+  const shade=practice&&!win.includes(a)?gold:mint
+  const cover=blocked?box(x,y,edge,edge,'#5e3345','none',8)+label('×',rose):
+   box(x,y,edge,edge,shade,'none',8)+label(pair,ink)
+  const highlight=blocked||hit&&reveal
+  const delay=blocked?i*5:back?hits*4:18+hits*4
+  return base+label(pair,ice)+(highlight?`<g data-cover="${pair}" ${motion('angleFade',delay)}>${cover}</g>`:'')
+ })
+ return {graphic:axes+cells,hits,possible}
+}
+function ticketRules(rule,reason){
+ const back=rule==='return',table=pairTable(rule,false,true)
+ const chance=table.hits+'/'+table.possible
+ const sample=back?'A, B, C, D':'B, C, D'
+ const side=reason?text(485,52,'No repeats',ice,31)+text(485,115,'4 × 3 = 12',ice,32)+
+  text(485,184,'AB or BA',mint,33)+layer(text(485,254,'2/12',mint,40)+text(485,308,'= 1/6',mint,33),30,'angleFade'):
+  text(485,51,'If A is first',ice,30)+text(485,102,'Next ticket',muted,28)+
+  text(485,149,sample,ice,32)+line(379,185,591,185,'#496684',2)+
+  text(485,222,'All draws',ice,26)+text(485,262,'Two wins',mint,29)+layer(text(485,314,chance,mint,42),back?21:30,'angleFade')
+ const detail='Putting the first ticket back is called replacement. Mix again and any letter can come next. AA and BB now win too. The chance of two wins rises to one in four.'
+ return {graphic:table.graphic+side,detail,feedback:table.hits+' winning pairs · '+chance}
+}
+function onePrize(key){
+ const table=pairTable('keep',true,Boolean(key))
+ const choices={half:'6/20',either:'12/20',back:'12/25'}
+ const hints={half:'Six pairs start with a winner and end with a blank. The gold pairs work too. Count both orders.',
+  either:'Yes! The six green pairs and six gold pairs each have one winner. Five repeated pairs are impossible.',
+  back:'You found the twelve wins. Cross off AA, BB, CC, DD and EE from the 25 squares. How many pairs remain?'}
+ const ok=key==='either'
+ const side=key?text(487,56,'Win first',mint,30)+text(487,100,'6 pairs',mint,32)+
+  text(487,169,'Blank first',gold,30)+text(487,213,'6 pairs',gold,32)+
+  text(487,303,'Pick · '+choices[key],ok?mint:rose,31):
+  text(487,77,'A, B, C win',mint,31)+text(487,142,'D, E blank',ice,30)+
+  text(487,229,'Exactly',gold,31)+text(487,273,'one win?',gold,31)
+ return {graphic:table.graphic+side,ok,feedback:key?choices[key]+' · '+hints[key]:''}
+}
+export function ticketScene(step,key){
+ if(step===0)return {graphic:fourTickets()}
+ if(step===3)return onePrize(key)
+ return ticketRules(key??'keep',step===2)
 }
