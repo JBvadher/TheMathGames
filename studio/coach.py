@@ -16,7 +16,7 @@ session=ort.InferenceSession(str(folder/'kokoro-v1.0.int8.onnx'), options, provi
 voice=Kokoro.from_session(session,str(folder/'voices-v1.0.bin'))
 book=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {coach} from './coach.js';console.log(JSON.stringify(coach))"],cwd=root))
 for ch in sys.argv[2:] or book.keys():
-    assert len(book[ch])==10
+    assert len(book[ch])>=10
     for n,phrase in enumerate(book[ch],1):
         file=out/f'{ch}-{n}.mp3'
         if file.exists():continue

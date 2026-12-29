@@ -1,3 +1,4 @@
+import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
 import {budgetScene} from './budget.js'
 import {pairScene} from './pairs.js'
@@ -56,12 +57,8 @@ function numbers(p,s){
  }
  if(p===4)return bagScene(s).graphic
  if(p===5)return pulseScene(s).graphic
- if(p===6){
-  const table=s===2?[[2,2],[2,2,2,3]]:[[2,2,2],[2,2,3]]
-  return title(['Break both numbers into primes','Use the fewest shared copies','Keep every prime copy'][s])+
-   table.map((a,i)=>text(130,116+105*i,s===2?['HCF','LCM'][i]:[8,12][i],W,29)+list(240,107+i*105,a,a.map((v,j)=>j<2&&s?M:v===2?V:G),72)).join('')+
-   note(['8 × 12 = 96','Both have two copies of 2','4 × 24 = 96'][s])
- }
+ if(p===6)return primeScene(s).graphic
+ if(p===11)return sheetScene(s).graphic
  if(p===7)return title('Across a square')+rect(227,65,186,186,B,0,V)+
    (s?path('M227 65H413V251Z','none',0,0,'#29475a',false)+path('M396 65v17h17',W,2):'')+
    text(320,55+223,'1 cm',V,22)+text(175,168,'1 cm',V,22)+line(227,65,413,251,M,5,.18)+

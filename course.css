@@ -726,3 +726,17 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  96%{opacity:.7}
  100%{transform:translateX(518px);opacity:0}
 }
+
+/* The lower half of the sign travels around the top half. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .slideLights{animation:rebuildSign 2.2s ease-in-out .45s both}
+ html:not(.still) .diagram .dropPrime{animation:moveFactor .96s ease-in-out 2s both}
+ html:not(.still) .diagram .beforeSort{animation:beforeSort .35s ease-out 1.65s both}
+}
+@keyframes rebuildSign{
+ 0%{transform:translate(0,0)}
+ 60%{transform:translate(264px,0)}
+ 100%{transform:translate(264px,-88px)}
+}
+@keyframes moveFactor{from{transform:translateY(-113px)}to{transform:translateY(0)}}
+@keyframes beforeSort{from{opacity:1}to{opacity:0}}

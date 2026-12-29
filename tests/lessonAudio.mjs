@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
+import {coach} from '../coach.js'
 import {serve} from './serve.mjs'
 
 const live=process.argv.includes('--live')
@@ -121,7 +122,7 @@ async function playback(browser){
    await p.locator('#contactLab button').first().tap()
    await released('Changing a graph ends the current tip')
   }
-  for(const [part,step] of [['1/4',1],['1/4',3],['1/5',1],['1/5',3],['4/10',0],['4/10',3],['5/3',2],['5/3',3],['5/9',1],['5/9',3],['6/1',1],['6/3',1],['6/3',2],['6/3',3],['6/10',1],['6/10',3],['7/1',1],['7/1',3],['7/8',1],['7/8',3],['7/9',1],['7/9',2],['7/9',3],['7/10',1],['7/10',3],['8/1',1],['8/1',3],['8/2',1],['8/2',3],['8/3',1],['8/3',3],['8/4',1],['8/4',3],['9/1',1],['9/1',3],['9/2',1],['9/2',3],['9/3',1],['9/3',3],['9/4',1],['9/4',3],['9/5',1],['9/5',3],['9/6',1],['9/6',3],['10/2',1],['10/2',3],['9/7',1],['9/7',3],['10/3',1],['10/3',3],['10/4',1],['10/4',3],['11/2',1],['11/2',3],['9/8',1],['9/8',3],['11/3',1],['11/3',3],['11/4',1],['11/4',3],['12/1',1],['12/1',3],['11/6',1],['11/6',3],['12/3',1],['12/3',3],['11/7',1],['11/7',3],['12/8',1],['12/8',3],['13/2',1],['13/2',3],['13/3',1],['13/3',3],['13/6',1],['13/6',3],['13/7',1],['13/7',3],['13/8',1],['13/8',3],['14/6',1],['14/6',3],['13/9',1],['13/9',3],['14/10',1],['14/10',3],['13/10',1],['13/10',3],['14/9',1],['14/9',3]]){
+  for(const [part,step] of [['1/6',1],['1/6',3],['1/11',1],['1/11',3],['1/4',1],['1/4',3],['1/5',1],['1/5',3],['4/10',0],['4/10',3],['5/3',2],['5/3',3],['5/9',1],['5/9',3],['6/1',1],['6/3',1],['6/3',2],['6/3',3],['6/10',1],['6/10',3],['7/1',1],['7/1',3],['7/8',1],['7/8',3],['7/9',1],['7/9',2],['7/9',3],['7/10',1],['7/10',3],['8/1',1],['8/1',3],['8/2',1],['8/2',3],['8/3',1],['8/3',3],['8/4',1],['8/4',3],['9/1',1],['9/1',3],['9/2',1],['9/2',3],['9/3',1],['9/3',3],['9/4',1],['9/4',3],['9/5',1],['9/5',3],['9/6',1],['9/6',3],['10/2',1],['10/2',3],['9/7',1],['9/7',3],['10/3',1],['10/3',3],['10/4',1],['10/4',3],['11/2',1],['11/2',3],['9/8',1],['9/8',3],['11/3',1],['11/3',3],['11/4',1],['11/4',3],['12/1',1],['12/1',3],['11/6',1],['11/6',3],['12/3',1],['12/3',3],['11/7',1],['11/7',3],['12/8',1],['12/8',3],['13/2',1],['13/2',3],['13/3',1],['13/3',3],['13/6',1],['13/6',3],['13/7',1],['13/7',3],['13/8',1],['13/8',3],['14/6',1],['14/6',3],['13/9',1],['13/9',3],['14/10',1],['14/10',3],['13/10',1],['13/10',3],['14/9',1],['14/9',3]]){
    const path='#lesson/'+part+'/'+step
    await p.goto(url+path)
    await p.locator('.stageBottom .on[href="'+path+'"]').waitFor()
@@ -194,12 +195,12 @@ async function decode(browser){
  const p=await browser.newPage()
  try{
   await p.goto(url,{timeout:60000})
-  const seconds=await p.evaluate(async()=>{
+  const files=Object.entries(coach).flatMap(([ch,lines])=>lines.map((_,i)=>ch+'-'+(i+1)))
+  const seconds=await p.evaluate(async files=>{
    const ctx=new OfflineAudioContext(1,1,24000)
    const durations=[]
-   for(let start=0;start<140;start+=4){
-    await Promise.all(Array.from({length:4},async(_,i)=>{
-     const idx=start+i,file=(1+Math.floor(idx/10))+'-'+(1+idx%10)
+   for(let start=0;start<files.length;start+=4){
+    await Promise.all(files.slice(start,start+4).map(async file=>{
      const response=await fetch('assets/coach/'+file+'.mp3')
      if(!response.ok)throw Error(file+' returned '+response.status)
      const clip=await ctx.decodeAudioData(await response.arrayBuffer())
@@ -208,8 +209,8 @@ async function decode(browser){
     }))
    }
    return durations
-  })
-  assert.equal(seconds.length,140)
+  },files)
+  assert.equal(seconds.length,files.length)
   console.log('Decoded',seconds.length,'lesson clips with audible signal,',Math.round(seconds.reduce((a,b)=>a+b)),'seconds.')
  }finally{await p.close()}
 }

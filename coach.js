@@ -6,11 +6,12 @@ export const coach={
 "You can split sixty lots of ways. Keep breaking the pieces down until only primes remain. The order can change, but the ingredients stay the same.",
 "Try four bags. Twelve juice boxes fit, three per bag. Eighteen wraps? Four per bag, with two left over. Great for the chef, bad for the rules! Find the biggest number of bags that divides both totals evenly.",
 "Sharing snacks? Look for a common factor. Timing stage lights? Jump forward. When both start together, one flashes at four, eight, twelve seconds. The other at six, twelve. Snap! Twelve is their smallest positive common multiple.",
-"Picture two collections of primes. Take the smaller count for the common factor and the larger one for the common multiple. Together, they use every copy.",
+"Build eight and twelve from prime tiles. Match the twos across the rows. Each pair gives one tile to the highest common factor. The least common multiple gets all the rest. Same tiles, same product!",
 "A square with sides of one has a diagonal longer than one and shorter than two. Squaring that diagonal gives exactly two.",
 "A square repeats the same set of prime factors twice. If a prime turns up in the square, it had to be there before you squared the number.",
 "Start with a fraction you cannot simplify. If the calculation forces both numbers to be even, the fraction could be simplified. That's the contradiction.",
-"If adding two really turned an irrational number into a fraction, you could subtract two and still have a fraction. That's the impossible part."
+"If adding two really turned an irrational number into a fraction, you could subtract two and still have a fraction. That's the impossible part.",
+"Your sticker sheet is sixty centimetres across and forty-five down. Try squares ten centimetres wide. Six fit across, but you get a five-centimetre strip at the bottom. Oops! What's the biggest side length that divides both measurements exactly?"
 ],
 6:[
 "Zoom in on the triangle on your hoodie. The width doubles from four centimetres to eight. Double the height too, from three to six. Matching corners keep the same angles. Stretch just the width, and your triangle looks like someone sat on it.",

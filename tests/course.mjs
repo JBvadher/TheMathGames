@@ -910,6 +910,110 @@ async function sliceMotion(p){
  }
 }
 
+async function longerChapter(p){
+ // A completed ten-part chapter should retain its ticks and point to the
+ // added lesson. A saved lesson in another chapter keeps its original URL.
+ const done=Array.from({length:10},(_,i)=>'1/'+(i+1))
+ const storage='mathgames-visual-v1'
+ await p.goto(url)
+ await p.evaluate(({storage,done})=>localStorage.setItem(storage,JSON.stringify({
+  last:'2/2',at:2,done,still:true,muted:true,speed:.8
+ })),{storage,done})
+ await p.reload()
+ await p.locator('.hero a[href="#lesson/2/2/2"]').waitFor()
+ await p.locator('a[href="#chapter/1"].chapterCard').tap()
+ const next=p.locator('.intro a[href="#lesson/1/11/0"]')
+ await next.waitFor()
+ assert.equal(await p.locator('.parts .complete').count(),10)
+ await next.tap()
+ await p.locator('.stageBottom a[href="#lesson/1/11/3"]').tap()
+ await p.reload()
+ await p.locator('#sheetLab').waitFor()
+ const saved=()=>p.evaluate(s=>JSON.parse(localStorage.getItem(s)),storage)
+ assert.deepEqual(await saved(),{last:'1/11',at:3,done,still:true,muted:true,speed:.8})
+ assert.ok(await p.locator('#listen').isHidden())
+ await p.locator('[data-action=finish]').tap()
+ await p.locator('.parts').waitFor()
+ assert.equal(await p.locator('.parts .complete').count(),11)
+ assert.deepEqual((await saved()).done,[...done,'1/11'])
+ assert.equal((await saved()).last,'2/1')
+ await p.goto(url+'#lesson/1/10/3')
+ await p.locator('.stageBottom a.on[href="#lesson/1/10/3"]').waitFor()
+ await p.locator('[data-action=finish]').tap()
+ await p.locator('.stageBottom a.on[href="#lesson/1/11/0"]').waitFor()
+ assert.equal((await saved()).done.length,11)
+}
+
+async function tileMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('1/6/1')
+ const heights=await diagram.evaluate(async svg=>{
+  const frames=[],animations=svg.getAnimations({subtree:true})
+  for(const a of animations)a.pause()
+  for(const t of [0,2000,2480,2960,3600]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   frames.push([...svg.querySelectorAll('[data-prime]')].map(el=>{
+    const m=svg.getCTM().inverse().multiply(el.getCTM())
+    const rect=el.querySelector('rect')
+    return [el.dataset.row,el.dataset.team,rect.y.baseVal.value+m.f]
+   }))
+  }
+  return frames
+ })
+ for(const [i,frame] of heights.entries()){
+  assert.equal(frame.length,6)
+  for(const [row,team,y] of frame){
+   const expected=team==='hcf'?75:row==='b'?188:[75,75,131.5,188,188][i]
+   assert.ok(Math.abs(expected-y)<.2)
+  }
+ }
+ await scene('1/6/2')
+ const boards=await diagram.evaluate(async svg=>{
+  const animations=svg.getAnimations({subtree:true}),boards=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,1050,1770,2210,2650]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   boards.push([...svg.querySelectorAll('[data-bulb]')].map(bulb=>{
+    const m=svg.getCTM().inverse().multiply(bulb.getCTM())
+    return [bulb.cx.baseVal.value+m.e,bulb.cy.baseVal.value+m.f]
+   }))
+  }
+  return boards
+ })
+ for(const [i,board] of boards.entries()){
+  assert.equal(board.length,96)
+  for(const [j,[x,y]] of board.entries()){
+   const [x0,y0]=boards[0][j]
+   // The two blocks cannot pass through each other during rearrangement.
+   if(j<48)assert.ok(Math.abs(x-x0)<.2&&Math.abs(y-y0)<.2)
+   else if(i<=2)assert.ok(Math.abs(y-y0)<.2)
+   else assert.ok(Math.abs(x-x0-264)<.2)
+   if(i===4)assert.ok(Math.abs(y-(y0-(j<48?0:88)))<.2)
+  }
+ }
+ assert.ok(boards[1][48][0]>67&&boards[1][48][0]<331)
+ assert.ok(boards[3][48][1]>100&&boards[3][48][1]<188)
+ await scene('1/6/3')
+ const bands=await diagram.locator('.angleFade:has([data-practice-bulb])').evaluateAll(groups=>
+  groups.map(g=>g.querySelectorAll('[data-practice-bulb]').length))
+ assert.deepEqual(bands,Array(6).fill(72))
+ await scene('1/11/1')
+ const counts=await diagram.evaluate(async svg=>{
+  const tiles=[...svg.querySelectorAll('[data-square]')]
+  const animations=svg.getAnimations({subtree:true}),counts=[]
+  for(const a of animations)a.pause()
+  for(const t of [0,1150,2900]){
+   for(const a of animations)a.currentTime=t
+   await new Promise(requestAnimationFrame)
+   counts.push(tiles.filter(tile=>Number(getComputedStyle(tile.parentNode).opacity)>0).length)
+  }
+  return counts
+ })
+ assert.deepEqual(counts,[0,12,24])
+}
+
 async function picnicMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('1/4/1')
@@ -1519,6 +1623,49 @@ async function geometryExamples(p){
   assert.deepEqual(payouts,expected)
   return [payouts.reduce((sum,n)=>sum+n,0),payouts.length]
  }
+ const checkPrimes=async (a,b)=>{
+  const tiles=await diagram.locator('g[data-prime]').evaluateAll(nodes=>nodes.map(el=>({
+   prime:Number(el.dataset.prime),row:el.dataset.row,team:el.dataset.team
+  })))
+  const products={a:1,b:1,hcf:1,lcm:1}
+  for(const {prime,row,team} of tiles){
+   assert.ok([2,3,5].includes(prime))
+   assert.ok(['a','b'].includes(row)&&['hcf','lcm'].includes(team))
+   products[row]*=prime
+   products[team]*=prime
+  }
+  // Enumerate divisors and multiples independently, including the coprime case.
+  let hcf=Math.min(a,b),lcm=a
+  while(a%hcf||b%hcf)hcf--
+  while(lcm%b)lcm+=a
+  assert.deepEqual(products,{a,b,hcf,lcm})
+  return products
+ }
+ const checkSheet=async (width,height,side)=>{
+  const [sheet,...tiles]=await diagram.evaluate(svg=>{
+   const board=svg.querySelector('rect[data-sheet]')
+   return [board,...svg.querySelectorAll('rect[data-square]')].map(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect()
+    return {x,y,width,height}
+   })
+  })
+  const unit=sheet.width/width,edge=side*unit
+  const cols=Math.floor(width/side),rows=Math.floor(height/side)
+  assert.ok(unit>0&&Math.abs(sheet.height-height*unit)<.1)
+  assert.equal(tiles.length,cols*rows)
+  // A candidate can leave a strip. Count only complete, distinct squares.
+  const cells=new Set()
+  for(const tile of tiles){
+   const dx=tile.x-sheet.x,dy=tile.y-sheet.y
+   const col=Math.round(dx/edge),row=Math.round(dy/edge)
+   assert.ok(Math.abs(tile.width-edge)<.1&&Math.abs(tile.height-edge)<.1)
+   assert.ok(Math.abs(dx-col*edge)<.1&&Math.abs(dy-row*edge)<.1)
+   assert.ok(col>=0&&col<cols&&row>=0&&row<rows)
+   cells.add(row*cols+col)
+  }
+  assert.equal(cells.size,cols*rows)
+  return cells.size
+ }
  const checkBags=async (count,juices,wraps)=>{
   const {bags,loose}=await diagram.evaluate(svg=>{
    const items=['g[data-juice]','g[data-wrap]']
@@ -1567,6 +1714,10 @@ async function geometryExamples(p){
    'guess',[['4','4 bags'],['8','8 bags'],['12','12 bags']]],
   ['1/5','pulseLab','delay',[['0','12 s'],['2','8 s'],['1','Never']],
    'guess',[['8','8 s'],['18','18 s'],['24','24 s']]],
+  ['1/6','primeLab','first',[['8','4 × 24'],['6','6 × 12'],['5','1 × 60']],
+   'guess',[['6','6'],['72','72'],['432','432']]],
+  ['1/11','sheetLab','side',[['10','10 cm'],['5','5 cm'],['15','15 cm']],
+   'guess',[['18','18 stickers'],['6','6 stickers'],['5','5 stickers']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -1649,6 +1800,12 @@ async function geometryExamples(p){
     const next=await checkPulses(4,6,Number(key),24)
     if(next===undefined)assert.equal(Number(key)%2,1) // A gold pulse at an odd time cannot meet a blue one.
     assert.equal(label,next===undefined?'Never':next+' s')
+   }else if(id==='primeLab'){
+    const {hcf,lcm}=await checkPrimes(Number(key),12)
+    assert.equal(hcf+' × '+lcm,label)
+   }else if(id==='sheetLab'){
+    assert.equal(await checkSheet(60,45,Number(key)),{10:24,5:108,15:12}[key])
+    assert.equal(label,key+' cm')
    }else if(id==='beamLab'){
     await checkArc(Number(key),126)
     // A length such as 2π m must not match the end of the area 12π m².
@@ -1873,7 +2030,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -1881,7 +2038,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -1905,6 +2062,16 @@ async function geometryExamples(p){
     const next=await checkPulses(6,8,2,48)
     assert.equal(Number(key)===next,key===correct[0])
     assert.equal(label,key+' s')
+   }else if(id==='primeLab'){
+    const {lcm}=await checkPrimes(18,24)
+    assert.equal(Number(key)===lcm,key===correct[0])
+    // The given HCF is itself an option. Check the selected number explicitly.
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · \d+/g),['Pick · '+key])
+   }else if(id==='sheetLab'){
+    const count=await checkSheet(54,36,18)
+    assert.equal(Number(key)===count,key===correct[0])
+    assert.equal(label,key+' stickers')
    }else if(attr==='length'){
     const edge=diagram.locator('[data-choice]')
     assert.equal(await edge.getAttribute('d'),{5:'M507 97L507 277',12:'M75 277L507 277',13:'M75 277L507 97'}[key])
@@ -2176,6 +2343,8 @@ try{
    await run(peakAndTicketMotion,'no-preference')
    await run(roundsAndTossMotion,'no-preference')
    await run(picnicMotion,'no-preference')
+   await run(longerChapter,'reduce')
+   await run(tileMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

@@ -1,3 +1,4 @@
+import {primeScene,sheetScene} from './tiles.js'
 import {bagScene,pulseScene} from './picnic.js'
 import {roundsScene,tossScene,peakScene,ticketScene,modeScene,diceScene,queueScene,medianScene,groupScene,meanScene,cutScene,joinScene,fenceScene,tinScene,beamScene,tankScene,pizzaScene} from './measuresArt.js'
 import {roadScene,rollScene} from './wheels.js'
@@ -328,6 +329,10 @@ function bindShadow(step){
 }
 
 const views={
+ '1/6/1':['prime','first','Rows of 12 lights',[['8','8'],['6','6'],['5','5']],primeScene],
+ '1/6/3':['prime','guess','Lights in each new row',[['6','6'],['72','72'],['432','432']],primeScene],
+ '1/11/1':['sheet','side','Side of one square',[['10','10 cm'],['5','5 cm'],['15','15 cm']],sheetScene],
+ '1/11/3':['sheet','guess','Number of stickers',[['18','18'],['6','6'],['5','5']],sheetScene],
  '1/4/1':['bag','bags','How many identical bags?',[['4','4'],['3','3'],['6','6']],bagScene],
  '1/4/3':['bag','guess','Greatest number of bags',[['4','4'],['8','8'],['12','12']],bagScene],
  '1/5/1':['pulse','delay','First gold flash',[['0','0 s'],['2','2 s'],['1','1 s']],pulseScene],
