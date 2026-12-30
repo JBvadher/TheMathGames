@@ -1,3 +1,4 @@
+import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
@@ -208,15 +209,8 @@ function linear(p,s){
    guides:s===2?[[2,2]]:[],points:s===1?[[0,4,'4',G,33,1],[4,0,'4',G,20,-24]]:s===2?[[2,2,'(2, 2)',M,73,-18],[0,6,'6',M,49,5],[3,0,'3',M,30,5]]:[]})
  if(p===4)return rideScene(s).graphic
  if(p===5)return parcelScene(s).graphic
- if(p===6)return graph(['x + y = 3','2x + 2y = 6','Both equations'][s],
-  ['What does the second receipt add?','Divide all three terms by 2','Infinitely many shared points'][s],
-  {box:[0,4,0,4],curves:[[x=>3-x,0,3,G]],points:s===0?[[0,3,'3',G,30,-20],[3,0,'3',G,25,-25]]:
-   s===1?[[1,2,'(1, 2)',V,68,-21]]:[[0,3,'',M],[1,2,'',M],[1.5,1.5,'(1.5, 1.5)',M,87,-25],[2,1,'',M],[3,0,'',M]]})+
-  (s?'<path d="M78 113.5L441 256" stroke="'+M+'" stroke-width="6" stroke-dasharray="7 8" fill="none"/>':'')
- if(p===7)return title('Together · ₹900')+text(118,125,'Case',M,25)+text(118,211,'Headset',M,25)+
-  [0,1].map(i=>group(rect(200,88+i*86,96,58,M,9)+text(248,128+i*86,s===2?'₹200':'x',N,24)+
-   (i?rect(296,174,240,58,G,9)+text(416,213,'₹500',N):''),i*.15)).join('')+
-  note(['What does the case cost?','x + (x + 500) = 900','2x = 400   →   x = 200'][s])
+ if(p===6)return clueScene(s).graphic
+ if(p===7)return cinemaScene(s).graphic
  if(p===8||p===9)return receipt(s,p===8)
  return eqs('Compare with x + 2y = 3',s,['2x + ky = 6','2x + 4y = 6','2x + 4y = 7'],['Which k repeats the first line?','k = 4 · same line','Different total · parallel lines'])
 }

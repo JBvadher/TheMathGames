@@ -55,8 +55,8 @@ export const coach={
 "Each line is a whole collection of possible answers. The crossing is the one pair that makes both rules true at once.",
 "Gold starts five rupees ahead. Each minute, Gold adds two rupees and Green adds four. So Green catches up by two rupees a minute. After two minutes, there's just one rupee left to catch up. How about half a minute more?",
 "Picture two friends standing five steps apart on the same escalator. Both go up. The gap stays put! Green starts five rupees above Gold. Each kilometre adds two rupees to both bills, so Green stays five rupees higher.",
-"If you double every quantity and the total price, you're just describing the same deal twice. That's why one line can hide behind another.",
-"Think of substitution as swapping a nickname for a full name. The value stays the same, but now there's just one unknown to find.",
+"Two minutes on the scooter cost eleven rupees. Repeat the ride and you pay the unlock fee twice. The total? Twenty-two rupees. Same clue, different helmet! We still don't know how much of that first eleven was the unlock fee.",
+"Two cinema tickets and one booking fee cost a hundred and seventy rupees. Take away the cost of two tickets. What's left? The booking fee! Put that expression in place of the fee on the five-ticket bill. Now only the ticket price is unknown.",
 "Who ordered more tea? Line up the bills. Both include two rolls and one cup of tea. That part costs the same, so it cancels when we subtract. The extra forty rupees paid for two more cups. That's twenty rupees each.",
 "One print can't cancel all three. Imagine three friends each buying the first bundle. Together they get three prints and six frames. The bill triples too, to six hundred and ninety rupees. Now both orders have three prints, so only the extra frames explain the price difference.",
 "Try scaling the first equation to match the second. If the left sides agree but the totals disagree, no pair can fit both."

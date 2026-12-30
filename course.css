@@ -800,3 +800,17 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  }
 }
 @keyframes growBill{from{transform:scaleX(var(--initial))}to{transform:scaleX(1)}}
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .costSlice{
+  transform-box:fill-box;transform-origin:left center;
+  animation:splitCost 1.5s ease-in-out .3s both
+ }
+ html:not(.still) .diagram .feeSwap{animation:replaceFee 2.9s ease-in-out both}
+}
+@keyframes splitCost{from{transform:translateX(var(--slide)) scaleX(var(--ratio))}to{transform:translateX(0) scaleX(1)}}
+@keyframes replaceFee{
+ 0%,28%{transform:translateY(-114px);opacity:0}
+ 43%{transform:translateY(-114px);opacity:1}
+ 100%{transform:translateY(0);opacity:1}
+}

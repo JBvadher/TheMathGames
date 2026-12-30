@@ -1,3 +1,4 @@
+import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene,bindFareGraph} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
@@ -306,6 +307,10 @@ function bindShadow(step){
 }
 
 const views={
+ '3/6/1':['clue','rate','Try a price per minute',[['1','₹1/min'],['2','₹2/min'],['3','₹3/min']],clueScene],
+ '3/6/3':['clue','guess','Which gives one solution?',[['copy','Bill A'],['fresh','Bill B'],['clash','Bill C']],clueScene],
+ '3/7/1':['cinema','ticket','Try a ticket price',[['50','₹50 each'],['60','₹60 each'],['70','₹70 each']],cinemaScene],
+ '3/7/3':['cinema','guess','Fee per booking',[['50','₹50'],['80','₹80'],['40','₹40']],cinemaScene],
  '3/4/1':['ride','minute','Time on both meters',[['2','2 min'],['2.5','2.5 min'],['3','3 min']],rideScene],
  '3/4/3':['ride','guess','Green’s rate per minute',[['2','₹2/min'],['4','₹4/min'],['6','₹6/min']],rideScene],
  '3/5/1':['parcel','distance','Same distance for both',[['0','0 km'],['3','3 km'],['6','6 km']],parcelScene],

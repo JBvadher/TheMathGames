@@ -944,6 +944,75 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function priceMotion(p){
+ const {scene,diagram}=countTools(p)
+ for(const cinema of [false,true]){
+  await scene(cinema?'3/7/1':'3/6/1')
+  const rates=cinema?[50,60,70]:[1,2,3],base=cinema?170:11,scale=cinema?1.24:40
+  if(cinema)assert.equal(Number(await diagram.locator('[data-target]').evaluate(line=>line.getPointAtLength(0).x)),114+350*scale)
+  let previous=rates[0]
+  for(const index of [1,2,0,2,1,0]){
+   const price=rates[index]
+   await p.locator((cinema?'#cinemaLab [data-ticket="':'#clueLab [data-rate="')+price+'"]').tap()
+   const frames=await diagram.evaluate(async svg=>{
+    const animations=svg.getAnimations({subtree:true}),frames=[]
+    for(const a of animations)a.pause()
+    for(const t of [300,1050,1800]){
+     for(const a of animations)a.currentTime=t
+     await new Promise(requestAnimationFrame)
+     frames.push([...svg.querySelectorAll('[data-piece]')].map(r=>{
+      const m=svg.getCTM().inverse().multiply(r.getCTM())
+      return [r.x.baseVal.value*m.a+m.e,r.width.baseVal.value*m.a]
+     }))
+    }
+    return frames
+   })
+   // A fee and two units must cover the same amount even halfway through a change.
+   for(const [i,frame] of frames.entries()){
+    const rate=previous+(price-previous)*i/2
+    const fee=base-2*rate
+    assert.equal(frame.length,cinema?9:6)
+    for(const row of [frame.slice(0,3),frame.slice(3)]){
+     let left=114
+     for(const [j,[x,w]] of row.entries()){
+      const width=scale*(j?rate:fee)
+      assert.ok(Math.abs(x-left)<.1&&Math.abs(w-width)<.1,JSON.stringify({price,previous,i,j,x,left,w,width}))
+      left+=width
+     }
+    }
+   }
+   previous=price
+  }
+ }
+ await scene('3/6/2')
+ const points=await diagram.evaluate(svg=>{
+  const lines=[...svg.querySelectorAll('[data-rule]')]
+  return lines.map(line=>Array.from({length:12},(_,i)=>{
+   const pt=line.getPointAtLength(line.getTotalLength()*i/11)
+   return [(pt.x-116)/80,(273-pt.y)/16]
+  }))
+ })
+ assert.equal(points.length,2)
+ assert.deepEqual(points[0],points[1])
+ points[0].forEach(([rate,fee],i)=>{
+  assert.ok(Math.abs(rate-i/2)<.001&&Math.abs(fee+2*rate-11)<.001)
+ })
+ await scene('3/7/2')
+ const tile=await diagram.evaluate(async svg=>{
+  const g=svg.querySelector('.feeSwap')
+  const animation=g.getAnimations()[0],positions=[]
+  animation.pause()
+  for(const t of [1250,2100,2900]){
+   animation.currentTime=t
+   await new Promise(requestAnimationFrame)
+   const m=svg.getCTM().inverse().multiply(g.getCTM())
+   positions.push(m.f)
+  }
+  return positions
+ })
+ assert.ok(Math.abs(tile[0]+114)<.1&&tile[0]<tile[1]&&tile[1]<tile[2]&&Math.abs(tile[2])<.1)
+}
+
 async function fareMotion(p){
  const {scene,diagram}=countTools(p)
  for(const part of [4,5]){
@@ -2041,6 +2110,10 @@ async function geometryExamples(p){
    'guess',[['2','₹2/min'],['4','₹4/min'],['6','₹6/min']]],
   ['3/5','parcelLab','distance',[['0','0 km'],['3','3 km'],['6','6 km']],
    'guess',[['once','Plan A'],['never','Plan C'],['always','Plan B']]],
+  ['3/6','clueLab','rate',[['1','₹1/min'],['2','₹2/min'],['3','₹3/min']],
+   'guess',[['copy','Bill A'],['fresh','Bill B'],['clash','Bill C']]],
+  ['3/7','cinemaLab','ticket',[['50','₹50 each'],['60','₹60 each'],['70','₹70 each']],
+   'guess',[['50','₹50'],['80','₹80'],['40','₹40']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -2170,6 +2243,18 @@ async function geometryExamples(p){
      assert.ok(text.includes(label),text)
      const prices=text.match(/₹\d+/g)||[]
      for(const fare of fares)assert.ok(prices.includes('₹'+fare),text)
+    }
+   }else if(id==='clueLab'||id==='cinemaLab'){
+    const clue=id==='clueLab',price=Number(key)
+    const fee=(clue?11:170)-2*price
+    // Two rides pay the fixed charge twice. Five cinema tickets share one booking fee.
+    const total=clue?2*fee+4*price:fee+5*price
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [await feedback.innerText(),labels]){
+     if(!clue)assert.ok(text.includes('Target · ₹350'),text)
+     assert.deepEqual(text.match(/Fee · ₹\d+/g),['Fee · ₹'+fee])
+     assert.deepEqual(text.match(/Total · ₹\d+/g),['Total · ₹'+total])
+     assert.ok(text.includes(label),text)
     }
    }else if(id==='wireLab'){
     const count=await checkWire(0,Number(key))
@@ -2411,7 +2496,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -2419,7 +2504,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -2499,6 +2584,24 @@ async function geometryExamples(p){
      assert.equal(sameRate&&fee===8,key==='always')
      if(!sameRate)assert.equal((fee-8)/(3-rate),6)
      assert.ok(labels.includes('Gold ₹8 ₹3 ₹26 A ₹14 ₹2 ₹26 B ₹8 ₹3 ₹26 C ₹14 ₹3 ₹32'))
+    }
+   }else if(id==='clueLab'||id==='cinemaLab'){
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · (?:Bill [A-C]|₹\d+)/g),['Pick · '+label])
+    if(id==='clueLab'){
+     // Subtract one original bill per unlock. Only a nonzero time difference fixes the rate.
+     const [rides,minutes,cost]={copy:[2,4,22],fresh:[1,5,17],clash:[2,4,24]}[key]
+     const extraTime=minutes-2*rides,extraCost=cost-11*rides
+     assert.equal(extraTime!==0,key===correct[0])
+     if(extraTime){
+      const rate=extraCost/extraTime
+      assert.deepEqual([11-2*rate,rate],[7,2])
+     }else assert.equal(extraCost===0,key==='copy')
+    }else{
+     // Two small orders include one more fee than a single six-ticket order.
+     const fee=Number(key)
+     assert.equal(2*230-380===fee,key===correct[0])
+     assert.equal(2*(230-fee)===380-fee,key===correct[0])
     }
    }else if(id==='wireLab'){
     const count=await checkWire(3,Number(key)-4)
@@ -2786,6 +2889,7 @@ try{
    await run(wireMotion,'no-preference')
    await run(signalMotion,'no-preference')
    await run(fareMotion,'no-preference')
+   await run(priceMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
