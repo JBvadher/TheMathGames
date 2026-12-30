@@ -1,3 +1,4 @@
+import {rideScene,parcelScene,bindFareGraph} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
@@ -159,34 +160,7 @@ export function activate(c,p,s){
   update()
  }
  const scan=document.querySelector('#scan')
- if(!scan)return
- const time=p===4,input=scan.querySelector('input'),out=scan.querySelector('output')
- const layer=()=>{
-  const svg=document.querySelector('#picture svg')
-  let g=svg.querySelector('.probe')
-  if(!g){
-   svg.insertAdjacentHTML('beforeend','<g class="probe"><path stroke="white" stroke-dasharray="4 6" d="M0 65V256"/><circle fill="#ffce71" stroke="#101b31" stroke-width="2" r="12"/><circle fill="#63ebbf" stroke="#101b31" stroke-width="2" r="7"/></g>')
-   g=svg.querySelector('.probe')
-  }
-  return g
- }
- function update(){
-  if(!scan.isConnected)return
-  const x=+input.value,a=(time?7:10)+2*x,b=time?2+4*x:15+2*x
-  const g=layer()
-  g.style.display=scan.open?'':'none'
-  g.setAttribute('transform','translate('+(78+484*x/(time?5:6))+' 0)')
-  g.querySelectorAll('circle').forEach((mark,i)=>mark.setAttribute('cy',256-190*(i?b:a)/(time?24:30)))
-  const unit=x+(time?' min':' km')
-  const caption=document.querySelector('#picture svg text[y="325"]')
-  if(caption){
-   caption.dataset.example??=caption.textContent
-   caption.textContent=scan.open?unit+' · ₹'+a+' and ₹'+b:caption.dataset.example
-  }
-  input.setAttribute('aria-valuetext',unit)
-  out.innerHTML=`<b>${unit} · Gold ₹${a} · Green ₹${b}</b>${a===b?'Both bills match at this point.':(a>b?'Gold':'Green')+' costs ₹'+Math.abs(a-b)+' more.'}`
- }
- input.oninput=scan.ontoggle=update
+ if(scan)bindFareGraph(scan,p===4)
 }
 
 const lab=(name,controls)=>`<section class="exampleLab" id="${name}Lab">${controls}<output aria-live="polite"></output></section>`
@@ -332,6 +306,10 @@ function bindShadow(step){
 }
 
 const views={
+ '3/4/1':['ride','minute','Time on both meters',[['2','2 min'],['2.5','2.5 min'],['3','3 min']],rideScene],
+ '3/4/3':['ride','guess','Green’s rate per minute',[['2','₹2/min'],['4','₹4/min'],['6','₹6/min']],rideScene],
+ '3/5/1':['parcel','distance','Same distance for both',[['0','0 km'],['3','3 km'],['6','6 km']],parcelScene],
+ '3/5/3':['parcel','guess','Which plan never ties?',[['once','Plan A'],['always','Plan B'],['never','Plan C']],parcelScene],
  '1/10/1':['robot','move','Move from √5',[['plus','+2'],['back','−2'],['cancel','−√5']],robotScene],
  '1/10/3':['robot','guess','Which is rational?',[['add','3 + √2'],['triple','3√2'],['undo','3 + √2 − √2']],robotScene],
  '2/6/1':['mixer','input','Set the dial',[['0','0'],['4','4'],['-1','−1']],mixerScene],

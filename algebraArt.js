@@ -1,3 +1,4 @@
+import {rideScene,parcelScene} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
@@ -205,14 +206,8 @@ function linear(p,s){
   ['Start with the axes','Join (0, 4) and (4, 0)','Both lines pass through (2, 2)'][s],
   {box:[0,6,0,6],curves:s===0?[]:s===1?[[x=>4-x,0,4,G]]:[[x=>4-x,0,4,G],[x=>6-2*x,0,3,M]],
    guides:s===2?[[2,2]]:[],points:s===1?[[0,4,'4',G,33,1],[4,0,'4',G,20,-24]]:s===2?[[2,2,'(2, 2)',M,73,-18],[0,6,'6',M,49,5],[3,0,'3',M,30,5]]:[]})
- if(p===4)return graph('₹7 + 2x     and     ₹2 + 4x',
-  ['x counts minutes · y is the bill','The lead flips between 2 and 3','2.5 minutes · ₹12 per ride'][s],
-  {box:[0,5,0,24],curves:[[x=>7+2*x,0,5,G],[x=>2+4*x,0,5,M]],
-   points:[[[0,7,'7',G,33,-11],[0,2,'2',M,33,8]],[[2,11,'2 min',G,-49,-28],[3,14,'3 min',M,49,26]],[[2.5,12,'(2.5, 12)',W,0,-52]]][s],guides:s?[[s===1?2:2.5,s===1?11:12],...(s===1?[[3,14]]:[])]:[]})
- if(p===5)return graph('₹10 + 2x     and     ₹15 + 2x',
-  ['x counts kilometres','At 3 km · ₹16 and ₹21','The gap is always ₹5'][s],
-  {box:[0,6,0,30],curves:[[x=>10+2*x,0,6,G],[x=>15+2*x,0,6,M]],
-   points:!s?[[0,10,'10',G,42,18],[0,15,'15',M,42,-30]]:[[3,16,'16',G,0,31],[3,21,'21',M,0,-31]],guides:s===1?[[3,21]]:[]})
+ if(p===4)return rideScene(s).graphic
+ if(p===5)return parcelScene(s).graphic
  if(p===6)return graph(['x + y = 3','2x + 2y = 6','Both equations'][s],
   ['What does the second receipt add?','Divide all three terms by 2','Infinitely many shared points'][s],
   {box:[0,4,0,4],curves:[[x=>3-x,0,3,G]],points:s===0?[[0,3,'3',G,30,-20],[3,0,'3',G,25,-25]]:

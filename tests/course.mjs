@@ -944,6 +944,68 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function fareMotion(p){
+ const {scene,diagram}=countTools(p)
+ for(const part of [4,5]){
+  const ride=part===4,end=ride?5:6
+  const costs=x=>ride?[7+2*x,2+4*x]:[10+2*x,15+2*x]
+  await scene('3/'+part+'/1')
+  let last=0
+  const stops=ride?[2,2.5,3,2,3,2.5,2]:[0,3,6,0,6,3,0]
+  for(const [index,x] of stops.entries()){
+   if(index)await p.locator(ride?'[data-minute="'+x+'"]':'#parcelLab [data-distance="'+x+'"]').tap()
+   const frames=await diagram.evaluate(async svg=>{
+    const animations=svg.getAnimations({subtree:true}),frames=[]
+    for(const a of animations)a.pause()
+    for(const t of [350,1325,2300]){
+     for(const a of animations)a.currentTime=t
+     await new Promise(requestAnimationFrame)
+     frames.push([...svg.querySelectorAll('[data-fare]')].map(r=>{
+      const m=svg.getCTM().inverse().multiply(r.getCTM())
+      return [r.x.baseVal.value*m.a+m.e,r.width.baseVal.value*m.a/16]
+     }))
+    }
+    return frames
+   })
+   for(const [i,frame] of frames.entries()){
+    const fees=costs(last+(x-last)*i/2)
+    assert.equal(frame.length,2)
+    frame.forEach(([left,value],j)=>{
+     assert.ok(Math.abs(left-126)<.1&&Math.abs(value-fees[j])<.01,JSON.stringify({part,last,x,i,frame,fees}))
+    })
+   }
+   last=x
+  }
+  await scene('3/'+part+'/2')
+  const summary=p.locator('#scan summary'),slider=p.locator('#scan input')
+  const original=await diagram.getAttribute('aria-label')
+  await summary.tap()
+  for(let i=0;i<=2*end;i++){
+   const x=i/2
+   await slider.fill(String(x))
+   const [a,b]=costs(x)
+   assert.ok((await diagram.getAttribute('aria-label')).includes('Gold ₹'+a+' · Green ₹'+b))
+   const marks=await diagram.evaluate(svg=>[...svg.querySelectorAll('.probe circle')].map(c=>{
+    const m=svg.getCTM().inverse().multiply(c.getCTM())
+    const pos=new DOMPoint(c.cx.baseVal.value,c.cy.baseVal.value).matrixTransform(m)
+    return [pos.x,pos.y]
+   }))
+   assert.equal(marks.length,2)
+   marks.forEach(([cx,cy],j)=>{
+    assert.ok(Math.abs(cx-132-456*x/end)<.05)
+    assert.ok(Math.abs(cy-261+7*costs(x)[j])<.05)
+   })
+  }
+  await p.locator('[data-action=replay]').tap()
+  await slider.press('ArrowLeft')
+  const [a,b]=costs(end-.5)
+  assert.ok((await diagram.textContent()).includes('₹'+a+' and ₹'+b))
+  await summary.tap()
+  await p.waitForFunction(label=>document.querySelector('#picture svg').getAttribute('aria-label')===label,original)
+  assert.ok((await diagram.textContent()).includes(ride?'2.5 min · ₹12 and ₹12':'3 km · ₹16 and ₹21'))
+ }
+}
+
 async function signalMotion(p){
  const {scene,diagram}=countTools(p)
  const root=Math.sqrt(5)
@@ -1975,6 +2037,10 @@ async function geometryExamples(p){
    'guess',[['2','2 units'],['4','4 units'],['5','5 units']]],
   ['2/6','mixerLab','input',[['0','x = 0'],['4','x = 4'],['-1','x = −1']],
    'guess',[['old','−1 and 4'],['both','−2 and 5'],['mixed','−2 and 4']]],
+  ['3/4','rideLab','minute',[['2','2 min'],['2.5','2.5 min'],['3','3 min']],
+   'guess',[['2','₹2/min'],['4','₹4/min'],['6','₹6/min']]],
+  ['3/5','parcelLab','distance',[['0','0 km'],['3','3 km'],['6','6 km']],
+   'guess',[['once','Plan A'],['never','Plan C'],['always','Plan B']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -2089,6 +2155,21 @@ async function geometryExamples(p){
     for(const text of [await feedback.innerText(),labels]){
      assert.deepEqual(text.match(/Output · −?\d+/g),['Output · '+String(output).replace('-','−')])
      for(const [input,expression] of examples)assert.equal(text.includes(expression),key===input,text)
+    }
+   }else if(id==='rideLab'||id==='parcelLab'){
+    const x=Number(key),ride=id==='rideLab'
+    const fares=ride?[7+2*x,2+4*x]:[10+2*x,15+2*x]
+    const widths=await diagram.locator('rect[data-fare]').evaluateAll(bars=>bars.map(bar=>{
+     const m=bar.ownerSVGElement.getCTM().inverse().multiply(bar.getCTM())
+     return bar.width.baseVal.value*m.a
+    }))
+    assert.equal(widths.length,2)
+    fares.forEach((fare,i)=>assert.ok(Math.abs(widths[i]-16*fare)<.1,JSON.stringify({label,fares,widths})))
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [await feedback.innerText(),labels]){
+     assert.ok(text.includes(label),text)
+     const prices=text.match(/₹\d+/g)||[]
+     for(const fare of fares)assert.ok(prices.includes('₹'+fare),text)
     }
    }else if(id==='wireLab'){
     const count=await checkWire(0,Number(key))
@@ -2330,7 +2411,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -2338,7 +2419,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -2398,6 +2479,26 @@ async function geometryExamples(p){
      const hits=pair.filter(x=>(x-4)*(x+1)===6)
      assert.equal(hits.length,{old:0,both:2,mixed:1}[key])
      assert.equal(new Set(hits).size===2,key===correct[0])
+    }
+   }else if(id==='rideLab'||id==='parcelLab'){
+    const ride=id==='rideLab'
+    const pick=ride?/Pick · ₹\d+\/min/g:/Pick · Plan [A-C]/g
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(pick),['Pick · '+label])
+    if(ride){
+     const minutes=90/60
+     assert.ok(labels.includes('Gold ₹6 +1 +1 +1 = ₹9'))
+     assert.ok(labels.includes('Green ₹3'+(' +'+Number(key)/2).repeat(3)+' = ₹'+(3+Number(key)*minutes)))
+     assert.equal(6+2*minutes===3+Number(key)*minutes,key===correct[0])
+     assert.equal(label,'₹'+key+'/min')
+    }else{
+     // A meets at 6 km, B matches everywhere and C stays ₹6 higher.
+     const [fee,rate]={'Plan A':[14,2],'Plan B':[8,3],'Plan C':[14,3]}[label]
+     const sameRate=rate===3
+     assert.equal(sameRate&&fee!==8,key===correct[0])
+     assert.equal(sameRate&&fee===8,key==='always')
+     if(!sameRate)assert.equal((fee-8)/(3-rate),6)
+     assert.ok(labels.includes('Gold ₹8 ₹3 ₹26 A ₹14 ₹2 ₹26 B ₹8 ₹3 ₹26 C ₹14 ₹3 ₹32'))
     }
    }else if(id==='wireLab'){
     const count=await checkWire(3,Number(key)-4)
@@ -2684,6 +2785,7 @@ try{
    await run(wallAndRampMotion,'no-preference')
    await run(wireMotion,'no-preference')
    await run(signalMotion,'no-preference')
+   await run(fareMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }
