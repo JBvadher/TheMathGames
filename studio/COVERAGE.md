@@ -6,8 +6,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | --- | --- | --- | --- |
 | 1 Real Numbers | Rows of photos | Prime factors and irrationality | Ask a learner to undo both operations in 3 + 2√5. What changes if the multiplier is zero? |
 | 2 Polynomials | An input and its output | Recover zeroes and determine scale | Trace each middle term back to its factor. Use a negative zero and predict which signs change in the sum and product |
-| 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Predict how many solutions survive when a copied bill changes one quantity, its total, or both. Explain the difference using a graph |
-| 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Restrict the domain to half the fountain arch |
+| 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Ask for a second order that gives one solution. Compare an algebraic crossing at a negative price with a feasible café order |
+| 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Move a horizontal target to the crest. Compare how many roots lie on the full parabola and the actual jet |
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Recover the number of rows from the total |
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Compare shadows with a non-integer height ratio |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse the endpoints of a slanting bridge and check the midpoint |

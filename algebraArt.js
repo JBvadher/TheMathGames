@@ -1,3 +1,4 @@
+import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
@@ -212,7 +213,7 @@ function linear(p,s){
  if(p===6)return clueScene(s).graphic
  if(p===7)return cinemaScene(s).graphic
  if(p===8||p===9)return receipt(s,p===8)
- return eqs('Compare with x + 2y = 3',s,['2x + ky = 6','2x + 4y = 6','2x + 4y = 7'],['Which k repeats the first line?','k = 4 · same line','Different total · parallel lines'])
+ return cafeScene(s).graphic
 }
 
 // A small screenprint. The horizon is also the cut between the 3 cm
@@ -322,7 +323,7 @@ function quadratic(p,s){
   text(388,142,'3x',G)+text(284,245,'3x',G)+rect(353,199,71,71,s===2?M:N,1,M)+text(388,245,s===2?'9':'?',s===2?N:M),.14):'')+
   (s===2?group(path('M433 62h11v208h-11',W)+text(509,179,'x + 3',W),.28):'')+
   note(['Split 6x into two equal strips','Missing corner · 3 × 3','(x + 3)² = 7 + 9 = 16'][s])
- if(p===7)return eqs('2x² − 3x − 2 = 0',s,['a = 2     b = −3     c = −2','D = (−3)² − 4 × 2 × (−2)','x = (3 ± 5) / 4'],['Keep both minus signs','D = 9 + 16 = 25','x = 2 or x = −1/2'])
+ if(p===7)return jetScene(s).graphic
  if(p===8)return eqs('x² − 4x − 4 = 0',s,['D = 16 + 16 = 32','√32 = √16 × √2 = 4√2','x = (4 ± 4√2) / 2'],['Which square divides 32?','Take the 4 outside','x = 2 ± 2√2'])
  if(p===9)return contactScene(s)
  return pairScene(s)

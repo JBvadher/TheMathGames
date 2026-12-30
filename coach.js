@@ -59,7 +59,7 @@ export const coach={
 "Two cinema tickets and one booking fee cost a hundred and seventy rupees. Take away the cost of two tickets. What's left? The booking fee! Put that expression in place of the fee on the five-ticket bill. Now only the ticket price is unknown.",
 "Who ordered more tea? Line up the bills. Both include two rolls and one cup of tea. That part costs the same, so it cancels when we subtract. The extra forty rupees paid for two more cups. That's twenty rupees each.",
 "One print can't cancel all three. Imagine three friends each buying the first bundle. Together they get three prints and six frames. The bill triples too, to six hundred and ninety rupees. Now both orders have three prints, so only the extra frames explain the price difference.",
-"Try scaling the first equation to match the second. If the left sides agree but the totals disagree, no pair can fit both."
+"One wrap and two drinks cost a hundred rupees. Double the order. Two wraps and four drinks cost two hundred. Now the bill says two wraps and three drinks for a hundred and eighty. Who stole a drink? One drink disappeared, and so did twenty rupees. That's the price of a drink!"
 ],
 7:[
 "Start at the school fair gate. That's our origin. The first number, x, tells you how far across. The second, y, tells you how far up. Go three squares right and two up for the dosa stall. Two right and three up? That's the drum stage. Much louder. Much less chutney.",
@@ -104,7 +104,7 @@ export const coach={
 "Minus eight works on paper. Now try cutting it out of paper! Minus eight times minus five gives forty. A position can be left of zero, but a poster needs a positive width. Cut five centimetres wide and eight centimetres tall.",
 "Find two numbers that add to the middle coefficient and multiply to the product of the outside coefficients. Split the middle term and group the pieces.",
 "Halve the middle coefficient after making the leading coefficient one. Square that half. Add it to both sides to complete the square.",
-"Identify the three coefficients with their signs. Work out the part under the root first. Remember to divide the entire top by twice the leading coefficient.",
+"That plus or minus sign gives us two turns. Three plus five is eight. Divide by four and you get two. Three minus five is negative two. Divide by four and you get negative one half. That's behind the nozzle! Our fountain sprays to the right, so the water lands two metres ahead.",
 "Take out any perfect square inside the root. Keep the remaining root as it is. Rounding early can turn an exact solution into a near miss.",
 "Our robot fish is sneaking past a sensor. Its dot crosses the line twice. Two real roots. Lift the path until the dot just brushes the line. Busted! A touch still counts. That's one repeated root. Lift it higher and the fish slips by. No real roots.",
 "You shake my hand. We both write it down. Did we shake twice? Nice try! Four friends each write down three handshakes. That's twelve entries, but each handshake appears twice. So there were six handshakes. With eight friends, eight times seven gives fifty-six entries. Divide by two. That's twenty-eight handshakes."

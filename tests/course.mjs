@@ -944,6 +944,80 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function crossingMotion(p){
+ const {scene,diagram}=countTools(p)
+ const close=(a,b,tolerance=.12)=>assert.ok(Math.abs(a-b)<tolerance,JSON.stringify({a,b}))
+ const sample=selector=>diagram.locator(selector).evaluate(line=>{
+  const m=line.ownerSVGElement.getCTM().inverse().multiply(line.getCTM())
+  return Array.from({length:33},(_,i)=>{
+   const pt=line.getPointAtLength(line.getTotalLength()*i/32).matrixTransform(m)
+   return [pt.x,pt.y]
+  })
+ })
+ await scene('3/10/1')
+ const cuts={copy:[100,50],error:[105,52.5],fewer:[90,60]}
+ let before=cuts.copy
+ for(const key of ['error','fewer','copy','fewer','error','copy']){
+  await p.locator('#cafeLab [data-order="'+key+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const frames=[],animations=svg.getAnimations({subtree:true})
+   for(const a of animations)a.pause()
+   const line=svg.querySelector('[data-cost="second"]')
+   for(const t of [180,955,1730]){
+    for(const a of animations)a.currentTime=t
+    await new Promise(requestAnimationFrame)
+    const m=svg.getCTM().inverse().multiply(line.getCTM())
+    const left=line.getPointAtLength(0).matrixTransform(m)
+    const right=line.getPointAtLength(line.getTotalLength()).matrixTransform(m)
+    frames.push([left.x,left.y,right.x,right.y])
+   }
+   return frames
+  })
+  for(const [i,[x,y,u,v]] of frames.entries()){
+   const [a,b]=before.map((value,j)=>value+(cuts[key][j]-value)*i/2)
+   close(x,80);close(y,262-3.05*b);close(u,80+4.55*a);close(v,262)
+  }
+  before=cuts[key]
+ }
+ await scene('3/10/3')
+ for(const k of [4,6,8]){
+  await p.locator('#cafeLab [data-guess="'+k+'"]').tap()
+  for(const [x,y] of await sample('[data-rule="second"]'))close(3*(x-76)/29+k*(224-y)/18,36)
+ }
+ await scene('4/7/1')
+ await p.locator('#jetLab [data-branch="pair"]').tap()
+ for(const selector of ['[data-water]','[data-extension]']){
+  for(const [px,py] of await sample(selector)){
+   const x=(px-201)/170
+   close((267-py)/59,2+3*x-2*x*x,.012)
+  }
+ }
+ const drops=await diagram.evaluate(async svg=>{
+  const frames=[],animations=svg.getAnimations({subtree:true})
+  for(const a of animations)a.pause()
+  const drop=svg.querySelector('.streamY')
+  for(let i=0;i<=8;i++){
+   for(const a of animations)a.currentTime=450+375*i
+   await new Promise(requestAnimationFrame)
+   const m=svg.getCTM().inverse().multiply(drop.getCTM())
+   const pt=new DOMPoint(drop.cx.baseVal.value,drop.cy.baseVal.value).matrixTransform(m)
+   frames.push([pt.x,pt.y])
+  }
+  return frames
+ })
+ // At x = 3/4 the drop is at its crest, height 25/8.
+ for(const [i,[px,py]] of drops.entries()){
+  const x=i/4
+  close(px,201+170*x)
+  close(py,267-59*(2+3*x-2*x*x),.25)
+ }
+ await scene('4/7/3')
+ for(const [px,py] of await sample('[data-arch]')){
+  const x=(px-202)/122
+  close((263-py)/45,3+2*x-x*x,.012)
+ }
+}
+
 async function priceMotion(p){
  const {scene,diagram}=countTools(p)
  for(const cinema of [false,true]){
@@ -2114,6 +2188,10 @@ async function geometryExamples(p){
    'guess',[['copy','Bill A'],['fresh','Bill B'],['clash','Bill C']]],
   ['3/7','cinemaLab','ticket',[['50','₹50 each'],['60','₹60 each'],['70','₹70 each']],
    'guess',[['50','₹50'],['80','₹80'],['40','₹40']]],
+  ['3/10','cafeLab','order',[['copy','Bill A'],['error','Bill B'],['fewer','Bill C']],
+   'guess',[['4','k = 4'],['6','k = 6'],['8','k = 8']]],
+  ['4/7','jetLab','branch',[['plus','Plus'],['minus','Minus'],['pair','Both']],
+   'guess',[['2','2 m'],['4','4 m'],['3','3 m']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -2256,6 +2334,23 @@ async function geometryExamples(p){
      assert.deepEqual(text.match(/Total · ₹\d+/g),['Total · ₹'+total])
      assert.ok(text.includes(label),text)
     }
+   }else if(id==='cafeLab'){
+    // Subtract two copies of x + 2y = 100 from each candidate.
+    const [drinks,total]={copy:[4,200],error:[4,210],fewer:[3,180]}[key]
+    const relation=drinks!==4?'One crossing':total===200?'Same line':'Parallel'
+    if(drinks!==4){
+     const y=(total-200)/(drinks-4)
+     assert.deepEqual([100-2*y,y],[60,20])
+    }
+    for(const text of [await feedback.innerText(),await diagram.textContent()]){
+     assert.deepEqual(text.match(/Same line|Parallel|One crossing/g),[relation])
+    }
+   }else if(id==='jetLab'){
+    const roots=await diagram.locator('circle[data-root]').evaluateAll(nodes=>nodes.map(c=>Number(c.dataset.root)).sort((a,b)=>a-b))
+    const signs={plus:[1],minus:[-1],pair:[-1,1]}[key]
+    assert.deepEqual(roots,signs.map(sign=>(3+sign*5)/4))
+    for(const x of roots)assert.equal(2+3*x-2*x*x,0)
+    assert.deepEqual(roots.filter(x=>x>=0),key==='minus'?[]:[2])
    }else if(id==='wireLab'){
     const count=await checkWire(0,Number(key))
     assert.equal(label,count+(count===1?' zero':' zeroes'))
@@ -2496,7 +2591,7 @@ async function geometryExamples(p){
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket'].includes(mode)){
+  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch'].includes(mode)){
    await p.reload()
    await check(examples[0])
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
@@ -2504,7 +2599,7 @@ async function geometryExamples(p){
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
@@ -2602,6 +2697,24 @@ async function geometryExamples(p){
      const fee=Number(key)
      assert.equal(2*230-380===fee,key===correct[0])
      assert.equal(2*(230-fee)===380-fee,key===correct[0])
+    }
+   }else if(id==='cafeLab'||id==='jetLab'){
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    for(const text of [msg,labels])assert.deepEqual(text.match(/Pick · (?:k = \d+|\d+ m)/g),['Pick · '+label])
+    if(id==='cafeLab'){
+     // Elimination gives (k − 6)y = 6. Negative y is allowed in this abstract pair.
+     const k=Number(key)
+     assert.equal(k===6,key===correct[0])
+     if(k!==6){
+      const y=6/(k-6),x=10-2*y
+      assert.equal(3*x+k*y,36)
+      assert.deepEqual([x,y],k===4?[16,-3]:[4,3])
+     }
+    }else{
+     const [left,right]=[-1,3]
+     for(const x of [left,right])assert.equal(3+2*x-x*x,0)
+     assert.equal(right-left===Number(key),key===correct[0])
+     assert.equal(label,key+' m')
     }
    }else if(id==='wireLab'){
     const count=await checkWire(3,Number(key)-4)
@@ -2890,6 +3003,7 @@ try{
    await run(signalMotion,'no-preference')
    await run(fareMotion,'no-preference')
    await run(priceMotion,'no-preference')
+   await run(crossingMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')
    }

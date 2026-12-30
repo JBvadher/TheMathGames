@@ -814,3 +814,20 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  43%{transform:translateY(-114px);opacity:1}
  100%{transform:translateY(0);opacity:1}
 }
+
+/* At fraction t of the flight, x = 2t and h = 2 + 6t − 8t².
+   Horizontal speed is constant. Vertical displacement is 118(4t² − 3t). */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .streamX{animation:jetAcross 3s linear .45s both}
+ html:not(.still) .diagram .streamY{animation:jetHeight 3s cubic-bezier(.33333333,-1,.66666667,-.66666667) .45s both}
+}
+@keyframes jetAcross{from{transform:translateX(0)}to{transform:translateX(340px)}}
+@keyframes jetHeight{from{transform:translateY(0)}to{transform:translateY(118px)}}
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .billPivot{
+  transform-origin:80px 262px;
+  animation:changeBill 1.55s ease-in-out .18s both
+ }
+}
+@keyframes changeBill{from{transform:scale(var(--sx),var(--sy))}to{transform:scale(1)}}

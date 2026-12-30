@@ -1,3 +1,4 @@
+import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene,bindFareGraph} from './fares.js'
 import {robotScene,mixerScene} from './signals.js'
@@ -307,6 +308,10 @@ function bindShadow(step){
 }
 
 const views={
+ '3/10/1':['cafe','order','Compare a second bill',[['copy','Bill A'],['error','Bill B'],['fewer','Bill C']],cafeScene],
+ '3/10/3':['cafe','guess','Which gives no solution?',[['4','k = 4'],['6','k = 6'],['8','k = 8']],cafeScene],
+ '4/7/1':['jet','branch','Choose a sign in ±',[['plus','Plus'],['minus','Minus'],['pair','Both']],jetScene],
+ '4/7/3':['jet','guess','Width of the arch',[['2','2 m'],['3','3 m'],['4','4 m']],jetScene],
  '3/6/1':['clue','rate','Try a price per minute',[['1','₹1/min'],['2','₹2/min'],['3','₹3/min']],clueScene],
  '3/6/3':['clue','guess','Which gives one solution?',[['copy','Bill A'],['fresh','Bill B'],['clash','Bill C']],clueScene],
  '3/7/1':['cinema','ticket','Try a ticket price',[['50','₹50 each'],['60','₹60 each'],['70','₹70 each']],cinemaScene],
