@@ -786,3 +786,9 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  }
 }
 @keyframes liftHeight{from{--wire-height:var(--old)}to{--wire-height:var(--end)}}
+
+#robotLab button[data-guess="undo"]{flex:1.7}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .robotRoll{animation:rollRobot 1.95s ease-in-out .45s both}
+}
+@keyframes rollRobot{from{transform:translateX(var(--travel))}to{transform:translateX(0)}}

@@ -4,8 +4,8 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 
 | Chapter | Starting picture or idea | Later reasoning | Next check |
 | --- | --- | --- | --- |
-| 1 Real Numbers | Rows of photos | Prime factors and irrationality | After proving √5 irrational, explain when adding a number keeps the result irrational. Compare adding 2 and adding −√5 |
-| 2 Polynomials | An input and its output | Recover zeroes and determine scale | Contrast a zero product with a product equal to 6. When is it safe to set one factor to zero? |
+| 1 Real Numbers | Rows of photos | Prime factors and irrationality | Ask a learner to undo both operations in 3 + 2√5. What changes if the multiplier is zero? |
+| 2 Polynomials | An input and its output | Recover zeroes and determine scale | Trace each middle term back to its factor. Use a negative zero and predict which signs change in the sum and product |
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Test transfer with a fixed fee |
 | 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Restrict the domain to half the fountain arch |
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Recover the number of rows from the total |

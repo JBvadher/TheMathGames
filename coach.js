@@ -10,7 +10,7 @@ export const coach={
 "A square with sides of one has a diagonal longer than one and shorter than two. Squaring that diagonal gives exactly two.",
 "Six rows of six photos make thirty-six. Pack them in fours and they fit. Try just one row. Oops, two left! Four is two times two. Each six supplies one factor of two. A prime like three can't split that way.",
 "Could seven fifths be the square root of two? Squaring gives forty-nine over twenty-five. We need fifty over twenty-five. So close! Now try any fraction in simplest form. If the top and bottom are even, we can still divide both by two. So much for simplest form!",
-"If adding two really turned an irrational number into a fraction, you could subtract two and still have a fraction. That's the impossible part.",
+"Our robot has an undo button. Lucky robot! If two steps forward landed it on a fraction, two steps back would give another fraction. But we're back at the square root of five. That's irrational. So the landing spot can't be a fraction either.",
 "Your sticker sheet is sixty centimetres across and forty-five down. Try squares ten centimetres wide. Six fit across, but you get a five-centimetre strip at the bottom. Oops! What's the biggest side length that divides both measurements exactly?"
 ],
 6:[
@@ -43,7 +43,7 @@ export const coach={
 "A zero is the input that makes the output zero. Like a mute button, the input doesn't have to be zero to make everything go quiet.",
 "On this skate ramp, the rim is at height zero. At the centre, x is zero, but you're four units below the rim. Hello, basement! Move two units left or right. Now the height is zero. So the zeroes are minus two and two.",
 "The wire crosses the water line twice. Lift it until the bottom just kisses the water. Does that count? Absolutely! One touch, one zero. Lift it again and the wire stays dry. No zeroes.",
-"For a product to be zero, at least one factor has to be zero. Try switching off one bracket, then try the other.",
+"This DJ has a very unusual mixer. It multiplies! Try four. Four minus four gives zero. The other channel gives five. Zero times five? Silence! Try negative one. Now the second channel gives zero. Same silence, different culprit.",
 "Multiply the two brackets slowly. Each middle term picks up a minus sign. That's why the sum of the roots appears with the opposite sign.",
 "First divide every term by the leading coefficient. Zero divided by that number is still zero, so the roots don't move.",
 "A negative product needs opposite signs. The negative sum tells you the bigger number in size must be negative. Check both clues.",

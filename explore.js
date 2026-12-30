@@ -1,3 +1,4 @@
+import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
@@ -331,6 +332,10 @@ function bindShadow(step){
 }
 
 const views={
+ '1/10/1':['robot','move','Move from √5',[['plus','+2'],['back','−2'],['cancel','−√5']],robotScene],
+ '1/10/3':['robot','guess','Which is rational?',[['add','3 + √2'],['triple','3√2'],['undo','3 + √2 − √2']],robotScene],
+ '2/6/1':['mixer','input','Set the dial',[['0','0'],['4','4'],['-1','−1']],mixerScene],
+ '2/6/3':['mixer','guess','Which two settings give 6?',[['old','−1 and 4'],['both','−2 and 5'],['mixed','−2 and 4']],mixerScene],
  '1/9/1':['proof','ratio','Try a diagonal length in cm',[['7/5','7/5'],['10/7','10/7'],['17/12','17/12']],proofScene],
  '1/9/3':['proof','guess','What does b² equal?',[['nine','9k²'],['three','3k²'],['one','k²']],proofScene],
  '2/5/1':['wire','lift','Height of the lowest point',[['-1','−1'],['0','0'],['1','1']],wireScene],

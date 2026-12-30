@@ -1,3 +1,4 @@
+import {robotScene,mixerScene} from './signals.js'
 import {proofScene,wireScene} from './waterline.js'
 import {bowlScene,wallScene} from './wall.js'
 import {primeScene,sheetScene} from './tiles.js'
@@ -67,7 +68,7 @@ function numbers(p,s){
    group(text(367,136,s?'√2':'?',M,33),.4)+note(['How long is the cut?','1² + 1² = 2','1.414² = 1.999396 ≠ 2'][s])
  if(p===8)return wallScene(s).graphic
  if(p===9)return proofScene(s).graphic
- return eqs('Can adding 2 hide √5?',s,['2 + √5 = a fraction?','a² = 5b²    →    5 divides a','b² = 5k²    →    5 divides b'],['Could √5 itself be a fraction?','Assume √5 = a / b in lowest terms','Subtract 2 to expose √5 again'])
+ if(p===10)return robotScene(s).graphic
 }
 export function algebraArt(ch,part,step){
  return [numbers,polynomials,linear,quadratic,progression][ch-1](part,step)
@@ -115,12 +116,7 @@ function polynomials(p,s){
   note(['Input −2 · what comes out?','Square the entire input','p(−2) = 0'][s])
  if(p===4)return bowlScene(s).graphic
  if(p===5)return wireScene(s).graphic
- if(p===6)return title('Which factor turns zero?')+
-  text(320,94,'(x − 4)(x + 1) = 0',W,33)+[0,1].map(i=>{
-   const x=174+i*293
-   return group(rect(x-116,124,232,132,B,16,i<s?M:F)+text(x,179,['x − 4','x + 1'][i],i<s?M:W,32)+
-    text(x,230,i<s?['4 − 4 = 0','−1 + 1 = 0'][i]:'?',D),i*.2)
-  }).join('')+note(['Find both passwords','x = 4 opens the gate','x = 4 or x = −1'][s])
+ if(p===6)return mixerScene(s).graphic
  if(p===7)return title('(x − 2)(x − 3)')+text(330,84,'x',W)+text(466,84,'−3',G)+text(210,149,'x',W)+text(210,229,'−2',G)+
   ['x²','−3x','−2x','6'].map((v,i)=>{
    const x=330+i%2*136,y=141+80*Math.floor(i/2)
