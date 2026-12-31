@@ -103,9 +103,9 @@ export const coach={
 "Start at zero on a number line. Take four steps left and you land on minus four. Go right instead and you land on plus four. Squaring either gives sixteen. Both solve the equation. The square root symbol on its own picks the nonnegative answer, four.",
 "Minus eight works on paper. Now try cutting it out of paper! Minus eight times minus five gives forty. A position can be left of zero, but a poster needs a positive width. Cut five centimetres wide and eight centimetres tall.",
 "Find two numbers that add to the middle coefficient and multiply to the product of the outside coefficients. Split the middle term and group the pieces.",
-"Halve the middle coefficient after making the leading coefficient one. Square that half. Add it to both sides to complete the square.",
+"Want a square patio? Give both sides the same extra width. Split six metres into three and three. Spot that bare corner? Three metres by three metres. That's nine square metres of missing tiles. Add nine to both sides of the equation. Nobody gets free tiles!",
 "That plus or minus sign gives us two turns. Three plus five is eight. Divide by four and you get two. Three minus five is negative two. Divide by four and you get negative one half. That's behind the nozzle! Our fountain sprays to the right, so the water lands two metres ahead.",
-"Take out any perfect square inside the root. Keep the remaining root as it is. Rounding early can turn an exact solution into a near miss.",
+"Thirty-two is sixteen times two. So the square root of thirty-two is four times the square root of two. Divide both parts on top by two. That gives two, plus or minus two times the square root of two. The minus answer is behind the nozzle. Our fountain only sprays forwards!",
 "Our robot fish is sneaking past a sensor. Its dot crosses the line twice. Two real roots. Lift the path until the dot just brushes the line. Busted! A touch still counts. That's one repeated root. Lift it higher and the fish slips by. No real roots.",
 "You shake my hand. We both write it down. Did we shake twice? Nice try! Four friends each write down three handshakes. That's twelve entries, but each handshake appears twice. So there were six handshakes. With eight friends, eight times seven gives fifty-six entries. Divide by two. That's twenty-eight handshakes."
 ],

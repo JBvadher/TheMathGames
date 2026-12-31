@@ -831,3 +831,34 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  }
 }
 @keyframes changeBill{from{transform:scale(var(--sx),var(--sy))}to{transform:scale(1)}}
+
+#sprayLab button[data-guess="right"]{flex:1.65}
+@property --target-y{syntax:"<number>";inherits:true;initial-value:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .patioStrip{
+  transform-origin:left top;transform-box:fill-box;
+  animation:tradeWidths 1.55s ease-in-out .3s both
+ }
+ html:not(.still) .diagram .cornerPiece{animation:placeCorner 1.9s ease-in-out both}
+ @supports (width:calc(1px * sqrt(1) * sign(1))){
+  html:not(.still) .diagram .levelBeam{
+   --reach:calc(86px * sqrt(max(0,8 - var(--target-y))));
+   animation:raiseTarget 1.9s ease-in-out .3s both;
+   transform:translateY(calc(24px * (var(--stop) - var(--target-y))))
+  }
+  html:not(.still) .diagram .nearRight{transform:translateX(calc(var(--reach) - var(--radius)))}
+  html:not(.still) .diagram .nearLeft{
+   transform:translateX(calc(var(--radius) - var(--reach)));
+   opacity:clamp(0,sign(7.999999 - var(--target-y)),1);
+   fill:color-mix(in srgb,#66edc2 calc(100% * clamp(0,1 + sign(var(--target-y) - 3.999999),1)),#10213a);
+   stroke:color-mix(in srgb,#10213a calc(100% * clamp(0,1 + sign(var(--target-y) - 3.999999),1)),#ffa191)
+  }
+ }
+}
+@keyframes raiseTarget{from{--target-y:var(--start)}to{--target-y:var(--stop)}}
+@keyframes tradeWidths{from{transform:scale(var(--sx),var(--sy))}to{transform:scale(1)}}
+@keyframes placeCorner{
+ 0%,12%{transform:translateX(240px);opacity:0}
+ 29%{transform:translateX(240px);opacity:1}
+ 100%{transform:translateX(0);opacity:1}
+}

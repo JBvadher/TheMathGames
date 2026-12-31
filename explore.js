@@ -1,3 +1,4 @@
+import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene,bindFareGraph} from './fares.js'
@@ -308,6 +309,10 @@ function bindShadow(step){
 }
 
 const views={
+ '4/6/1':['patio','split','Strip widths in metres',[['1','1 + 5'],['2','2 + 4'],['3','3 + 3']],patioScene],
+ '4/6/3':['patio','guess','Original side length',[['6','6 m'],['2','2 m'],['-10','−10 m']],patioScene],
+ '4/8/1':['spray','level','Height of the gold line',[['0','0 m'],['4','4 m'],['8','8 m']],sprayScene],
+ '4/8/3':['spray','guess','Full width of the arch',[['half','2√3 m'],['full','4√3 m'],['right','3 + 2√3 m']],sprayScene],
  '3/10/1':['cafe','order','Compare a second bill',[['copy','Bill A'],['error','Bill B'],['fewer','Bill C']],cafeScene],
  '3/10/3':['cafe','guess','Which gives no solution?',[['4','k = 4'],['6','k = 6'],['8','k = 8']],cafeScene],
  '4/7/1':['jet','branch','Choose a sign in ±',[['plus','Plus'],['minus','Minus'],['pair','Both']],jetScene],

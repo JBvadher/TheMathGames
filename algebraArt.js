@@ -1,3 +1,4 @@
+import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
 import {rideScene,parcelScene} from './fares.js'
@@ -317,14 +318,9 @@ function quadratic(p,s){
    const x=281+i%2*157,y=141+80*Math.floor(i/2)
    return group(rect(x-75,y-37,150,74,B,8,i===1||i===2?V:F)+text(x,y+11,s||i===0||i===3?v:'?',i===1||i===2?V:M,31),i*.13)
   }).join('')+note(['Which terms add to 7x?','6x + x = 7x','(2x + 1)(x + 3)'][s])
- if(p===6)return title('x² + 6x = 7')+
-  rect(216,62,137,137,B,1,V)+text(284,142,'x²',V,38)+
-  (s?group(rect(353,62,71,137,'#4a4032',1,G)+rect(216,199,137,71,'#4a4032',1,G)+
-  text(388,142,'3x',G)+text(284,245,'3x',G)+rect(353,199,71,71,s===2?M:N,1,M)+text(388,245,s===2?'9':'?',s===2?N:M),.14):'')+
-  (s===2?group(path('M433 62h11v208h-11',W)+text(509,179,'x + 3',W),.28):'')+
-  note(['Split 6x into two equal strips','Missing corner · 3 × 3','(x + 3)² = 7 + 9 = 16'][s])
+ if(p===6)return patioScene(s).graphic
  if(p===7)return jetScene(s).graphic
- if(p===8)return eqs('x² − 4x − 4 = 0',s,['D = 16 + 16 = 32','√32 = √16 × √2 = 4√2','x = (4 ± 4√2) / 2'],['Which square divides 32?','Take the 4 outside','x = 2 ± 2√2'])
+ if(p===8)return sprayScene(s).graphic
  if(p===9)return contactScene(s)
  return pairScene(s)
 }
