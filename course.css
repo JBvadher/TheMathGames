@@ -862,3 +862,21 @@ dialog[data-kind=all] .diagram .pinTravel{display:none!important}
  29%{transform:translateX(240px);opacity:1}
  100%{transform:translateX(0);opacity:1}
 }
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .signStrip{
+  transform-box:fill-box;transform-origin:top left;
+  animation:tradeWidths 1.4s ease-in-out .26s both
+ }
+ html:not(.still) .diagram .signTile{animation:turnSign 1.4s ease-in-out .26s both}
+ html:not(.still) .diagram .feeArrow>path{
+  stroke-dasharray:1;animation:spendFee .35s ease-out var(--wait) both
+ }
+}
+@keyframes turnSign{
+ from{transform:translate(var(--dx),var(--dy)) rotate(var(--angle))}
+ 50%{transform:translate(calc(36px + var(--dx)/2),calc(9px + var(--dy)/2)) rotate(calc(.5 * var(--angle)))}
+ to{transform:translate(0,0) rotate(0deg)}
+}
+@keyframes spendFee{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#signLab [data-width="3"][aria-pressed=true],
+#cardLab [data-gaps]:not([data-gaps="5"])[aria-pressed=true]{background:#ffd275}

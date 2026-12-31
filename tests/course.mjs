@@ -944,6 +944,58 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function signAndCardMotion(p){
+ const {scene,diagram}=countTools(p)
+ await scene('4/5/1')
+ for(const width of [1,3]){
+  await p.locator('#signLab [data-width="'+width+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const frames=[],animations=svg.getAnimations({subtree:true})
+   for(const a of animations)a.pause()
+   for(const time of [260,610,960,1310,1660]){
+    for(const a of animations)a.currentTime=time
+    await new Promise(requestAnimationFrame)
+    frames.push([...svg.querySelectorAll('.signStrip,.signTile rect')].map(r=>{
+     const m=svg.getCTM().inverse().multiply(r.getCTM())
+     const w=r.width.baseVal.value,h=r.height.baseVal.value
+     const pt=new DOMPoint(r.x.baseVal.value+w/2,r.y.baseVal.value+h/2).matrixTransform(m)
+     return [pt.x,pt.y,w*m.a,h*m.d,(m.a*m.d-m.b*m.c)*w*h/36**2]
+    }))
+   }
+   return frames
+  })
+  for(const [i,[right,bottom,tile]] of frames.entries()){
+   assert.ok(Math.abs(tile[4]-3)<.01,'turning the tile preserves its area')
+   if(i===2)assert.ok(Math.abs(tile[2]/(36*width)-Math.SQRT1_2)<.01)
+   if(i!==0&&i!==4)continue
+   const w=i===4?width:3/width,h=3/w
+   const expected=[[272+18*w,146,w*36,108,3*w],[164,200+18*h,216,36*h,6*h],[272+18*w,200+18*h,w*36,h*36,3]]
+   for(const [j,r] of [right,bottom,tile].entries()){
+    // The tile starts rotated, so its matrix diagonal is zero at the first frame.
+    for(const n of i===0&&j===2?[0,1,4]:[0,1,4,2,3]){
+     const goal=expected[j][n]
+     assert.ok(Math.abs(r[n]-goal)<.1,JSON.stringify({i,j,r,n,goal}))
+    }
+   }
+  }
+ }
+ await scene('5/6/1')
+ for(const gaps of [4,5,6]){
+  await p.locator('#cardLab [data-gaps="'+gaps+'"]').tap()
+  const {arrows,balances}=await diagram.evaluate(svg=>({
+   arrows:[...svg.querySelectorAll('.feeArrow>path')].map(a=>[a.getPointAtLength(0).x,a.getPointAtLength(a.getTotalLength()).x]),
+   balances:[...svg.querySelectorAll('text[y="235"]')].map(t=>Number(t.textContent.slice(1)))
+  }))
+  assert.deepEqual(arrows,Array.from({length:5},(_,i)=>[90+i*104,134+i*104]))
+  assert.deepEqual(balances,Array.from({length:6},(_,i)=>50-30/gaps*i))
+  assert.equal(balances.at(-1)===20,gaps===5)
+ }
+ await scene('5/6/2')
+ const undo=await diagram.evaluate(svg=>[...svg.querySelectorAll('.feeArrow>path')].map(a=>a.getPointAtLength(0).x>a.getPointAtLength(a.getTotalLength()).x))
+ assert.deepEqual(undo,[true,true])
+ assert.deepEqual(await diagram.locator('text[y="204"]').allTextContents(),['₹50','₹56','₹62'])
+}
+
 async function cornerMotion(p){
  const {scene,diagram}=countTools(p)
  const close=(a,b,delta=.1)=>assert.ok(Math.abs(a-b)<delta,JSON.stringify({a,b}))
@@ -2282,12 +2334,16 @@ async function geometryExamples(p){
    'guess',[['50','₹50'],['80','₹80'],['40','₹40']]],
   ['3/10','cafeLab','order',[['copy','Bill A'],['error','Bill B'],['fewer','Bill C']],
    'guess',[['4','k = 4'],['6','k = 6'],['8','k = 8']]],
+  ['4/5','signLab','width',[['3','3 wide'],['1','1 wide']],
+   'guess',[['1','1 × 4'],['2','2 × 2'],['4','4 × 1']]],
   ['4/6','patioLab','split',[['1','1 + 5'],['2','2 + 4'],['3','3 + 3']],
    'guess',[['6','6 m'],['2','2 m'],['-10','−10 m']]],
   ['4/7','jetLab','branch',[['plus','Plus'],['minus','Minus'],['pair','Both']],
    'guess',[['2','2 m'],['4','4 m'],['3','3 m']]],
   ['4/8','sprayLab','level',[['0','0 m'],['4','4 m'],['8','8 m']],
    'guess',[['half','2√3 m'],['full','4√3 m'],['right','3 + 2√3 m']]],
+  ['5/6','cardLab','gaps',[['4','4'],['5','5'],['6','6']],
+   'guess',[['3','3'],['7','7'],['31','31']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -2441,6 +2497,20 @@ async function geometryExamples(p){
     for(const text of [await feedback.innerText(),await diagram.textContent()]){
      assert.deepEqual(text.match(/Same line|Parallel|One crossing/g),[relation])
     }
+   }else if(id==='signLab'){
+    const width=Number(key),height=3/width
+    // The corner keeps its area. Turning it changes both strips.
+    const middle=2*height+width
+    const result=await feedback.innerText()
+    assert.ok((await diagram.getAttribute('aria-label')).includes(result))
+    assert.ok((result.match(/\d+x\b/g)||[]).includes(middle+'x'),result)
+   }else if(id==='cardLab'){
+    const fee=(50-20)/Number(key)
+    const expected='₹'+(Number.isInteger(fee)?fee:fee.toFixed(2))
+    const result=await feedback.innerText()
+    assert.ok((await diagram.getAttribute('aria-label')).includes(result))
+    assert.ok((result.match(/₹\d+(?:\.\d+)?/g)||[]).includes(expected),result)
+    assert.equal(50-(8-3)*fee===20,key==='5')
    }else if(id==='patioLab'){
     const a=Number(key),b=6-a
     assert.equal(label,a+' + '+b)
@@ -2702,23 +2772,27 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
+  const checkDefault=id==='signLab'||id==='cardLab'
+  const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
   await check(examples[1])
   await expand()
-  if(id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch','split','level'].includes(mode)){
+  if(checkDefault||id==='beamLab'||['run','vertical','distance','lens','sun','camera','reel','down','layout','offset','pin','side','turn','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch','split','level'].includes(mode)){
    await p.reload()
    await check(examples[0])
+   if(checkDefault)assert.equal(await feedback.innerText(),initialExample)
    const state=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
    assert.equal(state.last,part)
    assert.equal(state.at,1)
   }
   // Revisit the middle position on the way back.
-  const revisit=id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch','split','level'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
+  const revisit=checkDefault||id==='beamLab'||id==='parcelLab'||['offset','pin','side','layout','radius','depth','rails','ends','piece','build','seconds','slow','cutoff','before','day','sum','leftcount','rule','rounds','event','bags','delay','first','pack','position','ratio','lift','move','input','minute','rate','ticket','order','branch','split','level'].includes(mode)?[...examples].reverse():[...examples.slice(2),examples[0]]
   for(const example of revisit){
    await choose(id,mode,example[0],false)
    await check(example)
   }
+  if(checkDefault)assert.equal(await feedback.innerText(),initialExample)
   await scene(part+'/3')
   assert.equal(await selected.count(),0)
   const initial=await feedback.innerText(),[first,correct,other]=options
@@ -2812,6 +2886,23 @@ async function geometryExamples(p){
      const fee=Number(key)
      assert.equal(2*230-380===fee,key===correct[0])
      assert.equal(2*(230-fee)===380-fee,key===correct[0])
+    }
+   }else if(id==='signLab'||id==='cardLab'){
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    assert.ok((await diagram.getAttribute('aria-label')).includes(msg))
+    // A selection of 31 also contains the digit 3. Check the full pick on every retry.
+    const pick=id==='signLab'?/Pick · \d+ × \d+/g:/Pick · \d+/g
+    for(const text of [msg,labels])assert.deepEqual(text.match(pick),['Pick · '+label])
+    if(id==='signLab'){
+     const [width,height]=label.split(' × ').map(Number)
+     assert.equal(width*height,4)
+     const middle=3*height+width
+     assert.ok((msg.match(/\d+x\b/g)||[]).includes(middle+'x'),msg)
+     assert.equal(middle===8,key===correct[0])
+    }else{
+     const step=(31-19)/(7-4)
+     assert.equal(Number(key)+3*step===19,key===correct[0])
+     assert.match(msg,key==='31'?/visit 7\b/i:/visit 1\b/i)
     }
    }else if(id==='patioLab'||id==='sprayLab'){
     const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
@@ -2965,6 +3056,12 @@ async function geometryExamples(p){
   assert.equal(await selected.count(),0)
   assert.equal(await feedback.innerText(),initial)
   assert.equal(await p.locator('#answer').getAttribute('open'),null)
+  if(checkDefault){
+   // A learner returning to the exercise can read the solution before trying.
+   await p.locator('#answer summary').tap()
+   assert.ok((await p.innerText('#answer p')).includes(correct[1]))
+   assert.equal(await selected.count(),0)
+  }
  }
 }
 
@@ -3135,6 +3232,7 @@ try{
    await run(fareMotion,'no-preference')
    await run(priceMotion,'no-preference')
    await run(crossingMotion,'no-preference')
+   await run(signAndCardMotion,'no-preference')
    await run(cornerMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){
     await run(async p=>issues.push(...await audit(p,i+1,groups.slice(i,i+2))),'reduce')

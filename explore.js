@@ -1,3 +1,4 @@
+import {signScene,cardScene} from './signsAndCards.js'
 import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
@@ -309,6 +310,10 @@ function bindShadow(step){
 }
 
 const views={
+ '4/5/1':['sign','width','Turn the corner tile',[['3','3 wide'],['1','1 wide']],signScene],
+ '4/5/3':['sign','guess','Corner width × height',[['1','1 × 4'],['2','2 × 2'],['4','4 × 1']],signScene],
+ '5/6/1':['card','gaps','Divide the ₹30 drop by how many gaps?',[['4','4'],['5','5'],['6','6']],cardScene],
+ '5/6/3':['card','guess','Points after visit 1',[['3','3'],['7','7'],['31','31']],cardScene],
  '4/6/1':['patio','split','Strip widths in metres',[['1','1 + 5'],['2','2 + 4'],['3','3 + 3']],patioScene],
  '4/6/3':['patio','guess','Original side length',[['6','6 m'],['2','2 m'],['-10','−10 m']],patioScene],
  '4/8/1':['spray','level','Height of the gold line',[['0','0 m'],['4','4 m'],['8','8 m']],sprayScene],

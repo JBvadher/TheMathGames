@@ -1,3 +1,4 @@
+import {signScene,cardScene} from './signsAndCards.js'
 import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
 import {clueScene,cinemaScene} from './priceClues.js'
@@ -312,12 +313,7 @@ function quadratic(p,s){
  if(p===4)return s===3?border():roots(s)
  if(p===2)return eqs('Does a square survive?',s,['(x + 1)² = x² + 7','x² + 2x + 1 = x² + 7','2x + 1 = 7'],['Expand the bracket','Subtract x² from both sides','Linear equation · x = 3'])
  if(p===3)return positions(s)
- if(p===5)return title('2x² + 7x + 3')+
-  text(281,88,s?'x':'?',M)+text(438,88,s?'3':'?',M)+text(145,149,s?'2x':'?',G)+text(145,229,s?'1':'?',G)+
-  ['2x²','6x','x','3'].map((v,i)=>{
-   const x=281+i%2*157,y=141+80*Math.floor(i/2)
-   return group(rect(x-75,y-37,150,74,B,8,i===1||i===2?V:F)+text(x,y+11,s||i===0||i===3?v:'?',i===1||i===2?V:M,31),i*.13)
-  }).join('')+note(['Which terms add to 7x?','6x + x = 7x','(2x + 1)(x + 3)'][s])
+ if(p===5)return signScene(s).graphic
  if(p===6)return patioScene(s).graphic
  if(p===7)return jetScene(s).graphic
  if(p===8)return sprayScene(s).graphic
@@ -338,16 +334,16 @@ function progression(p,s){
    text(x,251,i<4||s===2?n+'%':'?',c,25)+(i<4&&s?text(x+55,151,'−7',R,23):''),i*.15)
  }).join('')+note(['What happens next?','83 − 90 = −7','69 − 7 = 62%'][s])
  if(p===3)return savingScene(s)
- if([4,5,6,7].includes(p)){
+ if(p===6)return cardScene(s).graphic
+ if([4,5,7].includes(p)){
   const [label,values,indices,step,shown,feet]={
    4:['Seats by row',[8,11,14,'…',80],[1,2,3,'…',25],'+3',[2,3,5],['Find row 25','24 jumps of 3 add 72','8 + 24 × 3 = 80']],
    5:['Score after each level',[7,11,'…',27,31],[0,1,'…',5,6],'+4',[2,2,5],['Can we reach 30?','23 ÷ 4 = 5.75 jumps','27 → 31 skips 30']],
-   6:['Rows 3 and 8 are visible',[10,13,16,'…',31],[1,2,3,'…',8],'+3',[0,0,5],['What is the first row?','15 ÷ 5 = 3 seats per gap','16 − 2 × 3 = 10']],
    7:['Pixel positions',[10,11.5,13,14.5,16],[1,2,3,4,5],'+1.5',[0,0,5],['Where are the middle frames?','6 pixels ÷ 4 gaps = 1.5','Four equal jumps of 1.5']]
   }[p]
   return title(label)+text(320,87,p===5?'Levels completed':p===7?'Frame number':'Row number',V,23)+
    values.map((n,i)=>{
-    const x=92+i*114,visible=i<shown[s]||n==='…'||p===6&&(i===2||i===4)||p===7&&(i===0||i===4)
+    const x=92+i*114,visible=i<shown[s]||n==='…'||p===7&&(i===0||i===4)
     const arc=i<4&&n!=='…'&&values[i+1]!=='…'&&s
     return group(text(x,128,indices[i],V,25)+
      (arc?path(`M${x+11} 204q46 -70 92 0l-12 -5m12 5l1 -13`,G,3,i*.11)+text(x+57,160,step,G,22):'')+
