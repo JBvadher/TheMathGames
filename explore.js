@@ -38,7 +38,7 @@ export function explore(c,p,s){
  const view=views[c+'/'+p+'/'+s]
  if(view)return viewControls(view,s)
  if(c===7&&p===9&&s>0)return flightControls(s)
- if(c===7&&(p===1||p===8)&&(s===1||s===3))return mapControls(p,s)
+ if(c===7&&(p===1&&(s===1||s===3)||p===8&&s>0))return mapControls(p,s)
  if(c===6&&p===10&&(s===1||s===3))return shadowControls(s)
  if(c===6&&p===3&&s>0)return stickerControls(s)
  if(c===5&&p===9&&s===1)return lab('reverse',`<label for="prizeCount">Envelopes <b>5</b></label>
@@ -127,7 +127,7 @@ export function activate(c,p,s){
  const view=views[c+'/'+p+'/'+s]
  if(view)return bindView(view,s)
  if(c===7&&p===9&&s>0)return bindFlight(s)
- if(c===7&&(p===1||p===8)&&(s===1||s===3))return bindMap(p,s)
+ if(c===7&&(p===1&&(s===1||s===3)||p===8&&s>0))return bindMap(p,s)
  if(c===6&&p===10&&(s===1||s===3))return bindShadow(s)
  if(c===6&&p===3&&s>0)return bindSticker(s)
  if(c===5&&p===9&&(s===1||s===3))return bindExample(s,false)

@@ -104,19 +104,25 @@ function trailSplit(key,from){
   text(43,289,'A',mint,35)+text(599,49,'B',lilac,35)+
   text(320,334,'P = '+pair(point),gold,34)
 }
-function trailGrid(){
+// The water stop stays at the first third even when we change the starting end.
+function trailGrid(start){
+ const back=start==='B',parts=back?2:1
  const at=([x,y])=>[210+x*52,144-y*52]
- const marks=seq(4,i=>dot(at(interpolate(A,B,i/3)),9,i===1?gold:white))
- return seq(7,i=>line(at([i-3,-2.5]),at([i-3,1.6]),i===3?blue:'#364d6c',i===3?3:1.5))+
+ const station=i=>at(interpolate(A,B,i/3))
+ const marks=seq(4,i=>dot(station(i),9,i===1?gold:white))
+ const grid=seq(7,i=>line(at([i-3,-2.5]),at([i-3,1.6]),i===3?blue:'#364d6c',i===3?3:1.5))+
   seq(4,i=>line(at([-3.5,i-2]),at([3.5,i-2]),i===2?blue:'#364d6c',i===2?3:1.5))+
   text(210,47,'y',blue,26)+text(400,153,'x',blue,26)+
-  line(at(A),at(B),white,3,'stroke-dasharray="5 6"')+
-  seq(3,i=>{
-   const p=at(interpolate(A,B,i/3)),q=at(interpolate(A,B,(i+1)/3)),r=[q[0],p[1]]
-   return line(p,r,mint,6,trace(i*1.05))+line(r,q,lilac,6,trace(.48+i*1.05))
-  })+marks+text(101,289,'A (−3, −2)',white,26)+text(333,59,'B (3, 1)',white,26)+text(133,182,'P',gold)+text(190,131,'0',blue,24)+
-  text(518,80,'Each part',white)+text(518,151,'2 right',mint,32)+text(518,206,'1 up',lilac,32)+
-  reveal(text(320,337,'(−3 + 2, −2 + 1) = (−1, −1)',gold,31),1.3)
+  line(at(A),at(B),white,3,'stroke-dasharray="5 6"')
+ const path=seq(parts,i=>{
+  const p=station(back?3-i:i),q=station(back?2-i:i+1),bend=[q[0],p[1]]
+  return line(p,bend,mint,6,trace(i*2))+line(bend,q,lilac,6,trace(.78+i*2))
+ })
+ return grid+path+marks+text(101,289,'A (−3, −2)',white,26)+text(333,59,'B (3, 1)',white,26)+
+  text(133,182,'P',gold,27)+text(190,131,'0',blue,24)+
+  '<circle class="trailRun'+(back?'B':'A')+'" cx="158" cy="196" r="16" stroke="'+gold+'" stroke-width="4" fill="none"/>'+
+  text(518,80,back?'Two parts':'One part',white)+text(518,151,back?'4 left':'2 right',mint,32)+text(518,206,back?'2 down':'1 up',lilac,32)+
+  reveal(text(320,337,back?'(3 − 4, 1 − 2) = (−1, −1)':'(−3 + 2, −2 + 1) = (−1, −1)',gold,31),parts*2+.45)
 }
 function zipLine(key){
  const fraction=key?(Number(key[1])-C[1])/(D[1]-C[1]):0
@@ -137,7 +143,7 @@ export function mapScene(part,step,key,from='2'){
  if(part===1)return fair(step,key??(step===1?'32':null))
  if(step===0)return trailHead()
  if(step===1)return trailSplit(key??'1',from)
- return step===2?trailGrid():zipLine(key)
+ return step===2?trailGrid(key):zipLine(key)
 }
 
 // Each answer key encodes a single-digit x followed by a single-digit y.
@@ -146,15 +152,17 @@ const options={
  '1/1':['Follow a pin','pin',['32','23']],
  '1/3':['Ice cream cart','answer',['32','43','34']],
  '8/1':['Change AP : PB','ratio',['1','2','3']],
+ '8/2':['Keep the water stop fixed','start',['A','B']],
  '8/3':['Camera position','answer',['44','02','23']]
 }
 export function mapControls(part,step){
  const [title,attr,keys]=options[part+'/'+step]
  return `<section class="exampleLab" id="mapLab"><p>${title}</p>
-  <div role="group" aria-label="${title}">${keys.map(k=>`<button data-${attr}="${k}" aria-pressed="false">${attr==='ratio'?ratios[k].join(' : '):pair(k)}</button>`).join('')}</div>
+  <div role="group" aria-label="${title}">${keys.map(k=>`<button data-${attr}="${k}" aria-pressed="false">${attr==='ratio'?ratios[k].join(' : '):attr==='start'?'Start at '+k:pair(k)}</button>`).join('')}</div>
   <output aria-live="polite"></output></section>`
 }
 function explain(part,step,key){
+ if(step===2)return (key==='B'?'BP : PA = 2 : 1':'AP : PB = 1 : 2')+' · P = (−1, −1)'
  if(step===1){
   if(part===1)return key==='32'?'(3, 2) lands at the dosa stall.':'(2, 3) lands at the drum stage. Same numbers, much louder lunch.'
   const {point}=split(key)
@@ -186,6 +194,9 @@ export function bindMap(part,step){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   panel.classList.toggle('retry',step===3&&key!==answers[part])
   panel.querySelector('output').textContent=feedback
+  if(attr==='start'){
+   copy.textContent=key==='A'?original:'The water stays put. From B, walk two parts back. Each goes 2 left and 1 down, so subtract 4 from the first coordinate and 2 from the second. The runner from A meets you at the very same spot.'
+  }
   if(attr==='ratio'){
    copy.textContent=key==='1'?original:key==='2'?
     'One part on each side means halfway. The whole move is 6 right and 3 up. Take half of each from A, even if the stop falls between grid lines.':
@@ -195,7 +206,7 @@ export function bindMap(part,step){
   last=key
  }
  for(const b of buttons)b.onclick=()=>select(b)
- if(step===1)select(buttons[0],true)
+ if(step===1||step===2)select(buttons[0],true)
 }
 
 // 7.9. Keep the vertical movement in fifths until the decimal check.

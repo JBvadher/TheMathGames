@@ -1,3 +1,5 @@
+import {trailVoice} from './trailVoice.js'
+import {trailPicture} from './trailViews.js'
 import {scalePicture} from './scale.js'
 import {scaleVoice} from './scaleVoice.js'
 import {anglesVoice} from './anglesVoice.js'
@@ -62,6 +64,8 @@ function picture(view){
 }
 
 const sets={
+ '7/8':{title:'Where’s the stop?',picture:trailPicture,voice:trailVoice,
+  names:['On the trail','Cut the ribbon','Find x','Find y','Three climbs','Back from B','Halfway trap','Move or place?','Three votes','Reverse the ratio']},
  '5/4':{title:'Why five jumps?',names,picture,voice:anglesVoice},
  '6/2':{title:'Zoom or stretch?',picture:scalePicture,voice:scaleVoice,
   names:['Zoom the logo','Count the squares','Climb the hill','Find the gap','Turn the print','Two rulers','Compare factors','The adding trap','Check the slopes','Find the height']}

@@ -621,6 +621,59 @@ async function maps(p){
   assert.equal(await feedback.innerText(),initial)
   assert.equal(await p.locator('#answer').getAttribute('open'),null)
  }
+ await scene('7/8/2')
+ const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
+ const before=await saved()
+ assert.equal(before.at,2)
+ assert.equal(before.last,'7/8')
+ for(const key of ['A','B','A','B']){
+  const back=key==='B',ratio=back?'BP : PA = 2 : 1':'AP : PB = 1 : 2'
+  await choose('mapLab','start',key,false)
+  await check('start',key,'(−1, −1)')
+  assert.ok((await feedback.innerText()).includes(ratio))
+  assert.ok((await diagram.getAttribute('aria-label')).includes(ratio))
+  assert.ok((await diagram.textContent()).includes((back?'(3 − 4, 1 − 2)':'(−3 + 2, −2 + 1)')+' = (−1, −1)'))
+  const stop=diagram.locator('.trailRun'+key)
+  assert.deepEqual(await stop.evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value]),[158,196])
+ }
+ await expand()
+ await p.reload()
+ await check('start','A','(−1, −1)')
+ assert.deepEqual(await saved(),before)
+}
+
+async function trailChecks(p){
+ const {scene,diagram}=countTools(p)
+ async function track(svg,selector,times,expected){
+  const actual=await svg.evaluate(async(svg,{selector,times})=>{
+   const anims=svg.getAnimations({subtree:true}),c=svg.querySelector(selector),out=[]
+   for(const a of anims)a.pause()
+   for(const time of times){
+    for(const a of anims)a.currentTime=time
+    await new Promise(requestAnimationFrame)
+    const relative=svg.getCTM().inverse().multiply(c.getCTM())
+    const q=new DOMPoint(c.cx.baseVal.value,c.cy.baseVal.value).matrixTransform(relative)
+    out.push([Math.round(q.x),Math.round(q.y)])
+   }
+   return out
+  },{selector,times})
+  assert.deepEqual(actual,expected,selector+' '+JSON.stringify(actual))
+ }
+ await scene('7/8/2')
+ await track(diagram,'.trailRunA',[380,1380,2380],[[54,248],[106,222],[158,196]])
+ await p.locator('#mapLab [data-start=B]').tap()
+ await track(diagram,'.trailRunB',[380,2380,4380],[[366,92],[262,144],[158,196]])
+ await p.locator('[data-action=angles]').tap()
+ for(const [id,selector,times,expected] of [
+  [3,'.trailRight',[3850,4600,5350],[[68,184],[152,184],[236,184]]],
+  [4,'.trailUp',[3850,4600,5350],[[127,292],[127,252],[127,212]]],
+  [6,'.trailReturn',[800,2400,4000],[[435,54],[315,114],[195,174]]],
+  [7,'.trailMiss',[0,3100,6200],[[74,273],[320,150],[238,191]]],
+  [10,'.runFromB circle',[3500,4825,6150],[[560,237],[400,237],[240,237]]]
+ ]){
+  await p.selectOption('#viewAngle',String(id))
+  await track(p.locator('#anglePic svg'),selector,times,expected)
+ }
 }
 
 async function flight(p){
@@ -3408,6 +3461,7 @@ try{
    await run(priceMotion,'no-preference')
    await run(crossingMotion,'no-preference')
    await run(scaleChecks,'no-preference')
+   await run(trailChecks,'no-preference')
    await run(aisleMotion,'no-preference')
    await run(signAndCardMotion,'no-preference')
    await run(cornerMotion,'no-preference')
