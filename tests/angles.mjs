@@ -1,16 +1,42 @@
 import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {anglesVoice} from '../anglesVoice.js'
+import {scaleVoice} from '../scaleVoice.js'
 import {serve} from './serve.mjs'
 
-assert.equal(anglesVoice.length,10)
-assert.equal(new Set(anglesVoice).size,10)
-const ids=anglesVoice.map((_,i)=>String(i+1))
+const lessons=[['5/4',anglesVoice],['6/2',scaleVoice]]
+const ids=Array.from({length:10},(_,i)=>String(i+1))
+for(const [part,voice] of lessons){
+ assert.equal(voice.length,10,part)
+ assert.equal(new Set(voice).size,10,part)
+}
 const server=process.argv.includes('--live')?null:await serve()
 const url=server?'http://127.0.0.1:'+server.address().port+'/TheMathGames/':'https://jbvadher.github.io/TheMathGames/'
-const file=id=>new URL('./assets/angles/5-4-'+id+'.mp3',url).href
 
-async function check(browser,decode){
+async function checkPace(p){
+ const rates=await p.evaluate(async()=>{
+  const result=[]
+  for(let chapter=1;chapter<=14;chapter++){
+   const speeds=[]
+   for(let step=0;step<3;step++){
+    history.replaceState(null,'','#lesson/'+chapter+'/1/'+step)
+    dispatchEvent(new Event('hashchange'))
+    await new Promise(requestAnimationFrame)
+    const svg=document.querySelector('#picture svg')
+    speeds.push(...svg.getAnimations({subtree:true}).map(a=>a.playbackRate))
+   }
+   result.push(speeds)
+  }
+  return result
+ })
+ for(const [i,speeds] of rates.entries()){
+  assert.ok(speeds.length&&speeds.every(rate=>rate===.5),'Check chapter '+(i+1)+' speeds '+speeds)
+ }
+}
+
+async function check(browser,decode,part,voice,sampleChapters){
+ const file=id=>new URL('./assets/angles/'+part.replace('/','-')+'-'+id+'.mp3',url).href
+ const route=step=>'#lesson/'+part+'/'+step
  const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,reducedMotion:'no-preference'})
  try{
   const p=await context.newPage()
@@ -46,7 +72,7 @@ async function check(browser,decode){
    assert.equal(await p.locator('#angleBack').isDisabled(),id===1)
    assert.equal(await p.locator('#angleNext').isDisabled(),id===10)
    await p.locator('#angleScript').waitFor()
-   assert.equal(await p.locator('#angleScript').innerText(),anglesVoice[id-1])
+   assert.equal(await p.locator('#angleScript').innerText(),voice[id-1])
    await svg.waitFor()
    assert.ok((await svg.getAttribute('aria-label'))?.trim(),'Describe view '+id)
    assert.ok(await svg.evaluate(el=>{
@@ -76,7 +102,14 @@ async function check(browser,decode){
    assert.equal(await p.evaluate(()=>window.plays),plays,why)
    assert.ok(await p.locator('#angleStop').isHidden()||await p.locator('#angleStop').isDisabled(),why)
   }
-  const start='#lesson/5/4/0'
+  const bookmark=async step=>{
+   assert.equal(new URL(p.url()).hash,route(step))
+   const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
+   assert.equal(saved.last,part)
+   assert.equal(saved.at,step)
+   assert.deepEqual(saved.done,[])
+  }
+  const start=route(0)
   await p.goto(url+start,{timeout:60000})
   await tap('[data-action=settings]')
   await p.check('#mute')
@@ -165,41 +198,41 @@ async function check(browser,decode){
   await play()
   await close()
   await released('Close button')
-  assert.equal(new URL(p.url()).hash,start)
+  await bookmark(0)
   await open()
   await play()
-  await p.evaluate(()=>location.hash='lesson/5/4/1')
-  await p.locator('.stageBottom .on[href="#lesson/5/4/1"]').waitFor()
+  await p.evaluate(hash=>{location.hash=hash},route(1))
+  await p.locator('.stageBottom .on[href="'+route(1)+'"]').waitFor()
   await modal.waitFor({state:'hidden'})
   await released('Leaving the visual')
+  await bookmark(1)
+  // Switching teaching views must never consume a step or finish the practice.
+  for(const step of [1,2,3]){
+   if(step!==1)await p.goto(url+route(step))
+   await p.locator('.stageBottom .on[href="'+route(step)+'"]').waitFor()
+   await open()
+   await select(10)
+   await view(10)
+   await close()
+   await bookmark(step)
+  }
   await tap('[data-action=settings]')
   await p.selectOption('#pace','0.5')
   assert.equal(await p.inputValue('#speed'),'1','Picture and sound speed are independent')
   await close()
   await p.reload({timeout:60000})
   await p.locator('#picture svg').waitFor()
-  const rates=await p.evaluate(async()=>{
-   const result=[]
-   for(let chapter=1;chapter<=14;chapter++){
-    const speeds=[]
-    for(let step=0;step<3;step++){
-     history.replaceState(null,'','#lesson/'+chapter+'/1/'+step)
-     dispatchEvent(new Event('hashchange'))
-     await new Promise(requestAnimationFrame)
-     const svg=document.querySelector('#picture svg')
-     speeds.push(...svg.getAnimations({subtree:true}).map(a=>a.playbackRate))
-    }
-    result.push(speeds)
-   }
-   return result
-  })
-  for(const [i,speeds] of rates.entries()){
-   assert.ok(speeds.length&&speeds.every(rate=>rate===.5),'Check chapter '+(i+1)+' speeds '+speeds)
-  }
+  if(sampleChapters)await checkPace(p)
   await p.goto(url+start)
+  await p.locator('.stageBottom .on[href="'+start+'"]').waitFor()
   await open()
-  await select(8)
-  assert.ok(await svg.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playbackRate===.5)))
+  for(const id of ids){
+   await select(id)
+   assert.ok(await svg.evaluate(el=>{
+    const animations=el.getAnimations({subtree:true})
+    return animations.length>0&&animations.every(a=>a.playbackRate===.5)
+   }),'Check slow animation in '+part+' view '+id)
+  }
   await close()
   await tap('[data-action=settings]')
   await p.selectOption('#pace','1')
@@ -220,8 +253,9 @@ async function check(browser,decode){
     return seconds
    },ids.map(file))
    assert.equal(lengths.length,10)
-   console.log('Decoded 10 optional explanations with audible signal.')
+   console.log(part,'decoded 10 optional explanations with audible signal.')
   }
+  return pictures
  }finally{await context.close()}
 }
 
@@ -229,8 +263,15 @@ try{
  for(const engine of [chromium,webkit]){
   const browser=await engine.launch(engine===chromium?{channel:process.env.BROWSER_CHANNEL||'chrome'}:{})
   try{
-   await check(browser,engine===chromium)
-   console.log(engine.name(),url,'10 explanations, transcripts, silence, animation controls, navigation and audio release passed at 320 px.')
+   const seen=new Set()
+   for(const [index,[part,voice]] of lessons.entries()){
+    const pictures=await check(browser,engine===chromium,part,voice,index===0)
+    for(const picture of pictures){
+     assert.ok(!seen.has(picture),part+' reused a visual from another topic')
+     seen.add(picture)
+    }
+    console.log(engine.name(),url,part,'10 explanations, transcripts, silence, animation controls, navigation and audio release passed at 320 px.')
+   }
   }finally{await browser.close()}
  }
 }finally{server?.close()}

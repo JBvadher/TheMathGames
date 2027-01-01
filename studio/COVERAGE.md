@@ -9,7 +9,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 3 Pair of Linear Equations | Two clues for a bill | Fractional intersections, substitution and elimination | Ask for a second order that gives one solution. Compare an algebraic crossing at a negative price with a feasible café order |
 | 4 Quadratic Equations | A miniature poster | Discriminant and valid roots | Ask why a 1 by 3 tile changes both strips when it turns. Predict a split for a sign with a 4x by x panel |
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Distinguish one row from the total through that row. Find the smallest stock that supports another book on each shelf |
-| 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | Compare shadows with a non-integer height ratio |
+| 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | After a quarter turn, identify both matching legs. Explain why adding 4 cm to both legs changes the shape |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | Reverse the endpoints of a slanting bridge and check the midpoint |
 | 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Switch corners and explain why the same leg gives sine for one angle and cosine for the other |
 | 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Recover a height from the gap between opposite observers |

@@ -1,3 +1,4 @@
+import {scaleScene} from './scale.js'
 import {roadScene} from './wheels.js'
 import {mapScene,flightScene,bridgeScene} from './maps.js'
 // Shared drawing vocabulary, in a 640 by 360 coordinate system.
@@ -23,12 +24,13 @@ function arc([x,y],r,a,b,c=gold){
 }
 function triangles(p,s){
  if(p===1)return logoScene(s)
+ if(p===2)return scaleScene(s).graphic
  if(p===3)return stickerScene(s)
  if(p<=6){
   function shape(second){
    const k=second?2:1
-   const c=second?(p===2?rose:violet):mint
-   const h=p===2&&second?5:3*k
+   const c=second?violet:mint
+   const h=3*k
    const width=4*k
    const scale=34
    const x=second?570:224
@@ -41,12 +43,10 @@ function triangles(p,s){
     out+=label(lerp(A,B),0,33,width,c)+label(lerp(B,C),30,9,h,c)
     if(p===5){out+=label(lerp(A,C),-16,-13,k*5,c);if(s)out+=line(A,C,gold,5,draw)}
     if(p===6&&s)out+=group(arc(B,39,180,270,gold)+label(B,-41,-19,'90°',gold,22))
-    if(s&&p<=2)out+=line(A,B,gold,5,draw)
-    if(s===2&&p<=2)out+=line(B,C,p===2?rose:gold,6,draw)
    }
    return out
   }
-  const caption=['','','8/4 ≠ 5/3','','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
+  const caption=['','','','','180° − 30° − 60° = 90°','6/3 = 8/4 = 10/5','3/6 = 4/8     ·     90° = 90°']
   return shape(false)+group(shape(true),'pop')+(s===2?banner(caption[p]):'')
  }
  if(p<=9){

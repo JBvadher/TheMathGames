@@ -1,0 +1,8 @@
+.diagram .scaleQuarter{transform-origin:0 0;transform:rotate(90deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .scaleClimb{stroke-dasharray:1;animation:trace .83s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .scaleQuarter{animation:scaleQuarter 2.8s ease-in-out 1.25s both}
+ html:not(.still) .diagram .scaleRuler{transform-origin:0 0;animation:scaleRuler 1.72s ease-in-out var(--delay) both}
+}
+@keyframes scaleQuarter{from{transform:rotate(0deg)}to{transform:rotate(90deg)}}
+@keyframes scaleRuler{from{transform:scaleX(.5)}to{transform:scaleX(1)}}

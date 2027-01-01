@@ -1,0 +1,7 @@
+#scaleLab button[data-tall]:not([data-tall="6"])[aria-pressed=true]{background:#ffd276}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .logoZoom{animation:growLogo 3.6s ease-in-out .85s both}
+ html:not(.still) .diagram .printHeight{animation:stretchPrint 1.45s ease-in-out .12s both}
+}
+@keyframes growLogo{from{transform:scale(.5)}to{transform:scale(1)}}
+@keyframes stretchPrint{from{transform:scaleY(var(--start))}to{transform:scaleY(1)}}

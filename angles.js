@@ -1,3 +1,5 @@
+import {scalePicture} from './scale.js'
+import {scaleVoice} from './scaleVoice.js'
 import {anglesVoice} from './anglesVoice.js'
 import {gapPicture} from './gapPictures.js'
 const names=['Fence posts','Number line','Cinema seats','Pocket money','Building blocks','Lift ride','Pattern table','Group the threes','Spot the extra jump','The general rule']
@@ -59,10 +61,17 @@ function picture(view){
  return draw?draw():gapPicture(view)
 }
 
-export function openAngles({heading,audio,muted,icon,still}){
+const sets={
+ '5/4':{title:'Why five jumps?',names,picture,voice:anglesVoice},
+ '6/2':{title:'Zoom or stretch?',picture:scalePicture,voice:scaleVoice,
+  names:['Zoom the logo','Count the squares','Climb the hill','Find the gap','Turn the print','Two rulers','Compare factors','The adding trap','Check the slopes','Find the height']}
+}
+export const hasAngles=id=>Object.hasOwn(sets,id)
+export function openAngles({heading,audio,muted,icon,still,id}){
+ const {title,names,picture,voice}=sets[id]
  const $=s=>document.querySelector(s)
  const quiet=still||matchMedia('(prefers-reduced-motion: reduce)').matches
- heading('angles','Why five jumps?',`
+ heading('angles',title,`
   <select id="viewAngle" aria-label="Choose an explanation">${names.map((name,i)=>`<option value="${i+1}">${i+1} / 10 · ${name}</option>`).join('')}</select>
   <div id="anglePic"></div>
   <div class="angleTools">
@@ -84,12 +93,12 @@ export function openAngles({heading,audio,muted,icon,still}){
  function redraw(){
   freeze(false)
   pic.innerHTML=`<svg viewBox="0 0 640 360" class="diagram" role="img">${picture(+select.value)}</svg>`
-  pic.firstElementChild.setAttribute('aria-label',anglesVoice[select.selectedIndex])
+  pic.firstElementChild.setAttribute('aria-label',voice[select.selectedIndex])
  }
  function change(i){
   audio.stop()
   select.selectedIndex=i
-  $('#angleScript').textContent=anglesVoice[i]
+  $('#angleScript').textContent=voice[i]
   prev.disabled=i===0
   next.disabled=i===names.length-1
   redraw()
@@ -104,7 +113,7 @@ export function openAngles({heading,audio,muted,icon,still}){
   if(muted||!$('dialog').open)return
   const state=$('#angleListen').dataset.status
   if(!['loading','playing','paused'].includes(state))redraw()
-  audio.toggle('./assets/angles/5-4-'+select.value+'.mp3')
+  audio.toggle('./assets/angles/'+id.replace('/','-')+'-'+select.value+'.mp3')
  }
  change(0)
 }
