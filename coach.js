@@ -113,11 +113,11 @@ export const coach={
 "Compare the gap from one row to the next. If you add the same amount every time, you've spotted an arithmetic progression.",
 "The order of subtraction matters. Take the next term minus the current one. A negative answer simply means the sequence is heading down.",
 "Day one starts with ten rupees. Add five rupees each time you cross a gap. Count the gaps to day five. Four! That's thirty rupees. Now call the starting day zero. You get five gaps to day five, so you have thirty-five rupees. Same piggy bank, one extra deposit.",
-"Start with the first value. Multiply the common difference by the number of gaps and add that total change to the starting value.",
+"Save me a seat in row six! Row one already has eight seats. Getting to row six takes five jumps. Each jump adds three seats. That's fifteen more, so row six has twenty-three seats. Ninety-three? That's all six rows. I only brought one friend!",
 "Landing near the target isn't enough. The position has to be a positive whole number. There's no seat halfway between two terms.",
 "Wait! Play eight hasn't started yet. You've paid for plays three through seven. That's five games for thirty rupees. Six rupees each. Now rewind from the fifty rupees before play three. Put back six for play two and six for play one. You started with sixty-two rupees!",
 "Include the gap leading to the final value. Count the jumps carefully. There's no rule saying a jump has to be a whole number.",
-"Pair the first and last terms. Now move one place inwards on both sides. What one term gains, the other loses.",
+"Fourteen wraps? That's just the last day! Pair it with the first day's four. That's eighteen. Now move inwards. Six plus twelve, eighteen again. Eight plus ten? Also eighteen! Three pairs of eighteen make fifty-four wraps. That's a lot of chutney!",
 "Who pairs with the middle envelope? Photocopy the five prize amounts and line up the copy in reverse. Eight meets its twin! Eight plus eight makes sixteen, just like two plus fourteen. We've counted every prize twice, so divide the total by two.",
 "Our film club has two hundred rupees for ads. We spend ten on day one, then five more each day. Day five's bill? Thirty rupees. But we can't edit out the first four bills! Stack all five, and we've spent a hundred rupees."
 ],

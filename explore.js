@@ -1,3 +1,4 @@
+import {seatingScene,wrapsScene} from './aisle.js'
 import {signScene,cardScene} from './signsAndCards.js'
 import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
@@ -310,6 +311,10 @@ function bindShadow(step){
 }
 
 const views={
+ '5/4/1':['seating','row','Which row needs tickets?',[['1','Row 1'],['4','Row 4'],['6','Row 6']],seatingScene],
+ '5/4/3':['seating','guess','Balance at the start of day 6',[['0','₹0'],['7','₹7'],['35','₹35']],seatingScene],
+ '5/8/1':['wraps','duo','Choose two days to pair',[['1','1 and 6'],['2','2 and 5'],['3','3 and 4']],wrapsScene],
+ '5/8/3':['wraps','guess','Most books on the top shelf',[['3','3'],['4','4'],['5','5']],wrapsScene],
  '4/5/1':['sign','width','Turn the corner tile',[['3','3 wide'],['1','1 wide']],signScene],
  '4/5/3':['sign','guess','Corner width × height',[['1','1 × 4'],['2','2 × 2'],['4','4 × 1']],signScene],
  '5/6/1':['card','gaps','Divide the ₹30 drop by how many gaps?',[['4','4'],['5','5'],['6','6']],cardScene],

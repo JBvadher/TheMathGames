@@ -944,6 +944,67 @@ async function longerChapter(p){
  assert.equal((await saved()).done.length,11)
 }
 
+async function aisleMotion(p){
+ const {scene,diagram}=countTools(p)
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.15,JSON.stringify({a,b}))
+ await scene('5/4/1')
+ const rows=await diagram.locator('[data-cinema]').evaluateAll(rows=>rows.map(row=>row.querySelectorAll('[data-seat]').length))
+ assert.deepEqual(rows,[8,11,14,17,20,23])
+ let prev=1
+ for(const next of [4,6,1,6,4,1]){
+  await p.locator('#seatingLab [data-row="'+next+'"]').tap()
+  const centres=await diagram.evaluate(async svg=>{
+   const frames=[],animations=svg.getAnimations({subtree:true})
+   for(const a of animations)a.pause()
+   for(const time of [0,550,1100]){
+    for(const a of animations)a.currentTime=time
+    await new Promise(requestAnimationFrame)
+    frames.push(svg.getCTM().inverse().multiply(svg.querySelector('.rowBeam').getCTM()).f)
+   }
+   return frames
+  })
+  ;[prev,(prev+next)/2,next].forEach((n,i)=>close(centres[i],75+39*(n-1)))
+  prev=next
+ }
+ await scene('5/4/2')
+ assert.equal(await diagram.locator('[data-seat]').count(),23)
+ assert.deepEqual(await diagram.locator('.seatTrio').evaluateAll(gs=>gs.map(g=>g.querySelectorAll('[data-seat]').length)),[3,3,3,3,3])
+ await scene('5/4/3')
+ assert.equal(await diagram.locator('.paidToken').count(),5)
+ assert.equal((await diagram.locator('text').allTextContents()).filter(t=>t==='₹7').length,6)
+ await scene('5/8/0')
+ assert.equal(await diagram.locator('[data-wrap]').count(),54)
+ await scene('5/8/1')
+ for(const day of [1,2,3]){
+  await p.locator('#wrapsLab [data-duo="'+day+'"]').tap()
+  const frames=await diagram.evaluate(async svg=>{
+   const frames=[],animations=svg.getAnimations({subtree:true})
+   for(const a of animations)a.pause()
+   for(const time of [140,865,1590]){
+    for(const a of animations)a.currentTime=time
+    await new Promise(requestAnimationFrame)
+    frames.push([...svg.querySelectorAll('[data-wrap]')].map(w=>svg.getCTM().inverse().multiply(w.getCTM()).e))
+   }
+   return frames
+  })
+  for(const [i,xs] of frames.entries()){
+   assert.equal(xs.length,18)
+   const split=[4,6,8][day-1]
+   xs.forEach((x,j)=>close(x,65+j*30+(j<split?-1:1)*(2-i)*21))
+  }
+ }
+ await scene('5/8/2')
+ assert.deepEqual(await diagram.locator('.wrapLeft,.wrapRight').evaluateAll(gs=>gs.map(g=>g.querySelectorAll('[data-wrap]').length)),[4,14,6,12,8,10])
+ await scene('5/8/3')
+ for(const n of [3,4,5,4]){
+  await p.locator('#wrapsLab [data-guess="'+n+'"]').tap()
+  const counts=await diagram.locator('[data-shelf]').evaluateAll(gs=>gs.map(g=>g.querySelectorAll('[data-book]').length))
+  assert.deepEqual(counts,[0,5,10,15,20,25].map(delta=>n+delta))
+  const total=counts.reduce((a,b)=>a+b,0)
+  assert.ok((await diagram.textContent()).includes(total<=103?(103-total)+' spare':(total-103)+' short'))
+ }
+}
+
 async function signAndCardMotion(p){
  const {scene,diagram}=countTools(p)
  await scene('4/5/1')
@@ -2342,8 +2403,12 @@ async function geometryExamples(p){
    'guess',[['2','2 m'],['4','4 m'],['3','3 m']]],
   ['4/8','sprayLab','level',[['0','0 m'],['4','4 m'],['8','8 m']],
    'guess',[['half','2√3 m'],['full','4√3 m'],['right','3 + 2√3 m']]],
+  ['5/4','seatingLab','row',[['1','Row 1'],['4','Row 4'],['6','Row 6']],
+   'guess',[['0','₹0'],['7','₹7'],['35','₹35']]],
   ['5/6','cardLab','gaps',[['4','4'],['5','5'],['6','6']],
    'guess',[['3','3'],['7','7'],['31','31']]],
+  ['5/8','wrapsLab','duo',[['1','1 and 6'],['2','2 and 5'],['3','3 and 4']],
+   'guess',[['3','3'],['4','4'],['5','5']]],
   ['7/10','bridgeLab','route',[['across','(3, 3)'],['vertical','(−3, 3)'],['flat','(3, −1)']],
    'end',[['double','(4, 4)'],['finish','(2, −1)'],['move','(2, −3)']]],
   ['8/1','rampLab','angle',[['A','Opposite 3'],['B','Opposite 4']],
@@ -2504,6 +2569,26 @@ async function geometryExamples(p){
     const result=await feedback.innerText()
     assert.ok((await diagram.getAttribute('aria-label')).includes(result))
     assert.ok((result.match(/\d+x\b/g)||[]).includes(middle+'x'),result)
+   }else if(id==='seatingLab'||id==='wrapsLab'){
+    const result=await feedback.innerText()
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    assert.ok((await diagram.getAttribute('aria-label')).includes(result))
+    const n=Number(key)
+    if(id==='seatingLab'){
+     // Count one row and all rows separately. These coincide only at row 1.
+     const rows=Array.from({length:n},(_,i)=>8+3*i)
+     const total=rows.reduce((a,b)=>a+b,0)
+     for(const text of [result,labels]){
+      assert.ok(text.includes(rows.at(-1)+' seats'),text)
+      assert.deepEqual(text.match(/Total · \d+/g),['Total · '+total])
+     }
+    }else{
+     const sales=[4,6,8,10,12,14]
+     const a=sales[n-1],b=sales[sales.length-n]
+     assert.equal(label,n+' and '+(7-n))
+     assert.equal(a+b,18)
+     for(const text of [result,labels])assert.ok(text.includes(a+' + '+b+' = 18'),text)
+    }
    }else if(id==='cardLab'){
     const fee=(50-20)/Number(key)
     const expected='₹'+(Number.isInteger(fee)?fee:fee.toFixed(2))
@@ -2772,7 +2857,7 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
-  const checkDefault=id==='signLab'||id==='cardLab'
+  const checkDefault=['signLab','cardLab','seatingLab','wrapsLab'].includes(id)
   const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
@@ -2886,6 +2971,23 @@ async function geometryExamples(p){
      const fee=Number(key)
      assert.equal(2*230-380===fee,key===correct[0])
      assert.equal(2*(230-fee)===380-fee,key===correct[0])
+    }
+   }else if(id==='seatingLab'||id==='wrapsLab'){
+    const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
+    assert.ok((await diagram.getAttribute('aria-label')).includes(msg))
+    const choice=id==='seatingLab'?/Pick · ₹\d+/g:/Pick · \d+/g
+    for(const text of [msg,labels])assert.deepEqual(text.match(choice),['Pick · '+label])
+    const pick=Number(key)
+    if(id==='seatingLab'){
+     const spent=(6-1)*7
+     assert.equal(pick===42-spent,key===correct[0])
+     if(pick===spent)assert.match(msg,/spent/i)
+     else assert.match(msg,pick===0?/day 7\b/i:/day 6\b/i)
+    }else{
+     // A smaller starting count fits too. Add all six shelves to test maximality.
+     const books=first=>[0,1,2,3,4,5].reduce((sum,i)=>sum+first+5*i,0)
+     assert.equal(books(pick)<=103&&books(pick+1)>103,key===correct[0])
+     for(const text of [msg,labels])assert.ok((text.match(/\d+ books/g)||[]).includes(books(pick)+' books'),text)
     }
    }else if(id==='signLab'||id==='cardLab'){
     const labels=await diagram.locator('text').evaluateAll(nodes=>nodes.map(t=>t.textContent).join(' '))
@@ -3232,6 +3334,7 @@ try{
    await run(fareMotion,'no-preference')
    await run(priceMotion,'no-preference')
    await run(crossingMotion,'no-preference')
+   await run(aisleMotion,'no-preference')
    await run(signAndCardMotion,'no-preference')
    await run(cornerMotion,'no-preference')
    for(let i=0;i<groups.length;i+=2){

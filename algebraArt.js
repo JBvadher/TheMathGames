@@ -1,3 +1,4 @@
+import {seatingScene,wrapsScene} from './aisle.js'
 import {signScene,cardScene} from './signsAndCards.js'
 import {patioScene,sprayScene} from './patio.js'
 import {cafeScene,jetScene} from './crossings.js'
@@ -335,13 +336,13 @@ function progression(p,s){
  }).join('')+note(['What happens next?','83 − 90 = −7','69 − 7 = 62%'][s])
  if(p===3)return savingScene(s)
  if(p===6)return cardScene(s).graphic
- if([4,5,7].includes(p)){
+ if(p===4)return seatingScene(s).graphic
+ if(p===5||p===7){
   const [label,values,indices,step,shown,feet]={
-   4:['Seats by row',[8,11,14,'…',80],[1,2,3,'…',25],'+3',[2,3,5],['Find row 25','24 jumps of 3 add 72','8 + 24 × 3 = 80']],
    5:['Score after each level',[7,11,'…',27,31],[0,1,'…',5,6],'+4',[2,2,5],['Can we reach 30?','23 ÷ 4 = 5.75 jumps','27 → 31 skips 30']],
    7:['Pixel positions',[10,11.5,13,14.5,16],[1,2,3,4,5],'+1.5',[0,0,5],['Where are the middle frames?','6 pixels ÷ 4 gaps = 1.5','Four equal jumps of 1.5']]
   }[p]
-  return title(label)+text(320,87,p===5?'Levels completed':p===7?'Frame number':'Row number',V,23)+
+  return title(label)+text(320,87,p===5?'Levels completed':'Frame number',V,23)+
    values.map((n,i)=>{
     const x=92+i*114,visible=i<shown[s]||n==='…'||p===7&&(i===0||i===4)
     const arc=i<4&&n!=='…'&&values[i+1]!=='…'&&s
@@ -350,12 +351,7 @@ function progression(p,s){
      pill(x,236,visible?n:'?',visible?M:F,88,25),i*.09)
    }).join('')+note(feet[s])
  }
- if(p===8)return title('Six days of photos')+
-  rep(6,i=>group(pill(85+94*i,227,i+1,[G,V,M,M,V,G][i],70),i*.05))+
-  (s?rep(3,i=>{
-   const x=85+94*i,y=71+44*i,c=[G,V,M][i]
-   return path(`M${x} 193V${y}H${640-x}V193`,c,3,.17*i)+group(rect(296,y-17,48,34,c,8)+text(320,y+8,'7',N,23),.15*i+.2)
-  }):'')+note(['What is the total?','1 + 6 = 2 + 5 = 3 + 4','3 × 7 = 21'][s])
+ if(p===8)return wrapsScene(s).graphic
  if(p===9)return prizeScene(s)
  return budgetScene(s)
 }
