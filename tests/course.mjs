@@ -642,6 +642,58 @@ async function maps(p){
  assert.deepEqual(await saved(),before)
 }
 
+async function swapChecks(p){
+ const {scene,diagram}=countTools(p)
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.1,a+' versus '+b)
+ await scene('8/5/1')
+ for(const key of ['A','B','A']){
+  await p.locator('#swapLab [data-look='+key+']').tap()
+  const pos=await diagram.locator('.swapSpot').evaluate(c=>[c.cx.baseVal.value,c.cy.baseVal.value])
+  assert.deepEqual(pos,key==='A'?[56,256]:[328,52])
+  assert.equal(await diagram.locator('.swapTorch').count(),Number(key==='A'))
+  assert.ok((await diagram.getAttribute('aria-label')).includes(key==='A'?'sin A = 3 ÷ 5 = 3/5':'cos B = 3 ÷ 5 = 3/5'))
+ }
+ await p.locator('[data-action=angles]').tap()
+ // Project the marked points through the actual animated transforms.
+ const sample=async(view,times,points)=>{
+  await p.selectOption('#viewAngle',String(view))
+  return p.locator('#anglePic svg').evaluate(async(svg,{times,points})=>{
+   const frames=[],anims=svg.getAnimations({subtree:true})
+   for(const a of anims)a.pause()
+   for(const time of times){
+    for(const a of anims)a.currentTime=time
+    await new Promise(requestAnimationFrame)
+    frames.push(points.map(([selector,x,y])=>{
+     const m=svg.getCTM().inverse().multiply(svg.querySelector(selector).getCTM())
+     const q=new DOMPoint(x,y).matrixTransform(m)
+     return [q.x,q.y]
+    }))
+   }
+   return frames
+  },{times,points})
+ }
+ const fit=await sample(4,[0,5000],[['.swapPieceA',0,0],['.swapPieceB',0,0],['.swapPieceA',80,-60],['.swapPieceB',-80,60]])
+ assert.deepEqual(fit.map(frame=>frame.map(pt=>pt.map(Math.round))),[
+  [[50,261],[290,81],[130,201],[210,141]],[[425,261],[425,261],[537,177],[537,177]]])
+ const length=([x,y],[u,v])=>Math.hypot(x-u,y-v)
+ const sizes=await sample(6,[1550,2750,3950],[['.swapDouble',0,0],['.swapDouble',256,-192],['.swapDouble',256,0]])
+ for(const [i,[a,b,c]] of sizes.entries()){
+  close(length(a,b),160+80*i)
+  close(length(b,c)/length(a,b),3/5)
+  close(a[0],45)
+  close(a[1],259)
+ }
+ const spin=await sample(7,[1280,2030,2780,3530,4280],[['.swapSpin',-100,75],['.swapSpin',100,-75],['.swapSpin',100,75]])
+ for(const [a,b,c] of spin){
+  close(length(a,b),250)
+  close(length(b,c),150)
+  close(length(a,c),200)
+  close((a[0]+b[0])/2,188)
+  close((a[1]+b[1])/2,173)
+ }
+ assert.deepEqual(spin.at(-1).map(pt=>pt.map(Math.round)),[[113,73],[263,273],[113,273]])
+}
+
 async function trailChecks(p){
  const {scene,diagram}=countTools(p)
  async function track(svg,selector,times,expected){
@@ -2530,6 +2582,8 @@ async function geometryExamples(p){
    'guess',[['5','5 m'],['10','10 m'],['24','24 m']]],
   ['8/3','ratioLab','rise',[['3','4/5'],['4','3/5'],['0','5/5']],
    'guess',[['9.6','9.6 m'],['15','15 m'],['12','12 m']]],
+  ['8/5','swapLab','look',[['A','sin A = 3 ÷ 5 = 3/5'],['B','cos B = 3 ÷ 5 = 3/5']],
+   'guess',[['12/13','12/13'],['5/13','5/13'],['5/12','5/12']]],
   ['8/4','slopeLab','run',[['4','3/4'],['2','3/2'],['0','undefined']],
    'guess',[['3/5','3/5'],['3/4','3/4'],['4/3','4/3']]],
   ['9/1','moonLab','vertical',[['60','30° up'],['45','45° up'],['30','60° up']],
@@ -2872,6 +2926,10 @@ async function geometryExamples(p){
     const layers=await diagram.locator('g[data-water-layer]').count()
     assert.equal(layers,Number(key))
     assert.equal(6*4*layers+' L',label)
+   }else if(id==='swapLab'){
+    const [floor,rise,ramp]=await diagram.locator('path').evaluateAll(paths=>paths.slice(2,5).map(path=>path.getTotalLength()/68))
+    assert.deepEqual([floor,rise,ramp],[4,3,5])
+    assert.equal(label,(key==='A'?'sin A':'cos B')+' = '+rise+' ÷ '+ramp+' = '+rise+'/'+ramp)
    }else if(mode==='angle'){
     const opposite=diagram.locator('[data-opposite]')
     assert.equal(await opposite.getAttribute('d'),key==='A'?'M318 272L318 71':'M318 272L50 272')
@@ -2977,7 +3035,7 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
-  const checkDefault=['scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
+  const checkDefault=['swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
   const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
@@ -3009,7 +3067,15 @@ async function geometryExamples(p){
     if(correctMessage!==undefined)assert.equal(msg,correctMessage)
     correctMessage=msg
    }
-   if(mode==='bags'){
+   if(id==='swapLab'){
+    const [height,base,string]=await diagram.locator('path').evaluateAll(paths=>paths.slice(0,3).map(path=>path.getTotalLength()/20))
+    assert.deepEqual([height,base,string],[12,5,13])
+    const [top,bottom]=key.split('/').map(Number)
+    assert.equal(top*string===base*bottom,key===correct[0])
+    const hint={'12/13':'across from Q','5/12':'That’s the string','5/13':'beside Q'}[key]
+    assert.ok(msg.includes(hint),msg)
+    assert.ok((await diagram.getAttribute('aria-label')).includes(hint))
+   }else if(mode==='bags'){
     const largest=await checkBags(Number(key),24,40)
     assert.equal(Number(key)===largest,key===correct[0])
     assert.equal(label,key+' bags')
@@ -3462,6 +3528,7 @@ try{
    await run(crossingMotion,'no-preference')
    await run(scaleChecks,'no-preference')
    await run(trailChecks,'no-preference')
+   await run(swapChecks,'no-preference')
    await run(aisleMotion,'no-preference')
    await run(signAndCardMotion,'no-preference')
    await run(cornerMotion,'no-preference')

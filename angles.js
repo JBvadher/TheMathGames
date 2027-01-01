@@ -1,3 +1,6 @@
+import {swapMotion} from './swapMotion.js'
+import {swapViews} from './swap.js'
+import {swapVoice} from './swapVoice.js'
 import {trailVoice} from './trailVoice.js'
 import {trailPicture} from './trailViews.js'
 import {scalePicture} from './scale.js'
@@ -64,6 +67,8 @@ function picture(view){
 }
 
 const sets={
+ '8/5':{title:'Same side, new job',picture:i=>swapViews[i]?.()??swapMotion(i),voice:swapVoice,
+  names:['Toy car','Shine a torch','From the top','Fit the corners','Two rulers','Double the ramp','Quarter turn','Follow the floor','Same angle?','Flip the card']},
  '7/8':{title:'Where’s the stop?',picture:trailPicture,voice:trailVoice,
   names:['On the trail','Cut the ribbon','Find x','Find y','Three climbs','Back from B','Halfway trap','Move or place?','Three votes','Reverse the ratio']},
  '5/4':{title:'Why five jumps?',names,picture,voice:anglesVoice},

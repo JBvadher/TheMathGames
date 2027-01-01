@@ -1,0 +1,27 @@
+/* The unanimated drawing already shows the answer. */
+.diagram .swapPieceA{transform:translate(425px,261px) scale(1.4)}
+.diagram .swapPieceB{transform:translate(425px,261px) rotate(-180deg) scale(1.4)}
+.diagram .swapSpin{transform:rotate(90deg)}
+.diagram .swapUpright{transform:rotate(-90deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .swapPieceA{animation:swapFitA 1.95s ease-in-out .7s both}
+ html:not(.still) .diagram .swapPieceB{animation:swapFitB 2s ease-in-out 2.85s both}
+ html:not(.still) .diagram .swapDouble{animation:swapDouble 2.4s ease-in-out 1.55s both}
+ html:not(.still) .diagram .swapSmall{animation:swapSmall 4.5s linear both}
+ html:not(.still) .diagram .swapSpin{animation:swapSpin 3s ease-in-out 1.28s both}
+ html:not(.still) .diagram .swapUpright{animation:swapUpright 3s ease-in-out 1.28s both}
+}
+@keyframes swapFitA{
+ from{transform:translate(50px,261px) scale(1)}
+ to{transform:translate(425px,261px) scale(1.4)}
+}
+@keyframes swapFitB{
+ from{transform:translate(290px,81px) rotate(0deg) scale(1)}
+ 45%{transform:translate(350px,130px) rotate(-95deg) scale(1)}
+ 76%{transform:translate(385px,194px) rotate(-180deg) scale(1.2)}
+ to{transform:translate(425px,261px) rotate(-180deg) scale(1.4)}
+}
+@keyframes swapDouble{from{transform:scale(.5)}to{transform:scale(1)}}
+@keyframes swapSpin{from{transform:rotate(0deg)}to{transform:rotate(90deg)}}
+@keyframes swapUpright{from{transform:rotate(0deg)}to{transform:rotate(-90deg)}}
+@keyframes swapSmall{0%,28%,100%{opacity:1}34%,88%{opacity:0}}

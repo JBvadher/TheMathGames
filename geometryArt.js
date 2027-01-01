@@ -1,3 +1,4 @@
+import {swapScene} from './swap.js'
 import {scaleScene} from './scale.js'
 import {roadScene} from './wheels.js'
 import {mapScene,flightScene,bridgeScene} from './maps.js'
@@ -121,6 +122,7 @@ function trig(p,s){
  if(p===2)return sineScene(s).graphic
  if(p===3)return cosineScene(s).graphic
  if(p===4)return slopeScene(s).graphic
+ if(p===5)return swapScene(s).graphic
  const A=[52,267],B=[332,57],C=[332,267]
  const panel=(y,text,c=white,size=25)=>txt(510,y,text,c,size)
  if(p===7){
@@ -149,8 +151,7 @@ function trig(p,s){
    panel(153,s?'cos = '+(s===1?1:0):'Run = cos',mint)+panel(205,s?'sin = '+(s===1?0:1):'Rise = sin',violet)+
    (s===2?banner('cos 90° = 0, so tan 90° is undefined',rose):s?banner('tan 0° = 0 / 1 = 0'):'')
  }
- const top=p===5&&s
- const rise=top?mint:violet,run=top?violet:mint
+ const rise=violet,run=mint
  const marks=()=>line(A,C,run,5)+line(B,C,rise,5)+line(A,B,gold,5)+right(C)+
   label(A,-15,27,'A')+label(B,0,-16,'B')+
   label(lerp(A,B),-20,-12,5,gold)+label(lerp(A,C),0,35,4,run)+label(lerp(B,C),27,9,3,rise)
@@ -158,16 +159,15 @@ function trig(p,s){
   [],[],
   [],[],
   [],
-  ['Stand at A','Top angle B','Opposite · 4','Adjacent · 3'],
+  [],
   ['Flip each pair','cosec A = 5/3','sec A = 5/4','cot A = 4/3'],
   [],[],[],['3² + 4² = 5²','9/25 + 16/25','= 25/25','= 1']
  ][p]
- let out=poly([A,C,B],muted)+marks()+(top?arc(B,50,90,143.13):arc(A,54,323.13,360))
+ let out=poly([A,C,B],muted)+marks()+arc(A,54,323.13,360)
  if(s===0)return out+panel(171,info[0],white,23)
- const highlights={5:[gold,violet,mint],6:[violet,mint,gold],10:[white,white,mint]}[p]
+ const highlights={6:[violet,mint,gold],10:[white,white,mint]}[p]
  out+=group(panel(103,info[1],highlights[0],23)+panel(156,info[2],highlights[1],23))
  if(s===2)out+=group(panel(218,info[3],highlights[2],23))
- if(p===5&&s===2)out+=banner('sin A = cos B = 3/5')
  if(p===10&&s===2)out+=banner('sin² A + cos² A = 1')
  return out
 }

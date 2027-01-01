@@ -11,7 +11,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 5 Arithmetic Progressions | Equal jumps | Pairing terms and budgeting | Distinguish one row from the total through that row. Find the smallest stock that supports another book on each shelf |
 | 6 Triangles | Scaled shapes | Proportionality, similarity and shadows | After a quarter turn, identify both matching legs. Explain why adding 4 cm to both legs changes the shape |
 | 7 Coordinate Geometry | Grid positions | Section formula and a missing endpoint | In 7.8, switch starting ends without moving the stop. Why does 1 to 2 become 2 to 1? Try a downhill trail |
-| 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | Switch corners and explain why the same leg gives sine for one angle and cosine for the other |
+| 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | In 8.5, turn the ramp and explain why the 3 m side still faces A. When would sin A and cos A match? |
 | 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | Recover a height from the gap between opposite observers |
 | 10 Circles | Radius and contact | Tangent proofs and lengths | Test a tilted line through the rim against a perpendicular construction |
 | 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Compare a 60° cut with a right triangle and locate its perpendicular height |

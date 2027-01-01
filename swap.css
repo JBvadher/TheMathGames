@@ -1,0 +1,13 @@
+.diagram .swapCar{transform:translateX(290px)}
+.diagram .swapFront{opacity:0;transform:scaleX(0);transform-origin:220px 194px}
+.diagram .swapBar path{stroke-linecap:butt}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .swapCar{animation:rideRamp 3s ease-in-out .55s both}
+ html:not(.still) .diagram .swapTorch{transform-origin:56px 256px;animation:shineAcross 1.5s ease-in-out .48s both}
+ html:not(.still) .diagram .swapFront,html:not(.still) .diagram .swapBack{transform-origin:220px 194px}
+ html:not(.still) .diagram .swapFront{animation:turnCard .58s ease-in 2.8s both}
+ html:not(.still) .diagram .swapBack{animation:turnCard .58s ease-out 3.38s reverse both}
+}
+@keyframes rideRamp{from{transform:translateX(50px)}to{transform:translateX(290px)}}
+@keyframes shineAcross{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes turnCard{from{transform:scaleX(1);opacity:1}to{transform:scaleX(0);opacity:0}}
