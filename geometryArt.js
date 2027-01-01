@@ -1,3 +1,4 @@
+import {pivotScene} from './touch.js'
 import {mastScene} from './mast.js'
 import {swapScene} from './swap.js'
 import {scaleScene} from './scale.js'
@@ -1303,19 +1304,9 @@ function rimContacts(d,old){
    (d===5?txt(226,55,'T',white,27):'')+
    txt(507,202,name,gold,33)+txt(507,259,count,white,32),'angleFade',1.05)+
   group(contacts,'rimFinal')+dot(o,white,7)+txt(181,225,'O',white,27)+txt(505,95,'Radius',white,28)+txt(505,138,'5 cm',mint,34)
- const detail=d===5?'At T the line touches the rim. The shortest distance from O to the line is now 5 cm, exactly one radius. A line that meets a circle just once is a tangent.':
+ const detail=d===4?'The edge is closer to the top of the coaster. The two dots move closer to each other, but they’re still apart. Try 5 cm.':d===5?'At T the line touches the rim. The shortest distance from O to the line is now 5 cm, exactly one radius. A line that meets a circle just once is a tangent.':
   'Even the nearest point on the line is 6 cm from O. The rim is only 5 cm away. A 1 cm gap means there are no points in common.'
  return {graphic,detail,feedback:d+' cm from O · '+name+' · '+count}
-}
-function tangentRoute(){
- const o=[182,197],t=[182,62],q=[263,62]
- return ring(o,135,mint,'#18404a',5)+line([20,62],[369,62],gold,5)+
-  line(o,t,violet,6,draw)+dot(o,white,7)+label(o,-22,26,'O',white,29)+
-  dot(t,gold,8)+label(t,-17,-19,'T',gold,30)+right(t,1,1,17)+txt(120,140,'5 cm',violet,28)+
-  group(line(t,q,rose,6)+dot(q,white,8)+label(q,16,-19,'Q',white,29)+
-   txt(228,43,'3 cm',rose,24)+line(o,q,white,4,draw),'angleFade',1.04)+
-  txt(482,91,'OT = 5 cm',violet,31)+group(txt(482,158,'OQ = √34 cm',white,29)+
-   txt(482,208,'≈ 5.83 cm',white,29)+txt(475,286,'Only T touches',gold,28),'angleFade',2.4)
 }
 function badgeTrial(key){
  const centre=[187,222],r=96,move=Number(key??0),d=7+move,y=222-d*12,ok=d===8,c=ok?mint:rose
@@ -1334,7 +1325,7 @@ function badgeTrial(key){
 export function rimScene(step,key,previous){
  if(step===0)return {graphic:coasterTable()}
  if(step===1)return rimContacts(Number(key??3),Number(previous??6))
- if(step===2)return {graphic:tangentRoute()}
+ if(step===2)return pivotScene(key,previous)
  return badgeTrial(key)
 }
 

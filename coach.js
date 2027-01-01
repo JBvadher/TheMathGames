@@ -135,7 +135,7 @@ export const coach={
 ],
 10:[
 "The circle is the boundary. The disc includes everything inside too. A straight line from one edge through the centre to the opposite edge is a diameter.",
-"Imagine your ruler's edge goes on forever in both directions. Slide it towards the coaster. Just one touch? That's a tangent! Call that spot T. Draw the radius from the centre to T. It meets the line at a right angle. That's the shortest distance to the line. Five centimetres.",
+"Two dots on the rim? Slide the ruler away from the centre. No dots? Come back a little. One touch! That's a tangent. Draw a radius to that spot. See the square corner where they meet?",
 "Spin a ruler around the pin. A tangent is a straight line that touches the rim just once. Pin inside? Every line cuts through, so zero tangents. On the rim? One tangent. Outside? Two different lines can skim the logo, one on each side. Each gets just one touch!",
 "Imagine stretching a thread from the wheel's centre to the road. At the touching point, T, you need just four centimetres. Slide either way and you're outside the wheel. You need more thread! So the radius to T is the shortest route. The shortest route to a straight line meets it at a right angle.",
 "Start at the point on the circle. Draw a line at a right angle to the radius. Every other point on that line is farther from the centre.",

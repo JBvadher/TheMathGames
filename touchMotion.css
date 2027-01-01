@@ -1,0 +1,18 @@
+@property --touchHalf{syntax:"<number>";initial-value:0;inherits:true}
+@property --touchRun{syntax:"<number>";initial-value:3;inherits:true}
+.diagram .touchDiagonal{transform-origin:164px 187px;transform:matrix(1,0,-.6,1,0,0)}
+.diagram .touchQ{transform:translateX(72px)}
+@media(prefers-reduced-motion:no-preference){
+ @supports (width:calc(sqrt(4) * 1px)){
+  html:not(.still) .diagram .touchMerge{animation:touchShrink 2.7s ease-in-out 2.2s both;--distance:sqrt(25 - var(--touchHalf) * var(--touchHalf))}
+  .touchMerge .touchHeight{transform-origin:481px 175px;transform:scaleY(calc(var(--distance) / 5))}
+  .touchMerge .touchRail{transform:translateY(calc((5 - var(--distance)) * 20px))}
+  .touchMerge .touchLeft{transform:translateX(calc(-20px * var(--touchHalf)))}
+  .touchMerge .touchRight{transform:translateX(calc(20px * var(--touchHalf)))}
+ }
+ html:not(.still) .diagram .touchSlide{animation:touchSlide 1.85s ease-in-out .45s both}
+ html:not(.still) .diagram .touchDiagonal{transform:matrix(1,0,calc(var(--touchRun) / -5),1,0,0)}
+ html:not(.still) .diagram .touchQ{transform:translateX(calc(var(--touchRun) * 24px))}
+}
+@keyframes touchShrink{from{--touchHalf:3}to{--touchHalf:0}}
+@keyframes touchSlide{from{--touchRun:0}to{--touchRun:3}}

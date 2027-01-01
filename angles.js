@@ -1,3 +1,6 @@
+import {touchMotion} from './touchMotion.js'
+import {touchViews} from './touch.js'
+import {touchVoice} from './touchVoice.js'
 import {mastMotion} from './mastMotion.js'
 import {mastViews} from './mast.js'
 import {mastVoice} from './mastVoice.js'
@@ -70,6 +73,8 @@ function picture(view){
 }
 
 const sets={
+ '10/2':{title:'Just one touch?',picture:i=>touchViews[i]?.()??touchMotion(i),voice:touchVoice,
+  names:['Count the dots','Through the centre','Measure the chord','Two become one','Shortest route','Step sideways','Turn together','The hidden crossing','Mind the gap','Find the diameter']},
  '9/9':{title:'How far apart?',picture:i=>mastViews[i]?.()??mastMotion(i),voice:mastVoice,
   names:['Walk the road','Tilt the cameras','Half a square','Find the run','Simplify the fraction','Measure the gap','Number line','Pigeon route','Both on the left','Estimate first']},
  '8/5':{title:'Same side, new job',picture:i=>swapViews[i]?.()??swapMotion(i),voice:swapVoice,

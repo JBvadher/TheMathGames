@@ -1,0 +1,28 @@
+/* The still picture is always the settled pose. */
+.diagram .touchTurn{transform-origin:185px 172px;transform:rotate(90deg)}
+.diagram .touchWest,.diagram .touchEast{opacity:0}
+.diagram .coasterPivot{transform-origin:186px 100px;transform:rotate(var(--after))}
+.diagram .coasterOther{transform-origin:186px 210px;transform:rotate(calc(2 * var(--after)))}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .touchTurn{animation:touchTurn 3.6s ease-in-out 1s both}
+ html:not(.still) .diagram .touchIn{animation:touchIn 1.8s ease-in-out 3.4s both}
+ html:not(.still) .diagram .touchOut{animation:touchOut 1.9s ease-in-out 1.55s both}
+ html:not(.still) .diagram .coasterPivot{animation:coasterPivot 1.45s ease-in-out .25s both}
+ html:not(.still) .diagram .coasterOther{animation:coasterOther 1.45s ease-in-out .25s both}
+ @supports (width:calc(sqrt(4) * 1px)){
+  html:not(.still) .diagram .touchSweep{animation:touchDistance 6s ease-in-out both}
+  html:not(.still) .diagram .touchLift{transform:translateY(calc((6 - var(--rim-offset)) * 22px))}
+  html:not(.still) .diagram .touchWest{--side:-1}
+  html:not(.still) .diagram .touchEast{--side:1}
+  html:not(.still) .diagram :is(.touchWest,.touchEast){
+   transform:translateX(calc(var(--side) * 22px * sqrt(max(0,25 - var(--rim-offset) * var(--rim-offset)))));
+   opacity:clamp(0,(5.0001 - var(--rim-offset)) * 10000,1)
+  }
+ }
+}
+@keyframes touchDistance{0%,24%{--rim-offset:3}54%,76%{--rim-offset:5}100%{--rim-offset:6}}
+@keyframes touchTurn{from{transform:rotate(0deg)}to{transform:rotate(90deg)}}
+@keyframes touchIn{from{transform:translateY(-21.8px)}to{transform:translateY(0)}}
+@keyframes touchOut{from{transform:translateY(66px)}to{transform:translateY(0)}}
+@keyframes coasterPivot{from{transform:rotate(var(--before))}to{transform:rotate(var(--after))}}
+@keyframes coasterOther{from{transform:rotate(calc(2 * var(--before)))}to{transform:rotate(calc(2 * var(--after)))}}

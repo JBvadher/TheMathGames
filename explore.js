@@ -410,7 +410,8 @@ const views={
  '10/3/3':['pin','guess','Move the pin to the right',[['1','1 cm'],['2','2 cm'],['3','3 cm']],pinScene],
  '9/6/1':['kite','reel','Reel height above ground',[['1.5','1.5 m'],['0','0 m'],['2','2 m']],kiteScene],
  '9/6/3':['kite','guess','How long is the line?',[['8','8 m'],['16','16 m'],['19','19 m']],kiteScene],
- '10/2/1':['rim','offset','Distance from centre to line',[['3','3 cm'],['5','5 cm'],['6','6 cm']],rimScene],
+ '10/2/1':['rim','offset','Distance from centre to line',[['3','3 cm'],['4','4 cm'],['5','5 cm'],['6','6 cm']],rimScene],
+ '10/2/2':['rim','pivot','Keep T fixed. Turn the edge.',[['flat','Level'],['left','Tilt left'],['right','Tilt right']],rimScene],
  '10/2/3':['rim','guess','How far should it move?',[['7','7 cm'],['1','1 cm'],['9','9 cm']],rimScene],
  '9/4/1':['field','sun','Sun angle above the horizon',[['30','30°'],['45','45°'],['60','60°']],fieldScene],
  '9/4/3':['field','guess','How long is the shadow?',[['short','2√3 m'],['long','6√3 m'],['same','6 m']],fieldScene],
@@ -447,7 +448,7 @@ function bindView([name,attr,,,scene],step){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
   panel.classList.toggle('retry',step===3&&!ok)
   panel.querySelector('output').textContent=feedback
-  copy.textContent=step===1&&button!==buttons[0]?detail:original
+  copy.textContent=step!==3&&button!==buttons[0]?detail:original
   const svg=document.querySelector('#picture svg')
   svg.setAttribute('aria-label',copy.textContent+' '+feedback)
   if(initial)return
@@ -460,5 +461,5 @@ function bindView([name,attr,,,scene],step){
   }
  }
  for(const button of buttons)button.onclick=()=>select(button)
- if(step===1)select(buttons[0],true)
+ if(step!==3)select(buttons[0],true)
 }

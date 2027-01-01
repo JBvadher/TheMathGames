@@ -921,6 +921,76 @@ async function rimMotion(p){
   })
   else assert.deepEqual(middle.hits.map(h=>h[2]),[0,0])
  }
+ await scene('10/2/2')
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.15,a+' versus '+b)
+ const pointAt=(x,y)=>[x-186,y-100]
+ for(const key of ['left','right','flat']){
+  await p.locator('#rimLab [data-pivot='+key+']').tap()
+  const frames=await samplePoints(diagram,[250,612.5,975,1337.5,1700],[
+   ['.coasterPivot',186,100],['.coasterPivot',352,100],['.coasterOther',186,100]])
+  for(const [[tx,ty],end,[sx,sy]] of frames){
+   // T stays pinned, and the other dot must lie on both the circle and the moving line.
+   close(tx,186)
+   close(ty,100)
+   close(Math.hypot(sx-186,sy-210),110)
+   const [u,v]=pointAt(...end),[x,y]=pointAt(sx,sy)
+   close((x*v-y*u)/166,0)
+  }
+  close(frames.at(-1)[2][0],186+{flat:0,left:-1,right:1}[key]*55*Math.sqrt(3))
+  if(key==='right')close(frames[2][2][1],100)
+ }
+ await p.locator('[data-action=angles]').tap()
+ const sample=async(view,times,points)=>{
+  await p.selectOption('#viewAngle',String(view))
+  return samplePoints(p.locator('#anglePic svg'),times,points)
+ }
+ const sweep=await sample(1,[0,2340,3600,6000],[['.touchWest',178,54],['.touchEast',178,54]])
+ for(const [i,pair] of sweep.entries())for(const [j,[x,y]] of pair.entries()){
+  close(x,178+(j?1:-1)*[88,66,0,0][i])
+  close(y,186-[3,4,5,6][i]*22)
+ }
+ assert.equal(await p.locator('.touchWest').evaluate(c=>+getComputedStyle(c).opacity),0)
+ const half=await sample(4,[2200,3550,4900],[['.touchLeft',481,75],['.touchRight',481,75]])
+ for(const [i,pair] of half.entries())for(const [j,[x,y]] of pair.entries()){
+  close(x,481+(j?1:-1)*(60-30*i))
+  close(Math.hypot(x-481,y-175),100)
+ }
+ const slide=await sample(6,[450,1375,2300],[['.touchDiagonal',164,187],['.touchDiagonal',164,67],['.touchQ',164,67]])
+ for(const [i,[base,end,q]] of slide.entries()){
+  close(base[0],164)
+  close(base[1],187)
+  close(q[0],164+36*i)
+  close(q[1],67)
+  close(end[0],q[0])
+  close(end[1],q[1])
+ }
+ const spin=await sample(7,[1000,1900,2800,3700,4600],[['.touchTurn',185,72],['.touchTurn',312,72]])
+ for(const [[x,y],[u,v]] of spin){
+  close(Math.hypot(x-185,y-172),100)
+  close(((x-185)*(u-x)+(y-172)*(v-y))/127,0)
+ }
+}
+
+async function rimChecks(p){
+ const {scene,diagram,verify,expand,choose}=countTools(p)
+ await scene('10/2/2')
+ const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mathgames-visual-v1')))
+ const before=await saved()
+ assert.equal(before.last,'10/2')
+ assert.equal(before.at,2)
+ for(const key of ['left','right','flat','right']){
+  const msg=await choose('rimLab','pivot',key,false)
+  assert.ok(msg.includes(key==='flat'?'1 point':'2 crossings'))
+  assert.ok((await diagram.getAttribute('aria-label')).includes(msg))
+  const labels=await diagram.textContent()
+  assert.equal(labels.includes('OQ = √34 cm'),key==='flat')
+  assert.equal(labels.includes('OT = OS'),key!=='flat')
+  await expand()
+ }
+ await p.reload()
+ await verify()
+ assert.equal(await p.locator('#rimLab [aria-pressed=true]').getAttribute('data-pivot'),'flat')
+ assert.deepEqual(await saved(),before)
 }
 
 async function pinMotion(p){
@@ -2647,7 +2717,7 @@ async function geometryExamples(p){
    'guess',[['sum','(12 + 4√3) m'],['gap','(12 − 4√3) m'],['near','4√3 m']]],
   ['9/8','harbourLab','layout',[['right','7.32 m'],['apart','27.32 m'],['left','7.32 m']],
    'guess',[['12','12 m'],['24','24 m'],['18','18 m']]],
-  ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
+  ['10/2','rimLab','offset',[['3','2 points'],['4','2 points'],['5','1 point'],['6','0 points']],
    'guess',[['7','7 cm'],['1','1 cm'],['9','9 cm']]],
   ['10/3','pinLab','pin',[['2','0 tangents'],['4','1 tangent'],['8','2 tangents']],
    'guess',[['1','1 cm'],['3','3 cm'],['2','2 cm']]],
@@ -3564,6 +3634,7 @@ try{
    await run(dialMotion,'no-preference')
    await run(fieldMotion,'no-preference')
    await run(rimMotion,'no-preference')
+   await run(rimChecks,'reduce')
    await run(pinMotion,'no-preference')
    await run(wheelMotion,'no-preference')
    await run(sliceMotion,'no-preference')
