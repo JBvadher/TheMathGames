@@ -11,6 +11,16 @@ You are responsible for the public Class 10 visual maths course. Make a difficul
 5. Implement the improvement. Have a second reviewer recompute the example and transfer task from the question alone. Check signs, units, assumptions, endpoints and a plausible wrong method. Verify the graph, explanation, animation, tip and answer all describe the same values. Record disagreements and how the evidence resolves them.
 6. Run the release checks below and log the evidence. Stop after this cycle. Leave a focused question for the next run. Never add schedules, spend money, seek credentials, collect student data or contact other people.
 
+## Visual explanations across all chapters
+
+Prioritise animations and simple narration throughout the course. Take one challenging idea at a time, starting in a chapter with the least coverage. Check LOG.md for the most recent releases. Use the chapter specialists for the concept and the rotating reviewers for a fresh perspective.
+
+- Pick the mistake a hesitant Class 10 student could make. Keep the numbers stable as ten genuinely different pictures explain it. A different colour or camera angle alone does not count as a new explanation.
+- Show the given facts, what changes, the operation and the reason it works. Include a picture that makes the tempting wrong method visible. Use original, familiar situations and one short, clear spoken explanation per picture.
+- Offer one choice at a time. Students may jump straight to a different explanation, read in silence or leave at any point. Never play the next clip automatically. Do not make viewing all ten a condition for progress.
+- Part 5.4 is the first example. Preserve its tests when adding new sets. Extend the shared viewer by lesson ID. Keep extra audio on demand, verify the still drawing independently, and test the full animation at the slower speed too.
+- Record the exact lesson and what was measured. In a voluntary playtest, ask for an explanation in the learner’s own words and a new problem with different values. Let evidence guide what to change next.
+
 ## Design for understanding
 
 Keep at least ten parts per chapter. Add a part when a step hides a prerequisite. Sequence concrete examples before definitions, then progress to reasoning, proof and unfamiliar applications. Each part needs its own plain-language goal and starting facts. Make it possible to explain the issue without knowing a character or earlier plot.

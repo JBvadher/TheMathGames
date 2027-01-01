@@ -1,0 +1,29 @@
+.moreAngles{display:flex;margin:6px auto 2px;background:#163950;border:1px solid #46748b;border-radius:12px;padding:0 18px;color:#91f4db}
+.moreAngles:hover{background:#235473}
+dialog[data-kind=angles]{width:min(96vw,720px);max-height:96dvh}
+dialog[data-kind=angles] .dialogTop{margin-bottom:0}
+#viewAngle{width:100%;max-width:100%;height:44px;color:#124c54;background:#ebfaf6;font-weight:650;border:1px solid #9fcac2}
+#anglePic .diagram{margin:10px 0 6px}
+.angleNav,.angleTools{display:flex;align-items:center;gap:8px}
+.angleNav{justify-content:space-between;gap:4px}
+.angleTools{flex-wrap:wrap}
+#angleListen{margin-right:auto}
+#angleStop{color:#994435}
+#angleScript{margin:10px 0 14px;color:#213a54;font-size:18px}
+.angleNav button{flex:1;min-height:45px;padding:6px}
+.angleNav button:disabled{color:#647187;background:#f3f5f8;cursor:default;border-radius:13px}
+@media(max-width:440px){
+ dialog[data-kind=angles]{padding:12px}
+ dialog[data-kind=angles] .dialogTop{top:-12px;padding:6px 0}
+ dialog[data-kind=angles] .dialogTop h2{font-size:21px}
+ .angleTools{gap:5px}
+ #angleListen{padding:0 10px;gap:4px}
+ #angleScript{font-size:16px;line-height:1.45}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .angleArrive{animation:rise .68s ease-out var(--delay) both}
+ html:not(.still) .diagram .cashDrop{animation:cashDrop .8s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .tableLine{animation:tableLine .75s ease-out var(--delay) both}
+}
+@keyframes cashDrop{from{opacity:0;transform:translateY(-44px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tableLine{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}

@@ -1,3 +1,4 @@
+import {openAngles} from './angles.js'
 import {explore,activate} from './explore.js'
 import {focus as aims} from './focus.js'
 import {algebra} from './algebra.js'
@@ -41,20 +42,36 @@ const finished=new Set((Array.isArray(state.done)?state.done:[]).filter(valid))
 let resumeStep=Number.isInteger(state.at)&&state.at>=0&&state.at<=3?state.at:0
 let last=valid(state.last)?state.last:'',speed=[.8,1,1.15].includes(state.speed)?state.speed:1
 let still=state.still===true,muted=state.muted===true
+let pace=[.5,.75,1].includes(state.pace)?state.pace:1
+// Apply the same clock to delayed labels and their moving objects, even
+// after a choice redraws a diagram. No animation is created in still mode.
+function setPace(){
+ for(const svg of document.querySelectorAll('#picture svg.diagram, dialog[open] svg.diagram')){
+  for(const a of svg.getAnimations({subtree:true})){
+   if(a.playbackRate!==pace)a.playbackRate=pace
+  }
+ }
+}
+const motionObserver=new MutationObserver(()=>{if(pace!==1)setPace()})
+for(const el of [main,dialog])motionObserver.observe(el,{childList:true,subtree:true})
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',setPace)
 const ids=course.flatMap((group,i)=>group.map((_,j)=>(i+1)+'/'+(j+1)))
 const count=c=>course[c-1].filter((_,j)=>finished.has(c+'/'+(j+1))).length
 function save(){
- try{localStorage.setItem(storage,JSON.stringify({last,at:resumeStep,done:[...finished],speed,still,muted}))}catch{local=false}
+ try{localStorage.setItem(storage,JSON.stringify({last,at:resumeStep,done:[...finished],speed,still,muted,...(pace===1?{}:{pace})}))}catch{local=false}
 }
 const audio=lessonAudio(status=>{
- const b=$('#listen')
+ const inView=dialog.open&&dialog.dataset.kind==='angles'
+ const b=$(inView?'#angleListen':'#listen')
  if(!b)return
  const names={idle:'Listen',loading:'Cancel',playing:'Pause',paused:'Resume',ended:'Replay audio',error:'Retry audio'}
  b.dataset.status=status
  b.innerHTML=icon(status==='playing'?'pause':'audio')+names[status]
- $('#audioStatus').textContent=status==='error'?'Audio couldn’t load. You can still read the tip.':''
- $('#stopAudio').hidden=!['playing','paused','loading'].includes(status)
+ $(inView?'#angleStatus':'#audioStatus').textContent=status==='error'?'Audio couldn’t load. You can still read the tip.':''
+ $(inView?'#angleStop':'#stopAudio').hidden=!['playing','paused','loading'].includes(status)
 })
+dialog.addEventListener('cancel',()=>audio.stop())
+dialog.addEventListener('close',()=>{if(dialog.dataset.kind==='angles'&&!dialog.open)audio.stop()})
 audio.speed(speed)
 const action=(id,text,cls='quiet',attr='')=>`<button data-action="${id}" class="${cls}" ${attr}>${text}</button>`
 const round=(id,label,img)=>action(id,icon(img),'round',`aria-label="${label}" title="${label}"`)
@@ -79,12 +96,14 @@ function settings(){
  heading('settings','Reading & sound',`<p>Each step waits for you. Audio only plays when you press Listen.</p>
  <label><input type="checkbox" id="mute" ${muted?'checked':''}> Keep lessons silent</label>
  <label>Voice speed <select id="speed">${[.8,1,1.15].map(n=>`<option value="${n}" ${speed===n?'selected':''}>${n}×</option>`).join('')}</select></label>
+ <label>Animation speed <select id="pace">${[.5,.75,1].map(n=>`<option value="${n}" ${pace===n?'selected':''}>${n}×</option>`).join('')}</select></label>
  <label><input type="checkbox" id="still" ${still?'checked':''}> Reduce motion</label>
  <p>Device motion preferences also apply.</p>
  ${action('close','Done','primary')}`)
  $('#mute').onchange=e=>{muted=e.target.checked;audio.stop();if($('#listen'))$('#listen').hidden=muted;save()}
  $('#speed').onchange=e=>{speed=+e.target.value;audio.speed(speed);save()}
- $('#still').onchange=e=>{still=e.target.checked;document.documentElement.classList.toggle('still',still);save()}
+ $('#pace').onchange=e=>{pace=+e.target.value;setPace();save()}
+ $('#still').onchange=e=>{still=e.target.checked;document.documentElement.classList.toggle('still',still);setPace();save()}
 }
 function progress(){
  audio.stop()
@@ -155,6 +174,7 @@ function lesson(c,p,s){
  <div>${round('hold','Pause animation','pause')}${round('replay','Replay animation','refresh')}${round('expand','Enlarge diagram','expand')}</div></div>
  <div id="picture">${figure}</div>
  ${explore(c,p,s)}
+ ${id==='5/4'?action('angles','See it 10 ways '+icon('right'),'moreAngles'):''}
  <div class="stageBottom">${link(path(c,p,0),'Question',s===0?'on':'')}${link(path(c,p,1),'Example',s===1?'on':'')}${link(path(c,p,2),'Reason',s===2?'on':'')}${link(path(c,p,3),'Try it',check?'on':'')}</div></div>
  <div class="explain"><div><small>STEP ${s+1} OF 4</small><h2>${stages[s]}</h2>
  ${s===0?'<p class="aim">'+safe(aims[c-1][p-1])+'.</p>':''}
@@ -220,6 +240,7 @@ document.addEventListener('click',e=>{
  if(op==='erase'){last='';resumeStep=0;finished.clear();save();dialog.close();if(location.hash==='#home')render();else location.hash='home';return}
  if(!current)return
  const {c,p,s,l}=current
+ if(op==='angles'&&c===5&&p===4)openAngles({heading,audio,muted,icon,still})
  if(op==='all')overview()
  if(op==='outline')heading('outline',titles[c-1],`<div class="parts">${course[c-1].map(([title],i)=>link(path(c,i+1),pad(i+1)+' · '+safe(title),i+1===p?'selected':'')).join('')}</div>`)
  if(op==='expand'){

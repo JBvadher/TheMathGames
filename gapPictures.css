@@ -1,0 +1,32 @@
+.diagram .jumpBead{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .spanFence{
+  transform-box:fill-box;transform-origin:left center;
+  animation:spanFence .78s ease-out var(--delay) both
+ }
+ html:not(.still) .diagram .jumpArc{stroke-dasharray:1;animation:trace .8s linear var(--delay) both}
+ html:not(.still) .diagram .jumpBead{animation:jumpAcross .8s linear var(--delay) both}
+ html:not(.still) .diagram .jumpBead>g{animation:jumpHigh .8s linear var(--delay) both}
+ html:not(.still) .diagram .stackThree{animation:stackThree .78s ease-out var(--delay) both}
+ html:not(.still) .diagram .gapLift{animation:gapLift 6s ease-in-out both}
+}
+@keyframes spanFence{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes jumpAcross{
+ 0%{opacity:0;transform:translateX(0)}
+ 1%,99%{opacity:1}
+ 100%{opacity:0;transform:translateX(102px)}
+}
+@keyframes jumpHigh{
+ 0%{transform:translateY(0);animation-timing-function:cubic-bezier(.3333,.6667,.6667,1)}
+ 50%{transform:translateY(-68px);animation-timing-function:cubic-bezier(.3333,0,.6667,.3333)}
+ 100%{transform:translateY(0)}
+}
+@keyframes stackThree{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gapLift{
+ 0%,15%{transform:translateY(165px)}
+ 27%,31.6667%{transform:translateY(132px)}
+ 43.6667%,48.3333%{transform:translateY(99px)}
+ 60.3333%,65%{transform:translateY(66px)}
+ 77%,81.6667%{transform:translateY(33px)}
+ 93.6667%,100%{transform:translateY(0)}
+}
