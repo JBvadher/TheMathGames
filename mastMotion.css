@@ -1,0 +1,13 @@
+.diagram .mastFold{transform-origin:248px 265px;transform:rotate(-90deg)}
+.diagram .mastTilt{transform:rotate(60deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .mastAngles{animation:mastClear 5.8s linear both}
+ html:not(.still) .diagram .mastFold{animation:mastFold 2.25s ease-in-out 3.18s both}
+ html:not(.still) .diagram .mastTilt{animation:mastTilt 1.45s ease-in-out .25s both}
+ html:not(.still) .diagram .mastLeftStrip{transform-origin:64px 127px;animation:mastUnroll 1.55s ease-in-out .22s both}
+ html:not(.still) .diagram .mastRightStrip{transform-origin:388px 127px;animation:mastUnroll 1.55s ease-in-out 2.04s both}
+}
+@keyframes mastFold{from{transform:rotate(0deg)}to{transform:rotate(-90deg)}}
+@keyframes mastTilt{from{transform:rotate(0deg)}to{transform:rotate(60deg)}}
+@keyframes mastUnroll{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mastClear{0%,51%,100%{opacity:1}56%,94%{opacity:0}}

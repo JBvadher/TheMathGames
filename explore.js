@@ -1,3 +1,4 @@
+import {mastScene} from './mast.js'
 import {swapScene} from './swap.js'
 import {scaleScene} from './scale.js'
 import {seatingScene,wrapsScene} from './aisle.js'
@@ -313,6 +314,8 @@ function bindShadow(step){
 }
 
 const views={
+ '9/9/1':['mast','place','Where are the cameras?',[['apart','Either side'],['same','Both left']],mastScene],
+ '9/9/3':['mast','guess','Camera gap in metres',[['sum','12 + 4√3'],['gap','12 − 4√3'],['near','4√3']],mastScene],
  '8/5/1':['swap','look','Which corner are you at?',[['A','Foot A'],['B','Top B']],swapScene],
  '8/5/3':['swap','guess','Cosine at the anchor Q',[['12/13','12/13'],['5/13','5/13'],['5/12','5/12']],swapScene],
  '6/2/1':['scale','tall','Keep the base at 8 cm',[['5','5 cm'],['6','6 cm'],['7','7 cm']],scaleScene],

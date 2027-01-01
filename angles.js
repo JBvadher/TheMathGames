@@ -1,3 +1,6 @@
+import {mastMotion} from './mastMotion.js'
+import {mastViews} from './mast.js'
+import {mastVoice} from './mastVoice.js'
 import {swapMotion} from './swapMotion.js'
 import {swapViews} from './swap.js'
 import {swapVoice} from './swapVoice.js'
@@ -67,6 +70,8 @@ function picture(view){
 }
 
 const sets={
+ '9/9':{title:'How far apart?',picture:i=>mastViews[i]?.()??mastMotion(i),voice:mastVoice,
+  names:['Walk the road','Tilt the cameras','Half a square','Find the run','Simplify the fraction','Measure the gap','Number line','Pigeon route','Both on the left','Estimate first']},
  '8/5':{title:'Same side, new job',picture:i=>swapViews[i]?.()??swapMotion(i),voice:swapVoice,
   names:['Toy car','Shine a torch','From the top','Fit the corners','Two rulers','Double the ramp','Quarter turn','Follow the floor','Same angle?','Flip the card']},
  '7/8':{title:'Where’s the stop?',picture:trailPicture,voice:trailVoice,

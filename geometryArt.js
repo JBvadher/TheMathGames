@@ -1,3 +1,4 @@
+import {mastScene} from './mast.js'
 import {swapScene} from './swap.js'
 import {scaleScene} from './scale.js'
 import {roadScene} from './wheels.js'
@@ -181,6 +182,7 @@ function applications(p,s){
  if(p===6)return kiteScene(s).graphic
  if(p===7)return lookScene(s).graphic
  if(p===8)return harbourScene(s).graphic
+ if(p===9)return mastScene(s).graphic
  // Sight lines use one common pixels-per-metre scale within each scene.
  const H=272,root=Math.sqrt(3)
  const skyline=seq(15,i=>{
@@ -192,13 +194,6 @@ function applications(p,s){
  const camera=([x,y],tilt)=>`<g transform="translate(${x} ${y}) rotate(${tilt})">`+
   path('M-19 -7H-5V7H-19Z',mint,3,night)+path('M-5 -4L2 -8V8L-5 4Z',mint,2,night)+'</g>'
  const wall=(T,B)=>path(`M${T}h30V${B[1]}H${B[0]}Z`,violet,2,violet+'33')+seq(Math.floor((B[1]-T[1]-5)/22),i=>line([T[0]+9,T[1]+14+22*i],[T[0]+20,T[1]+14+22*i],gold+'88',6))
- if(p===9){
-  const T=[364,56],B=[364,H],A=[364-216,H],C=[364+216/root,H]
-  return sky+line(B,T,violet,6)+label(lerp(B,T),-42,5,'18 m',violet,23)+right(B)+line(A,T,gold,3,draw)+line(C,T,gold,3,draw)+
-   arc(A,51,315,360)+arc(C,41,180,240)+label(A,72,-18,'45°',gold,21)+label(C,-61,-17,'60°',gold,21)+
-   camera(A,-45)+camera(C,240)+(s?line(A,B,mint,5,draw)+txt(254,301,'18 m',mint):'')+
-   (s===2?line(B,C,rose,5,draw)+txt(431,301,'6√3 m',rose)+banner('18 + 6√3 m'):'')
- }
  const A=[112,H],B=[496,H],C=[368,H],T=[496,H-128*root]
  return sky+wall(T,B)+line(A,T,gold,3,draw)+line(C,T,rose,3,draw)+right(B)+
   camera(A,-30)+camera(C,-60)+arc(A,46,330,360)+arc(C,40,300,360,rose)+

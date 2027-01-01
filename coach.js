@@ -130,7 +130,7 @@ export const coach={
 "Your kite gets a head start. Your hand is already a metre and a half above the ground! The tight string slopes up at thirty degrees from the horizontal. Sine of thirty degrees is one half. Half of twenty metres gives ten metres above your hand. Add the head start. Eleven and a half metres above the ground.",
 "What if the chalk mark could look back? Tilt the camera down thirty degrees from the horizontal. Measuring from the wall would give you sixty! The horizontal through the camera and the ground are parallel. The line of sight cuts across both. So the chalk mark looks up thirty degrees too!",
 "Imagine two giant tape measures at the base of the lighthouse. Stretch one along the water to each boat. Both boats on one side? The tapes overlap. Subtract the shorter length from the longer one. Lighthouse in the middle? The tapes meet end to end. Add their lengths to get the gap.",
-"Now the mast stands between the two cameras. The trip from one camera to the other covers both distances. Add them together.",
+"Imagine walking between the cameras. Do you pass the mast? Then add both stretches. If you reach the other camera first, stop there! Subtract the short stretch from the long one.",
 "Draw the two lines of sight to the same top. The height stays fixed. The ground distance gets shorter by exactly the distance you walked."
 ],
 10:[

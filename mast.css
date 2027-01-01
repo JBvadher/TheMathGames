@@ -1,0 +1,22 @@
+.diagram .mastOrbit{transform:rotate(var(--next))}
+.diagram .mastLens{transform:rotate(var(--angle))}
+.diagram .mastWalk{transform:translateX(var(--end))}
+.diagram .mastBird{transform:translate(calc(360px + var(--landing)),226px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .mastOrbit{animation:mastOrbit 2.5s ease-in-out .32s both}
+ html:not(.still) .diagram .mastLens{animation:mastLens 2.6s ease-in-out 1.12s both}
+ html:not(.still) .diagram .mastWalk{animation:mastWalk 4s ease-in-out .38s both}
+ html:not(.still) .diagram .mastBird{animation:mastBird 3.2s ease-in-out .2s both}
+}
+@keyframes mastOrbit{from{transform:rotate(var(--prior))}to{transform:rotate(var(--next))}}
+@keyframes mastLens{from{transform:rotate(0deg)}to{transform:rotate(var(--angle))}}
+@keyframes mastWalk{
+ from{transform:translateX(-216px)}
+ 48%,58%{transform:translateX(0)}
+ to{transform:translateX(var(--end))}
+}
+@keyframes mastBird{
+ from{transform:translate(144px,226px)}
+ 50%{transform:translate(360px,20px)}
+ to{transform:translate(calc(360px + var(--landing)),226px)}
+}

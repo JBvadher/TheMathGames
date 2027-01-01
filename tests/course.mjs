@@ -642,6 +642,63 @@ async function maps(p){
  assert.deepEqual(await saved(),before)
 }
 
+// Project marked points through actual animated transforms.
+function samplePoints(diagram,times,points){
+ return diagram.evaluate(async(svg,{times,points})=>{
+  const frames=[],anims=svg.getAnimations({subtree:true})
+  for(const a of anims)a.pause()
+  for(const time of times){
+   for(const a of anims)a.currentTime=time
+   await new Promise(requestAnimationFrame)
+   frames.push(points.map(([selector,x,y])=>{
+    const m=svg.getCTM().inverse().multiply(svg.querySelector(selector).getCTM())
+    const q=new DOMPoint(x,y).matrixTransform(m)
+    return [q.x,q.y]
+   }))
+  }
+  return frames
+ },{times,points})
+}
+
+async function mastChecks(p){
+ const {scene,diagram}=countTools(p)
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.1,a+' versus '+b)
+ const root=Math.sqrt(3),r=216/root
+ await scene('9/9/1')
+ for(const key of ['same','apart']){
+  await p.locator('#mastLab [data-place='+key+']').tap()
+  const arc=await samplePoints(diagram,[320,945,1570,2195,2820],[['.mastOrbit',r,0]])
+  for(const [[x,y]] of arc)close(Math.hypot(x-370,y-153),r)
+  close(arc[0][0][0],370+(key==='same'?r:-r))
+  close(arc[2][0][1],153+r)
+  close(arc[4][0][0],370+(key==='same'?-r:r))
+ }
+ await p.locator('[data-action=angles]').tap()
+ const sample=async(view,times,points)=>{
+  await p.selectOption('#viewAngle',String(view))
+  return samplePoints(p.locator('#anglePic svg'),times,points)
+ }
+ const steps=await sample(1,[380,2500,4380],[['.mastWalk',360,253]])
+ for(const [i,[[x,y]]] of steps.entries()){
+  close(x,[144,360,360+r][i])
+  close(y,253)
+ }
+ const fold=await sample(3,[3180,4305,5430],[['.mastFold',248,67]])
+ for(const [[x,y]] of fold)close(Math.hypot(x-248,y-265),198)
+ close(fold.at(-1)[0][0],50)
+ close(fold.at(-1)[0][1],265)
+ const tilt=await sample(4,[250,975,1700],[['.mastTilt',-75,0]])
+ for(const [i,[[x,y]]] of tilt.entries()){
+  close(x,135+r-75*Math.cos(i*Math.PI/6))
+  close(y,277-75*Math.sin(i*Math.PI/6))
+ }
+ const ruler=await sample(6,[220,1770,2815,3590],[['.mastLeftStrip',388,127],['.mastRightStrip',388+108*root,127]])
+ for(const [i,[[a],[b]]] of ruler.entries()){
+  close(a,i===0?64:388)
+  close(b,388+[0,0,.5,1][i]*108*root)
+ }
+}
+
 async function swapChecks(p){
  const {scene,diagram}=countTools(p)
  const close=(a,b)=>assert.ok(Math.abs(a-b)<.1,a+' versus '+b)
@@ -654,23 +711,9 @@ async function swapChecks(p){
   assert.ok((await diagram.getAttribute('aria-label')).includes(key==='A'?'sin A = 3 ÷ 5 = 3/5':'cos B = 3 ÷ 5 = 3/5'))
  }
  await p.locator('[data-action=angles]').tap()
- // Project the marked points through the actual animated transforms.
  const sample=async(view,times,points)=>{
   await p.selectOption('#viewAngle',String(view))
-  return p.locator('#anglePic svg').evaluate(async(svg,{times,points})=>{
-   const frames=[],anims=svg.getAnimations({subtree:true})
-   for(const a of anims)a.pause()
-   for(const time of times){
-    for(const a of anims)a.currentTime=time
-    await new Promise(requestAnimationFrame)
-    frames.push(points.map(([selector,x,y])=>{
-     const m=svg.getCTM().inverse().multiply(svg.querySelector(selector).getCTM())
-     const q=new DOMPoint(x,y).matrixTransform(m)
-     return [q.x,q.y]
-    }))
-   }
-   return frames
-  },{times,points})
+  return samplePoints(p.locator('#anglePic svg'),times,points)
  }
  const fit=await sample(4,[0,5000],[['.swapPieceA',0,0],['.swapPieceB',0,0],['.swapPieceA',80,-60],['.swapPieceB',-80,60]])
  assert.deepEqual(fit.map(frame=>frame.map(pt=>pt.map(Math.round))),[
@@ -2600,6 +2643,8 @@ async function geometryExamples(p){
    'guess',[['8','8 m'],['16','16 m'],['19','19 m']]],
   ['9/7','lookLab','down',[['30','15√3 m'],['45','15 m'],['60','5√3 m']],
    'guess',[['short','2√3 m'],['across','6√3 m'],['long','12 m']]],
+  ['9/9','mastLab','place',[['apart','Long + short'],['same','Long − short']],
+   'guess',[['sum','(12 + 4√3) m'],['gap','(12 − 4√3) m'],['near','4√3 m']]],
   ['9/8','harbourLab','layout',[['right','7.32 m'],['apart','27.32 m'],['left','7.32 m']],
    'guess',[['12','12 m'],['24','24 m'],['18','18 m']]],
   ['10/2','rimLab','offset',[['3','2 points'],['5','1 point'],['6','0 points']],
@@ -2926,6 +2971,11 @@ async function geometryExamples(p){
     const layers=await diagram.locator('g[data-water-layer]').count()
     assert.equal(layers,Number(key))
     assert.equal(6*4*layers+' L',label)
+   }else if(id==='mastLab'){
+    const width=await diagram.locator('.draw').evaluate(el=>el.getBBox().width)
+    const gap=18+(key==='apart'?1:-1)*18/Math.sqrt(3)
+    assert.ok(Math.abs(width/12-gap)<.001)
+    assert.ok((await diagram.getAttribute('aria-label')).includes(label))
    }else if(id==='swapLab'){
     const [floor,rise,ramp]=await diagram.locator('path').evaluateAll(paths=>paths.slice(2,5).map(path=>path.getTotalLength()/68))
     assert.deepEqual([floor,rise,ramp],[4,3,5])
@@ -3035,7 +3085,7 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
-  const checkDefault=['swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
+  const checkDefault=['mastLab','swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
   const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
@@ -3067,7 +3117,15 @@ async function geometryExamples(p){
     if(correctMessage!==undefined)assert.equal(msg,correctMessage)
     correctMessage=msg
    }
-   if(id==='swapLab'){
+   if(id==='mastLab'){
+    const [far,near]=await diagram.locator('path').evaluateAll(paths=>paths.slice(2,4).map(path=>path.getBBox().width/23))
+    assert.ok(Math.abs(far-12)<.001&&Math.abs(near-4*Math.sqrt(3))<.001)
+    const distance={sum:far+near,gap:far-near,near}[key]
+    assert.equal(Math.abs(distance-(12-4*Math.sqrt(3)))<.001,key===correct[0])
+    const hint={sum:'passed the second',gap:'Together',near:'nearer camera'}[key]
+    assert.ok(msg.includes(hint),msg)
+    assert.ok((await diagram.getAttribute('aria-label')).includes(hint))
+   }else if(id==='swapLab'){
     const [height,base,string]=await diagram.locator('path').evaluateAll(paths=>paths.slice(0,3).map(path=>path.getTotalLength()/20))
     assert.deepEqual([height,base,string],[12,5,13])
     const [top,bottom]=key.split('/').map(Number)
@@ -3529,6 +3587,7 @@ try{
    await run(scaleChecks,'no-preference')
    await run(trailChecks,'no-preference')
    await run(swapChecks,'no-preference')
+   await run(mastChecks,'no-preference')
    await run(aisleMotion,'no-preference')
    await run(signAndCardMotion,'no-preference')
    await run(cornerMotion,'no-preference')
