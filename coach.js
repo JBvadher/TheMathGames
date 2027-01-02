@@ -90,7 +90,7 @@ export const coach={
 "Imagine filling the cylinder with thin circular layers. Each layer has the same base area. Multiply that area by the height.",
 "Peel the label off your snack tin. Flat on the table, it's a rectangle, still twelve centimetres tall. How wide? One trip around the rim! Twice the radius gives eight centimetres. Multiply by pi for the width. The lid and base need their own circles of paper.",
 "Draw a line along the sloping side. That's the length you need for wrapping the cone. The vertical height is shorter.",
-"Picture pouring the same cone three times into a cylinder with the same base and height. That fills the cylinder exactly.",
+"Imagine the jar as three equal floors. One full cone fills the bottom floor. Why only one? The scoop gets narrower all the way to the tip. Check that the jar and scoop have the same opening and height first.",
 "The skin gets measured in square units. The filling gets measured in cubic units. Matching numbers don't make them the same measurement.",
 "A hemisphere has half of a sphere's curved skin. If you need the whole outside, include the flat circular base as well.",
 "Lift the dome. See the flat circle underneath it? There's another one on top of the tower. Glue them together and both circles disappear inside. Your paintbrush isn't getting in there! Paint the curved roof, the wall, and the bottom of the model.",

@@ -1,4 +1,5 @@
 import {mastScene} from './mast.js'
+import {scoopScene} from './scoop.js'
 import {tartScene} from './tart.js'
 import {swapScene} from './swap.js'
 import {scaleScene} from './scale.js'
@@ -315,6 +316,8 @@ function bindShadow(step){
 }
 
 const views={
+ '12/5/1':['scoop','pours','Level scoops in the jar',[['1','1'],['2','2'],['3','3']],scoopScene],
+ '12/5/3':['scoop','guess','How many short scoops?',[['2','2'],['3','3'],['6','6']],scoopScene],
  '11/8/1':['tart','measure','Compare the lengths',[['cut','Cut'],['height','Height'],['side','Side']],tartScene],
  '11/8/3':['tart','guess','Strip area in cm²',[['twice','7'],['four','13'],['all','75']],tartScene],
  '9/9/1':['mast','place','Where are the cameras?',[['apart','Either side'],['same','Both left']],mastScene],

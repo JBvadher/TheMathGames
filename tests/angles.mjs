@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {anglesVoice} from '../anglesVoice.js'
+import {scoopVoice} from '../scoopVoice.js'
 import {tartVoice} from '../tartVoice.js'
 import {touchVoice} from '../touchVoice.js'
 import {mastVoice} from '../mastVoice.js'
@@ -9,7 +10,7 @@ import {trailVoice} from '../trailVoice.js'
 import {scaleVoice} from '../scaleVoice.js'
 import {serve} from './serve.mjs'
 
-const lessons=[['5/4',anglesVoice],['6/2',scaleVoice],['7/8',trailVoice],['8/5',swapVoice],['9/9',mastVoice],['10/2',touchVoice],['11/8',tartVoice]]
+const lessons=[['5/4',anglesVoice],['6/2',scaleVoice],['7/8',trailVoice],['8/5',swapVoice],['9/9',mastVoice],['10/2',touchVoice],['11/8',tartVoice],['12/5',scoopVoice]]
 const ids=Array.from({length:10},(_,i)=>String(i+1))
 for(const [part,voice] of lessons){
  assert.equal(voice.length,10,part)

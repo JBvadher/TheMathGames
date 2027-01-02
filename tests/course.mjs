@@ -660,6 +660,50 @@ function samplePoints(diagram,times,points){
  },{times,points})
 }
 
+async function scoopChecks(p){
+ const {scene,diagram}=countTools(p)
+ await scene('12/5/1')
+ await p.locator('#scoopLab [data-pours="3"]').tap()
+ const frames=await samplePoints(diagram,[300,1800,3300],[['[data-scoop-surface]',450,76]])
+ for(const [i,[[x,y]]] of frames.entries()){
+  assert.ok(Math.abs(x-450)<.15&&Math.abs(y-(268-96*i))<.15,JSON.stringify({i,x,y}))
+ }
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.15,a+' vs '+b)
+ await p.locator('[data-action=angles]').tap()
+ const picture=p.locator('#anglePic svg')
+ const sample=async(view,times,points)=>{
+  await p.selectOption('#viewAngle',String(view))
+  return samplePoints(picture,times,points)
+ }
+ const tips=await sample(3,[900,2600,4300],[1,2,3].map(n=>['.scoopJoin:nth-child('+n+')',0,0]))
+ for(const [i,points] of tips.entries()){
+  for(const [k,[x,y]] of points.entries()){
+   close(x,414+[ -78,-78,78 ][k]*(1-i/2))
+   close(y,119+[ -20,20,0 ][k]*(1-i/2))
+  }
+ }
+ const slices=await sample(4,[450,2806,4250],[['.scoopLevel path',112,150],['.scoopLevel ellipse',0,150]])
+ for(const [i,[a,b]] of slices.entries()){
+  close(a[1],b[1])
+  close(a[1],[216,84,141][i])
+ }
+ const sections=await picture.locator('.scoopLevel > *').evaluateAll(nodes=>nodes.map(n=>{
+  const {width,height}=n.getBBox()
+  return width*height*(n.tagName==='ellipse'?Math.PI/4:.5)
+ }))
+ close(sections[0],sections[1])
+ const pours=await sample(7,[510,1900,3900,5900],[['[data-scoop-surface]',450,76],['[data-scoop-fill]',450,76]])
+ for(const [i,[rim,fill]] of pours.entries()){
+  close(rim[1],306-64*i)
+  close(rim[1],fill[1])
+ }
+ const short=await sample(10,[1200,2450,3700],[['.scoopShort',0,192],['.scoopShort',-72,0],['.scoopShort',72,0]])
+ for(const [i,[tip,a,b]] of short.entries()){
+  close(b[0]-a[0],144)
+  close(tip[1]-a[1],192-48*i)
+ }
+}
+
 async function tartChecks(p){
  const {scene,diagram}=countTools(p)
  const close=(a,b)=>assert.ok(Math.abs(a-b)<.15,a+' vs '+b)
@@ -2441,6 +2485,19 @@ async function stageAndTankMotion(p){
 
 async function geometryExamples(p){
  const {scene,diagram,verify,expand,choose}=countTools(p)
+ const checkScoop=async(key,label,coneHeight)=>{
+  // Compare the level to the poured fraction of the jar, in multiples of π.
+  const poured=Number(key)*3**2*coneHeight/3,capacity=3**2*8
+  assert.equal(label,poured+'π cm³')
+  const height=192*poured/capacity
+  const levels=await diagram.evaluate(svg=>{
+   const fill=svg.querySelector('rect[data-scoop-fill]')
+   const surface=svg.querySelector('ellipse[data-scoop-surface]')
+   return [fill.height.baseVal.value,fill.y.baseVal.value,surface.cy.baseVal.value]
+  })
+  assert.deepEqual(levels,[height,268-height,268-height])
+  return poured===capacity
+ }
  const checkWire=async (centre,height)=>{
   // Measure the transformed wire independently of its contact markers.
   const {curve,contacts}=await diagram.evaluate(svg=>{
@@ -2775,6 +2832,8 @@ async function geometryExamples(p){
    'guess',[['30','30 dm²'],['47','47 dm²'],['62','62 dm²']]],
   ['12/3','tinLab','ends',[['0','96π cm²'],['1','112π cm²'],['2','128π cm²']],
    'guess',[['42','42π cm²'],['51','51π cm²'],['60','60π cm²']]],
+  ['12/5','scoopLab','pours',[['1','24π cm³'],['2','48π cm³'],['3','72π cm³']],
+   'guess',[['2','24π cm³'],['6','72π cm³'],['3','36π cm³']]],
   ['12/8','joinLab','build',[['apart','93π cm²'],['joined','75π cm²'],['fixed','66π cm²']],
    'guess',[['32','32π cm²'],['40','40π cm²'],['48','48π cm²']]],
   ['13/2','groupLab','seconds',[['10','Mark 15 s'],['9','Mark 5 s'],['20','Mark 25 s']],
@@ -3079,6 +3138,8 @@ async function geometryExamples(p){
     const layers=await diagram.locator('g[data-water-layer]').count()
     assert.equal(layers,Number(key))
     assert.equal(6*4*layers+' L',label)
+   }else if(id==='scoopLab'){
+    await checkScoop(key,label,8)
    }else if(id==='tartLab'){
     const lengths=await diagram.locator('.draw').evaluateAll(nodes=>nodes.map(path=>path.getTotalLength()/40))
     assert.ok(Math.abs(lengths[0]-6)<.01)
@@ -3197,7 +3258,7 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
-  const checkDefault=['tartLab','mastLab','swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
+  const checkDefault=['scoopLab','tartLab','mastLab','swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
   const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
@@ -3229,7 +3290,12 @@ async function geometryExamples(p){
     if(correctMessage!==undefined)assert.equal(msg,correctMessage)
     correctMessage=msg
    }
-   if(id==='tartLab'){
+   if(id==='scoopLab'){
+    assert.equal(await checkScoop(key,label,4),key===correct[0])
+    const hint={2:'one third',3:'Halfway',6:'Full!'}[key]
+    assert.ok(msg.includes(hint),msg)
+    assert.ok((await diagram.getAttribute('aria-label')).includes(hint))
+   }else if(id==='tartLab'){
     const segment=r=>r*r*(Math.PI/6-Math.sqrt(3)/4)
     const n=Math.round({twice:2*segment(6),four:segment(12),all:24*Math.PI}[key])
     assert.equal(label,n+' cm²')
@@ -3708,6 +3774,7 @@ try{
    await run(scaleChecks,'no-preference')
    await run(trailChecks,'no-preference')
    await run(swapChecks,'no-preference')
+   await run(scoopChecks,'no-preference')
    await run(tartChecks,'no-preference')
    await run(mastChecks,'no-preference')
    await run(aisleMotion,'no-preference')

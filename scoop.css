@@ -1,0 +1,39 @@
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram [data-scoop-fill]{transform-origin:450px 268px;animation:scoopFill 3s linear .3s both}
+ html:not(.still) .diagram :is([data-scoop-surface],.scoopGrains){animation:scoopSurface 3s linear .3s both}
+}
+@keyframes scoopFill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes scoopSurface{from{transform:translateY(var(--rise))}to{transform:translateY(0)}}
+.diagram .scoopShort{transform:scaleY(.5)}
+.diagram .scoopStream{opacity:0}
+.diagram .scoopAnt{opacity:0;transform:translate(-72px,192px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .scoopShort{animation:scoopShort 2.5s ease-in-out 1.2s both}
+ html:not(.still) .diagram .scoopAnt{animation:scoopAnt 2.65s ease-in-out .2s both}
+ html:not(.still) .diagram .scoopStream{animation:scoopFall 2s ease-in var(--delay) 3}
+ html:not(.still) .diagram .scoopPours [data-scoop-fill]{animation:scoopThirds 6s linear .51s both}
+ html:not(.still) .diagram .scoopPours :is([data-scoop-surface],.scoopGrains){animation:scoopTop 6s linear .51s both}
+}
+@keyframes scoopShort{from{transform:scaleY(1)}to{transform:scaleY(.5)}}
+@keyframes scoopAnt{
+ 0%{transform:translate(0,0);opacity:0}
+ 6%,94%{opacity:1}
+ 100%{transform:translate(-72px,192px);opacity:0}
+}
+@keyframes scoopFall{
+ 0%{transform:translateY(0);opacity:1}
+ 22%{transform:translateY(214px);opacity:1}
+ 22.1%,100%{transform:translateY(214px);opacity:0}
+}
+@keyframes scoopThirds{
+ 0%{transform:scaleY(0)}
+ 20%,33.333%{transform:scaleY(.333333)}
+ 53.333%,66.667%{transform:scaleY(.666667)}
+ 86.667%,100%{transform:scaleY(1)}
+}
+@keyframes scoopTop{
+ 0%{transform:translateY(192px)}
+ 20%,33.333%{transform:translateY(128px)}
+ 53.333%,66.667%{transform:translateY(64px)}
+ 86.667%,100%{transform:translateY(0)}
+}

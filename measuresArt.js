@@ -1,3 +1,4 @@
+import {scoopScene} from './scoop.js'
 import {tartScene} from './tart.js'
 import {rollScene} from './wheels.js'
 // Coordinates belong to the 640 × 360 lesson stage. All labels are SVG text.
@@ -82,6 +83,7 @@ function solids(p,s){
  let art='',rows
  if(p===1)return tankScene(s).graphic
  if(p===3)return tinScene(s).graphic
+ if(p===5)return scoopScene(s).graphic
  if(p===8)return joinScene(s).graphic
  if(p===10){
   const y=124,h=149,w=146,j=78,X=51,b=y+h
@@ -97,18 +99,12 @@ function solids(p,s){
   art=cylinder(148,76,R,H)+size(148+R+14,76,148+R+14,76+H,'10 cm')+line(148,76,148+R,76,gold,4)+text(149,39,'3 cm',gold)
   if(s)art+=many(s===1?1:10,i=>layer(oval(148,76+H-i*H/10,R,R*.25,'#5bead934',mint,1.7),i))
   rows=[['Water depth','10 cm'],['Base area','π × 3²','9π cm²'],['10 × 9π','90π cm³','≈ 283 mL']]
- }else if(p===4||p===5){
-  const x=p===4?150:95,R=p===4?89:52,H=p===4?213.6:139,y=p===4?63:106,b=y+H
+ }else if(p===4){
+  const x=150,R=89,H=213.6,y=63,b=y+H
   art=path(`M${x} ${y}L${x-R} ${b}a${R} ${R/4} 0 0 0 ${R*2} 0Z`,violet,3,'#493f70')+oval(x,b,R,R/4,'none',violet,2)
-  if(p===4){
-   art+=line(x,y,x,b,mint,3,true)+text(x-13,212,'12',ice,24,'end')+line(x,b,x+R,b,mint,3)+text(x+45,251,'5',mint)+
+  art+=line(x,y,x,b,mint,3,true)+text(x-13,212,'12',ice,24,'end')+line(x,b,x+R,b,mint,3)+text(x+45,251,'5',mint)+
     (s?layer(path(`M${x} ${y}V${b}h${R}Z`,gold,3,'#ffce712d')+path(`M150 ${b-13}h13v13`,gold,2)+text(235,172,s===2?'13':'?',gold)):'')
-   rows=[['Height 12 cm','Radius 5 cm'],['Right triangle','ℓ² = 12² + 5²','ℓ² = 169'],['Slant 13 cm','π × 5 × 13','65π cm²']]
-  }else{
-   art+=cylinder(247,y,R,H)+text(171,55,'r = 3 cm  ·  h = 8 cm')+
-    (s?many(s===1?1:3,i=>layer(box(197,b-(i+1)*H/3,100,H/3,'#63ebbf46',mint,2)+text(247,b-(i+.5)*H/3+8,String(i+1)),i*3)):'')
-   rows=[['Same height','Same base'],['Full cylinder','9π × 8','72π cm³'],['Three fills','72π ÷ 3','24π cm³']]
-  }
+  rows=[['Height 12 cm','Radius 5 cm'],['Right triangle','ℓ² = 12² + 5²','ℓ² = 169'],['Slant 13 cm','π × 5 × 13','65π cm²']]
  }else if(p===6||p===7){
   if(p===6){
    art=s===1?many(4,i=>layer(oval(105+i%2*125,111+124*Math.floor(i/2),57,57,'#865937',gold),i*2,'pop')):sphere(165,165,116)+line(165,165,281,165,ice,3)

@@ -1,0 +1,14 @@
+.diagram .scoopLevel{transform:scale(.5);transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .scoopJoin{animation:scoopJoin 3.4s ease-in-out .9s both}
+ html:not(.still) .diagram .scoopLevel{animation:scoopLevel 3.8s ease-in-out .45s both}
+}
+@keyframes scoopJoin{
+ from{transform:translate(var(--dx),var(--dy))}
+ to{transform:translate(0,0)}
+}
+@keyframes scoopLevel{
+ 0%{transform:scale(1)}
+ 62%{transform:scale(.12)}
+ 100%{transform:scale(.5)}
+}

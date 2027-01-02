@@ -1,3 +1,6 @@
+import {scoopProof} from './scoopProof.js'
+import {scoopViews} from './scoop.js'
+import {scoopVoice} from './scoopVoice.js'
 import {tartMotion} from './tartMotion.js'
 import {tartViews} from './tart.js'
 import {tartVoice} from './tartVoice.js'
@@ -76,6 +79,8 @@ function picture(view){
 }
 
 const sets={
+ '12/5':{title:'The rice jar challenge',picture:i=>scoopViews[i]?.()??scoopProof(i),voice:scoopVoice,
+  names:['Compare the containers','The side view trap','A cube in three pieces','Matching slices','Stack the layers','The ant’s shortcut','Pour the rice','Count the jumps','Halfway up the cone','A shorter scoop']},
  '11/8':{title:'The tiniest slice',picture:i=>tartViews[i]?.()??tartMotion(i),voice:tartVoice,
   names:['The straight cut','Six slices','Three equal sides','Fold in half','Find the height','Pair the triangles','Sloping side trap','Lift the triangle','Rebuild the tart','Double the radius']},
  '10/2':{title:'Just one touch?',picture:i=>touchViews[i]?.()??touchMotion(i),voice:touchVoice,
