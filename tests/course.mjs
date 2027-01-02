@@ -660,6 +660,42 @@ function samplePoints(diagram,times,points){
  },{times,points})
 }
 
+async function tartChecks(p){
+ const {scene,diagram}=countTools(p)
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<.15,a+' vs '+b)
+ await scene('11/8/2')
+ const h=119*Math.sqrt(3)
+ const frames=await samplePoints(diagram,[1700,2700,3700],[['.tartTriangle',119,h],['.tartStrip',119,h]])
+ for(const [i,[a,b]] of frames.entries()){
+  close(a[0],283)
+  close(b[0],283)
+  close(b[1]-a[1],i*18.5)
+ }
+ await p.locator('[data-action=angles]').tap()
+ const sample=async(view,times,points)=>{
+  await p.selectOption('#viewAngle',String(view))
+  return samplePoints(p.locator('#anglePic svg'),times,points)
+ }
+ const y=58+117*Math.sqrt(3)
+ const ends=await sample(4,[650,2650,4650],[['.tartFlap',59,y]])
+ for(const [i,[[x,height]]] of ends.entries()){
+  close(x,i===1?293:59)
+  close(height,y)
+ }
+ const tip=244-88*Math.sqrt(3)
+ const turns=await sample(6,[350,1012.5,1675,2337.5,3000],[['.tartCopy',124,tip],['.tartCopy',36,244],['.tartCopy',212,244]])
+ for(const vertices of turns){
+  for(const [i,[x,y]] of vertices.entries()){
+   const [u,v]=vertices[(i+1)%3]
+   close(Math.hypot(x-u,y-v),176)
+  }
+ }
+ close(turns.at(-1)[1][0],300)
+ close(turns.at(-1)[1][1],tip)
+ const sizes=await sample(10,[740,2090,3440],[['.tartGrow',-107,107*Math.sqrt(3)],['.tartGrow',107,107*Math.sqrt(3)]])
+ for(const [i,[a,b]] of sizes.entries())close(b[0]-a[0],107+i*53.5)
+}
+
 async function mastChecks(p){
  const {scene,diagram}=countTools(p)
  const close=(a,b)=>assert.ok(Math.abs(a-b)<.1,a+' versus '+b)
@@ -2731,6 +2767,8 @@ async function geometryExamples(p){
    'guess',[['45','45°'],['90','90°'],['180','180°']]],
   ['11/6','fenceLab','rails',[['0','4π m'],['1','(4π + 8) m'],['2','(4π + 16) m']],
    'guess',[['arc','5π cm'],['frame','(5π + 10) cm'],['full','(10π + 10) cm']]],
+  ['11/8','tartLab','measure',[['cut','6 cm cut'],['height','3√3 cm'],['side','6 cm side']],
+   'guess',[['twice','7 cm²'],['four','13 cm²'],['all','75 cm²']]],
   ['11/7','cutLab','piece',[['sector','25π cm²'],['triangle','50 cm²'],['scrap','(25π − 50) cm²']],
    'guess',[['18','18 cm²'],['10','10 cm²'],['28','28 cm²']]],
   ['12/1','tankLab','depth',[['1','24 L'],['2','48 L'],['3','72 L']],
@@ -3041,6 +3079,10 @@ async function geometryExamples(p){
     const layers=await diagram.locator('g[data-water-layer]').count()
     assert.equal(layers,Number(key))
     assert.equal(6*4*layers+' L',label)
+   }else if(id==='tartLab'){
+    const lengths=await diagram.locator('.draw').evaluateAll(nodes=>nodes.map(path=>path.getTotalLength()/40))
+    assert.ok(Math.abs(lengths[0]-6)<.01)
+    if(key!=='cut')assert.ok(Math.abs(lengths[1]-(key==='height'?3*Math.sqrt(3):6))<.01)
    }else if(id==='mastLab'){
     const width=await diagram.locator('.draw').evaluate(el=>el.getBBox().width)
     const gap=18+(key==='apart'?1:-1)*18/Math.sqrt(3)
@@ -3155,7 +3197,7 @@ async function geometryExamples(p){
    await verify()
   }
   await scene(part+'/1')
-  const checkDefault=['mastLab','swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
+  const checkDefault=['tartLab','mastLab','swapLab','scaleLab','signLab','cardLab','seatingLab','wrapsLab'].includes(id)
   const initialExample=checkDefault?await feedback.innerText():null
   await check(examples[0])
   await lab.locator('[data-'+mode+'="'+examples[1][0]+'"]').press('Enter')
@@ -3187,7 +3229,15 @@ async function geometryExamples(p){
     if(correctMessage!==undefined)assert.equal(msg,correctMessage)
     correctMessage=msg
    }
-   if(id==='mastLab'){
+   if(id==='tartLab'){
+    const segment=r=>r*r*(Math.PI/6-Math.sqrt(3)/4)
+    const n=Math.round({twice:2*segment(6),four:segment(12),all:24*Math.PI}[key])
+    assert.equal(label,n+' cm²')
+    assert.equal(key===correct[0],n===Math.round(segment(12)))
+    const hint={twice:'width and height',four:'Four times',all:'whole sector'}[key]
+    assert.ok(msg.includes(hint),msg)
+    assert.ok((await diagram.getAttribute('aria-label')).includes(hint))
+   }else if(id==='mastLab'){
     const [far,near]=await diagram.locator('path').evaluateAll(paths=>paths.slice(2,4).map(path=>path.getBBox().width/23))
     assert.ok(Math.abs(far-12)<.001&&Math.abs(near-4*Math.sqrt(3))<.001)
     const distance={sum:far+near,gap:far-near,near}[key]
@@ -3658,6 +3708,7 @@ try{
    await run(scaleChecks,'no-preference')
    await run(trailChecks,'no-preference')
    await run(swapChecks,'no-preference')
+   await run(tartChecks,'no-preference')
    await run(mastChecks,'no-preference')
    await run(aisleMotion,'no-preference')
    await run(signAndCardMotion,'no-preference')

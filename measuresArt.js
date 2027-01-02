@@ -1,3 +1,4 @@
+import {tartScene} from './tart.js'
 import {rollScene} from './wheels.js'
 // Coordinates belong to the 640 × 360 lesson stage. All labels are SVG text.
 const mint='#63ebbf',gold='#ffce71',violet='#b5a2ff',rose='#ff8b89',ice='#edf4ff',muted='#a6b8d8',ink='#101b31'
@@ -34,6 +35,7 @@ function circles(p,s){
  if(p===4)return beamScene(s).graphic
  if(p===6)return fenceScene(s).graphic
  if(p===7)return cutScene(s).graphic
+ if(p===8)return tartScene(s).graphic
  if(p===10){
   return box(68,102,504,168,'#154543',mint,84)+path('M152 102H488V270H152Z','none',0,'#283862')+
    [152,488].map(a=>line(a,102,a,270,ice,2,true)).join('')+size(152,45,488,45,'40 m')+
@@ -41,13 +43,12 @@ function circles(p,s){
    (s===2?trace('M152 102H488A84 84 0 0 1 488 270H152A84 84 0 0 1 152 102Z',gold,5):'')+
    text(320,192,s===2?'800 m²':'20 m across',ice)+text(320,323,s===0?'A lap and the area inside':s===1?'Two halves make a full circle':'Total area = 800 + 100π m²',mint)
  }
- const deg={5:60,8:60,9:120}[p]
+ const deg={5:60,9:120}[p]
  const a=Math.PI*deg/360,d=r*Math.sin(a),h=r*Math.cos(a),l=x-d,u=x+d,v=y-h
  const arc=`M${l} ${v}A125 125 0 0 1 ${u} ${v}`
  const tri=`M${l} ${v}L172 178L${u} ${v}`
  const rows={
   5:[['60° bend','r = 9 m'],['60 ÷ 360','1/6 of a rim'],['Rim = 18π m','18π ÷ 6','3π m']],
-  8:[['Radius 6 cm','60° cut'],['Three 60° angles','Chord = 6 cm'],['Height 3√3','Triangle 9√3','(6π − 9√3) cm²']],
   9:[['Radius 4 cm','120° cut'],['Each half','30° · 60° · 90°','Height = 2 cm'],['Triangle 4√3','Keep the rest','(32π/3 + 4√3) cm²']]
  }[p][s]
  const chord=p>=7
@@ -55,7 +56,7 @@ function circles(p,s){
   (chord?layer(path(arc+'Z',mint,2,'#20806e'),1)+(s?trace(`M${l} ${v}H${u}`,gold):''):'')+
   (p===9&&s===2?layer(path(`M${u} ${v}A125 125 0 1 1 ${l} ${v}Z`,gold,4,'#70512a')):'')+
   path(tri,ice,2)+
-  ((p===8&&s===2)||(p===9&&s)?line(x,v,x,y,gold,3,true)+path(`M172 ${v+10}h10v-10`,gold,2):'')+
+  (p===9&&s?line(x,v,x,y,gold,3,true)+path(`M172 ${v+10}h10v-10`,gold,2):'')+
   trace(arc,p===9&&s===2?muted:mint,p===5?9:5)+dot(x,y)+text(x,218,deg+'°',gold)+
   text(x,263,chord?(p===9&&s===2?'Larger part':'Chord cut'):p===5?'Arc':'Sector',ice,23)+notes(rows)
 }

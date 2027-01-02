@@ -1,0 +1,11 @@
+.diagram .tartFlap{transform-origin:176px 58px}
+.diagram .tartCopy{transform:rotate(-180deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .tartFlap{animation:tartFold 4s ease-in-out .65s both}
+ html:not(.still) .diagram .tartCopy{animation:tartCopy 2.65s ease-in-out .35s both}
+}
+@keyframes tartFold{
+ 0%,100%{transform:scaleX(1)}
+ 40%,60%{transform:scaleX(-1)}
+}
+@keyframes tartCopy{from{transform:rotate(0deg)}to{transform:rotate(-180deg)}}

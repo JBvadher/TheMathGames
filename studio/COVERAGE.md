@@ -14,7 +14,7 @@ The [complete list of learning goals](../focus.js) follows the chapter order bel
 | 8 Introduction to Trigonometry | Choose the reference angle | Exact ratios and identities | In 8.5, turn the ramp and explain why the 3 m side still faces A. When would sin A and cos A match? |
 | 9 Applications of Trigonometry | Eye level and horizontal distance | Height from two observations | In 9.9, predict whether the cable passes the mast. Recover the height from a gap with observers on opposite sides |
 | 10 Circles | Radius and contact | Tangent proofs and lengths | In 10.2, compare turning the whole drawing around O with tipping the line through T. Why does only the second move make another crossing? |
-| 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | Compare a 60° cut with a right triangle and locate its perpendicular height |
+| 11 Areas Related to Circles | A speaker and a rolling tyre | Sectors, segments and composite regions | In 11.8, turn the wedge sideways. Can the learner find the height and explain why halving the radius leaves a quarter of the strip area? |
 | 12 Surface Areas and Volumes | Water layers and five glass panels | Composite and hollow solids | Compare full and partial contact when a smaller cylinder sits on a larger one |
 | 13 Statistics | Typical values | Grouped estimates and missing frequencies | Show why changing the assumed mean changes the deviations but leaves the final mean unchanged |
 | 14 Probability | Equally likely outcomes | Ordered pairs and changing totals | Change the overlap between two winning sets. When can we simply add their sizes? |

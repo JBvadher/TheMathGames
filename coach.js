@@ -33,7 +33,7 @@ export const coach={
 "Trace only the curved part. Use the angle's fraction of a full turn, then multiply by the distance around the whole circle.",
 "Walk along the curved fence. A quarter of the circle takes four times pi metres. Hang on, the goat can still get in! Walk eight metres to the centre, then eight more back to where you started. Those two straight sides need sixteen more metres of fence.",
 "Picture a quarter of the sticker. Draw a straight line between the ends of the curve. That line is a chord. See the right triangle below it? Both short sides measure ten centimetres. Subtract the triangle's area from the quarter. The little curved scrap left over is called a segment.",
-"Two equal radii enclose sixty degrees. The other angles are sixty degrees too. That gives you an equilateral triangle to subtract.",
+"Picture a slice of tart. Your friend takes the triangle. What's left? Just the little strip along the curved edge. Find the area of the whole slice, then subtract the triangle. For its height, look for the square corner.",
 "Start with the whole disc. If the small segment is easier to measure, subtract it once and keep everything on the other side.",
 "Slide the two semicircles together to make one circle. Count the straight sides for the lap, but leave out the seams inside the track."
 ],

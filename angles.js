@@ -1,3 +1,6 @@
+import {tartMotion} from './tartMotion.js'
+import {tartViews} from './tart.js'
+import {tartVoice} from './tartVoice.js'
 import {touchMotion} from './touchMotion.js'
 import {touchViews} from './touch.js'
 import {touchVoice} from './touchVoice.js'
@@ -73,6 +76,8 @@ function picture(view){
 }
 
 const sets={
+ '11/8':{title:'The tiniest slice',picture:i=>tartViews[i]?.()??tartMotion(i),voice:tartVoice,
+  names:['The straight cut','Six slices','Three equal sides','Fold in half','Find the height','Pair the triangles','Sloping side trap','Lift the triangle','Rebuild the tart','Double the radius']},
  '10/2':{title:'Just one touch?',picture:i=>touchViews[i]?.()??touchMotion(i),voice:touchVoice,
   names:['Count the dots','Through the centre','Measure the chord','Two become one','Shortest route','Step sideways','Turn together','The hidden crossing','Mind the gap','Find the diameter']},
  '9/9':{title:'How far apart?',picture:i=>mastViews[i]?.()??mastMotion(i),voice:mastVoice,

@@ -1,0 +1,15 @@
+.diagram .tartLift{transform:translateY(16px)}
+.diagram .tartTriangle{transform:translateY(-28px)}
+.diagram .tartStrip{transform:translateY(9px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .diagram .tartLift{animation:tartLift 1.55s ease-in-out 1.84s both}
+ html:not(.still) .diagram .tartTriangle{animation:tartAway 2s ease-in-out 1.7s both}
+ html:not(.still) .diagram .tartStrip{animation:tartStrip 2s ease-in-out 1.7s both}
+ html:not(.still) .diagram .tartJoin{animation:tartJoin 1.35s ease-in-out var(--delay) both}
+ html:not(.still) .diagram .tartGrow{animation:tartGrow 2.7s ease-in-out .74s both}
+}
+@keyframes tartLift{from{transform:translateY(0)}to{transform:translateY(16px)}}
+@keyframes tartAway{from{transform:translateY(0)}to{transform:translateY(-28px)}}
+@keyframes tartStrip{from{transform:translateY(0)}to{transform:translateY(9px)}}
+@keyframes tartJoin{from{transform:translateY(33px)}to{transform:translateY(0)}}
+@keyframes tartGrow{from{transform:scale(.5)}to{transform:scale(1)}}
